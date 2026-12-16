@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-demo
+.firebase
+.firebaserc
+*.log
+android/app/dicasa.keystore

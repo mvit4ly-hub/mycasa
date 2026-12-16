@@ -1,0 +1,81 @@
+// Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
+import { ymd, addDays, addMonths, CATS } from './logic.js'
+const KEY = 'dicasa-demo-1'
+
+export function seed() {
+  const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
+  const dl = (id, type, title, n, amount, o = {}) => ({ id, type, title, due: D(n), amount, repeat: 0, remind: 7, ref: '', note: '', acks: {}, done: null, createdAt: now, ...o })
+  const sp = (name, qty, cat, status, by, note = '') => ({ id: name.toLowerCase().replace(/\W/g, ''), name, qty, cat: CATS[cat], status, by, note, at: now })
+  return {
+    family: { name: 'Famiglia di prova', invites: [] },
+    members: [{ id: 'marta', name: 'Marta', role: 'completo' }, { id: 'luca', name: 'Luca', role: 'spesa' }, { id: 'nonna', name: 'Nonna Pia', role: 'lettura' }],
+    deadlines: [
+      dl('gas', 'gas', 'Gas', -1, 112.4, { repeat: 2, ref: 'Cliente 0042 118', acks: { luca: now - 9e6 } }),
+      dl('luce', 'luce', 'Luce', 4, 84.3, { repeat: 2, acks: { marta: now - 8e6 } }),
+      dl('rev', 'revisione', 'Revisione Panda', 12, 79.02, { repeat: 24, remind: 30, ref: 'Panda, AB 123 CD', note: 'Portare il libretto.' }),
+      dl('bollo', 'bollo', 'Bollo Panda', 46, 168.5, { repeat: 12, remind: 15, ref: 'Panda, AB 123 CD' }),
+      dl('int', 'internet', 'Fibra', 19, 29.9, { repeat: 1, remind: 5 }),
+      dl('rca', 'assicurazione', 'Assicurazione Panda', 88, 412, { repeat: 12, remind: 20 }),
+      dl('ci', 'documento', 'Carta d’identità Luca', 140, null, { remind: 60 }),
+      { ...dl('acq', 'acqua', 'Acqua', -9, 46.15, { repeat: 3 }), done: now - 9 * 864e5, doneBy: 'marta' },
+      { ...dl('int0', 'internet', 'Fibra', 0, 29.9, { repeat: 1 }), due: addMonths(D(19), -1), done: now - 12 * 864e5, doneBy: 'marta' },
+    ],
+    meds: [
+      { id: 'm1', name: 'Pastiglia pressione', dose: '1 compressa', who: 'Nonna Pia', times: ['08:00', '20:00'], days: [], from: D(-30), to: '', notify: [], note: 'Dopo i pasti' },
+      { id: 'm2', name: 'Vitamina D', dose: '10 gocce', who: 'Luca', times: ['13:00'], days: [], from: D(-20), to: '', notify: [], note: '' },
+    ],
+    medlog: [...Array(7)].flatMap((_, i) => [['m1', '08:00'], ['m1', '20:00'], ['m2', '13:00']]
+      .filter(([m, h]) => (i || h === '08:00') && !(i === 3 && m === 'm2'))
+      .map(([m, h]) => ({ id: `${m}_${D(-i)}_${h.replace(':', '')}`, med: m, date: D(-i), time: h, by: m === 'm2' ? 'luca' : 'nonna', at: now - i * 864e5 }))),
+    shopping: [
+      sp('Mele', '1 kg', 0, 'manca', 'marta'), sp('Insalata', '', 0, 'manca', 'luca'), sp('Pane', '', 1, 'carrello', 'marta'),
+      sp('Latte', '2', 2, 'carrello', 'marta'), sp('Uova', '6', 2, 'manca', 'luca'), sp('Petto di pollo', '500 g', 3, 'manca', 'marta', 'Se c’è, quello a fette'),
+      sp('Passata', '3', 4, 'manca', 'marta'), sp('Detersivo piatti', '', 7, 'manca', 'luca'),
+      sp('Caffè', '', 4, 'dispensa', 'marta'), sp('Yogurt', '', 2, 'dispensa', 'luca'), sp('Pasta', '', 4, 'dispensa', 'marta'), sp('Acqua', '', 6, 'dispensa', 'marta'),
+    ],
+    shopper: { by: 'luca', at: now },
+  }
+}
+
+export function applyOp(s, { op, col, id, data }) {
+  if (col === 'shopper') return { ...s, shopper: data }
+  if (col === 'family') return { ...s, family: { ...s.family, ...data } }
+  const list = s[col]
+  if (op === 'del') return { ...s, [col]: list.filter(x => x.id !== id) }
+  if (op === 'set') return { ...s, [col]: [...list.filter(x => x.id !== id), { ...data, id }] }
+  return { ...s, [col]: list.map(x => {
+    if (x.id !== id) return x
+    const n = { ...x }
+    for (const [k, v] of Object.entries(data)) {
+      const [a, b] = k.split('.')
+      if (b) n[a] = { ...n[a], [b]: v }; else n[a] = v
+    }
+    return n
+  }) }
+}
+
+export const demoStore = () => browserStore(KEY, seed)
+// Dati solo su questo telefono, finché non si collega Firebase
+export const phoneStore = () => ({ ...browserStore('dicasa-telefono', () => ({ family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], shopper: null })), local: true })
+function browserStore(KEY, seed) {
+  let s, subs = new Set()
+  try { s = JSON.parse(localStorage.getItem(KEY)) } catch {}
+  if (!s?.members) s = seed()
+  const emit = () => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch {} subs.forEach(f => f(s)) }
+  return {
+    get: () => s,
+    subscribe(f) { subs.add(f); f(s); return () => subs.delete(f) },
+    write(ops) { for (const o of ops) s = applyOp(s, o); emit(); return Promise.resolve() },
+    invite(role) {
+      const code = newCode()
+      s = { ...s, family: { ...s.family, invites: [...s.family.invites, { id: code, role }] } }; emit()
+      return Promise.resolve(code)
+    },
+    revoke(code) { s = { ...s, family: { ...s.family, invites: s.family.invites.filter(i => i.id !== code) } }; emit(); return Promise.resolve() },
+    reset() { s = seed(); emit() },
+  }
+}
+export const newCode = () => {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // senza 0/O, 1/I/L
+  return [...crypto.getRandomValues(new Uint8Array(10))].map(b => A[b % A.length]).join('')
+}

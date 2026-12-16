@@ -1,0 +1,26 @@
+# Crea l'APK di prova. Serve solo quando cambia la parte Android.
+name: APK di prova
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'capacitor.config.json', 'package-lock.json', '.github/workflows/apk.yml']
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && node .github/prova-url.mjs && npm run android
+      - run: chmod +x gradlew && ./gradlew assembleProva --no-daemon
+        working-directory: android
+      - name: Mette l'APK a un indirizzo fisso
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/prova/app-prova.apk Dicasa-prova.apk
+          gh release view prova >/dev/null 2>&1 || gh release create prova --prerelease --title "Dicasa prova" --notes "Da aprire sul telefono Android."
+          gh release upload prova Dicasa-prova.apk --clobber

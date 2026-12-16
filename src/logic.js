@@ -1,0 +1,162 @@
+// Regole dell'app senza interfaccia: date, ricorrenze, spesa, notifiche.
+
+export const ROLES = {
+  completo: { label: 'Completo', text: 'Inserisce, modifica ed elimina tutto. Gestisce i familiari.' },
+  spesa: { label: 'Spesa', text: 'Legge tutto, conferma gli avvisi, aggiunge e spunta i prodotti della spesa.' },
+  lettura: { label: 'Lettura', text: 'Legge tutto, conferma gli avvisi e le medicine prese. Non modifica altro.' },
+}
+export const can = role => ({ edit: role === 'completo', shop: role === 'completo' || role === 'spesa' })
+
+export const GROUPS = { bollette: 'Bollette', auto: 'Auto', casa: 'Casa', altro: 'Altro' }
+// repeat = mesi proposti, remind = giorni di anticipo proposti
+export const TYPES = {
+  luce: { g: 'bollette', label: 'Luce', icon: 'bolt', repeat: 2, remind: 7 },
+  gas: { g: 'bollette', label: 'Gas', icon: 'flame', repeat: 2, remind: 7 },
+  acqua: { g: 'bollette', label: 'Acqua', icon: 'drop', repeat: 3, remind: 7 },
+  internet: { g: 'bollette', label: 'Internet e telefono', icon: 'wifi', repeat: 1, remind: 5 },
+  rifiuti: { g: 'bollette', label: 'Rifiuti (TARI)', icon: 'bin', repeat: 0, remind: 10 },
+  bollo: { g: 'auto', label: 'Bollo auto', icon: 'car', repeat: 12, remind: 15 },
+  revisione: { g: 'auto', label: 'Revisione auto', icon: 'car', repeat: 24, remind: 30, hint: 'La prima revisione è dopo 4 anni dall’immatricolazione, poi ogni 2.' },
+  assicurazione: { g: 'auto', label: 'Assicurazione auto', icon: 'shield', repeat: 12, remind: 20 },
+  tagliando: { g: 'auto', label: 'Tagliando', icon: 'car', repeat: 12, remind: 15 },
+  condominio: { g: 'casa', label: 'Condominio', icon: 'home', repeat: 3, remind: 7 },
+  affitto: { g: 'casa', label: 'Affitto o mutuo', icon: 'home', repeat: 1, remind: 5 },
+  caldaia: { g: 'casa', label: 'Caldaia', icon: 'flame', repeat: 12, remind: 20 },
+  documento: { g: 'altro', label: 'Documento da rinnovare', icon: 'doc', repeat: 0, remind: 60 },
+  abbonamento: { g: 'altro', label: 'Abbonamento', icon: 'doc', repeat: 12, remind: 7 },
+  promemoria: { g: 'altro', label: 'Promemoria', icon: 'bell', repeat: 0, remind: 1 },
+}
+export const typeOf = d => TYPES[d.type] || TYPES.promemoria
+export const REPEATS = { 0: 'Non si ripete', 1: 'Ogni mese', 2: 'Ogni 2 mesi', 3: 'Ogni 3 mesi', 4: 'Ogni 4 mesi', 6: 'Ogni 6 mesi', 12: 'Ogni anno', 24: 'Ogni 2 anni', 48: 'Ogni 4 anni', 60: 'Ogni 5 anni', 120: 'Ogni 10 anni' }
+
+const p2 = n => String(n).padStart(2, '0')
+export const ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`
+export const toDate = (s, time = '00:00') => {
+  const [y, m, d] = s.split('-').map(Number), [h, i] = time.split(':').map(Number)
+  return new Date(y, m - 1, d, h, i)
+}
+export const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return ymd(d) }
+export const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5)
+// `day` è il giorno del mese originale: 31 gennaio → 28 febbraio → 31 marzo
+export const addMonths = (s, n, day = +s.slice(8)) => {
+  const [y, m] = s.split('-').map(Number)
+  const last = new Date(y, m - 1 + n + 1, 0).getDate()
+  return ymd(new Date(y, m - 1 + n, Math.min(day, last)))
+}
+
+export const fmtDate = (s, opt = { day: 'numeric', month: 'long' }) => toDate(s).toLocaleDateString('it-IT', opt)
+export const euro = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })
+export const parseEuro = s => {
+  let t = String(s ?? '').replace(/[€\s]/g, '')
+  if (!t) return null
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.')
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '')
+  return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : NaN
+}
+export const whenLabel = (due, today) => {
+  const n = daysBetween(today, due)
+  if (n === 0) return 'Oggi'
+  if (n === 1) return 'Domani'
+  if (n === -1) return 'Scaduta ieri'
+  return n < 0 ? `Scaduta da ${-n} giorni` : `Tra ${n} giorni`
+}
+
+export const needsAck = (d, uid, today) =>
+  !d.done && daysBetween(today, d.due) <= (d.remind ?? 7) && !d.acks?.[uid]
+
+// Segna come pagata e, se ricorrente, crea la prossima. L'id è fisso:
+// se due persone toccano insieme non nascono doppioni.
+export function completeOps(d, uid, now = Date.now()) {
+  const ops = [{ op: 'patch', col: 'deadlines', id: d.id, data: { done: now, doneBy: uid } }]
+  if (d.repeat > 0) {
+    const { id, ...rest } = d
+    const root = d.root || id, day = d.day || +d.due.slice(8)
+    const due = addMonths(d.due, d.repeat, day)
+    ops.push({ op: 'set', col: 'deadlines', id: `${root}-${due}`, data: {
+      ...rest, root, day, due, done: null, doneBy: null, acks: {}, createdAt: now,
+      amount: typeOf(d).g === 'bollette' ? null : d.amount ?? null,
+    } })
+  }
+  return ops
+}
+export const undoOps = ops => ops.map(o => o.op === 'set'
+  ? { op: 'del', col: o.col, id: o.id }
+  : { ...o, data: { done: null, doneBy: null } })
+
+// ---- Medicine ----
+export const DAYS = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab']
+export const medActive = (m, day) =>
+  !m.paused && (!m.from || day >= m.from) && (!m.to || day <= m.to) && (!m.days?.length || m.days.includes(toDate(day).getDay()))
+export const doseId = (m, day, time) => `${m.id}_${day}_${time.replace(':', '')}`
+export const dosesFor = (meds, log, day) => {
+  const taken = new Map(log.map(l => [l.id, l]))
+  return meds.filter(m => medActive(m, day))
+    .flatMap(m => m.times.map(time => ({ med: m, time, id: doseId(m, day, time), log: taken.get(doseId(m, day, time)) })))
+    .sort((a, b) => a.time.localeCompare(b.time) || a.med.name.localeCompare(b.med.name))
+}
+
+// ---- Spesa ----
+export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Carne e pesce', 'Dispensa', 'Surgelati', 'Bevande', 'Pulizia casa', 'Igiene', 'Farmacia', 'Altro']
+const WORDS = [
+  ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio'],
+  ['Pulizia casa', 'detersivo detersivi ammorbidente candeggina spugn sacchetti scottex pellicola alluminio sgrassatore lavastoviglie brillantante lampadin pile tovagliol'],
+  ['Igiene', 'shampoo bagnoschiuma dentifricio spazzolin sapone deodorante igienica assorbent pannolin rasoi cotton fazzolett crema balsamo'],
+  ['Farmacia', 'cerott tachipirina ibuprofene termometro disinfettante garze medicin farmaco sciroppo'],
+  ['Latte e uova', 'latte uova uovo yogurt burro mozzarella parmigiano grana formaggi ricotta panna mascarpone stracchino pecorino philadelphia'],
+  ['Carne e pesce', 'pollo carne macinato bistecc salsicc prosciutto salame tonno pesce salmone merluzzo tacchino maiale manzo bresaola mortadella pancetta wurstel gamber orata'],
+  ['Pane e forno', 'pane pizza focaccia grissini cracker piadin panini brioche cornett lievito'],
+  ['Bevande', 'acqua vino birra succo cola aranciata spumante prosecco bibit'],
+  ['Dispensa', 'pasta riso farina zucchero sale olio aceto caffè caffe tè passata pelati legumi ceci fagioli lenticchie biscott marmellata cioccolat nutella cereali miele spaghetti penne dado maionese spezie pepe panettone pandoro'],
+  ['Frutta e verdura', 'mel pere pera banan aranc mandarin limon uva fragol kiwi insalata lattuga pomodor zucchin melanzan peperon carot patat cipoll aglio spinaci broccol cavol finocchi sedano basilico prezzemolo funghi zucca frutta verdura avocado cetriol rucola clementin'],
+].map(([c, w]) => [c, w.split(' ')])
+const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ')
+export const guessCat = name => {
+  const ws = norm(name).split(/[\s']+/)
+  // Conta la prima parola riconosciuta: "passata di pomodoro" → Dispensa
+  for (const w of ws) for (const [c, list] of WORDS)
+    if (list.some(k => k.length > 4 ? w.startsWith(k) : k === w || (w.length <= k.length + 2 && k.length >= 3 && w.startsWith(k)))) return c
+  return 'Altro'
+}
+const UNIT = '(?:kg|hg|g|gr|etti|etto|l|lt|litri|litro|ml|cl|pz|pezzi|pacchi|pacco|confezioni|confezione|bottiglie|bottiglia|scatole|scatola|vasetti|vasetto|buste|busta)'
+export function parseItem(text) {
+  const t = text.trim().replace(/\s+/g, ' ')
+  let m = t.match(new RegExp(`^(\\d+(?:[.,]\\d+)?(?:\\s?${UNIT}\\b)?)\\s+(?:di\\s+)?(.+)$`, 'i'))
+  let name = t, qty = ''
+  if (m) [, qty, name] = m
+  else if ((m = t.match(new RegExp(`^(.+?)\\s+(?:x\\s?(\\d+)|(\\d+(?:[.,]\\d+)?(?:\\s?${UNIT})?))$`, 'i')))) { name = m[1]; qty = m[2] || m[3] }
+  return { name: name.charAt(0).toUpperCase() + name.slice(1), qty }
+}
+// Prodotti separati da virgola o a capo; la virgola dei decimali (1,5 kg) non divide.
+export const splitItems = text => text.split(/\n|;|,(?!\d)/).map(s => s.trim()).filter(Boolean)
+export const sameItem = (a, b) => norm(a) === norm(b)
+
+// ---- Notifiche sul telefono ----
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h & 0x7fffffff) || 1 }
+export const MED_DAYS = 30
+export function planNotifications({ deadlines, meds, medlog }, uid, now = new Date()) {
+  const today = ymd(now), out = []
+  for (const d of deadlines) {
+    if (d.done) continue
+    const what = d.title + (d.amount ? `, ${euro(d.amount)}` : '')
+    const remind = d.remind ?? 7
+    const at = new Map()
+    if (remind > 1 && !d.acks?.[uid]) at.set(addDays(d.due, -remind), `Scade il ${fmtDate(d.due)}`)
+    if (remind >= 1) at.set(addDays(d.due, -1), 'Scade domani')
+    at.set(d.due, 'Scade oggi')
+    at.set(addDays(d.due, 1), 'Scaduta ieri, risulta ancora aperta')
+    for (const [day, title] of at) out.push({ key: `d_${d.id}_${day}`, at: toDate(day, '09:00'), title, body: what, kind: 'deadline', ref: d.id })
+  }
+  const dl = out.filter(n => n.at > now).sort((a, b) => a.at - b.at).slice(0, 100)
+  const ml = []
+  for (let i = 0; i < MED_DAYS; i++) {
+    const day = addDays(today, i)
+    for (const x of dosesFor(meds, medlog, day)) {
+      const to = x.med.notify
+      if (x.log || (to?.length && !to.includes(uid))) continue
+      ml.push({ key: x.id, at: toDate(day, x.time), title: `${x.med.name}${x.med.dose ? `, ${x.med.dose}` : ''}`,
+        body: `Per ${x.med.who || 'te'}, ore ${x.time}`, kind: 'med', ref: x.id, med: x.med.id, day, time: x.time })
+    }
+  }
+  // Android accetta al massimo 500 sveglie per app
+  return [...dl, ...ml.filter(n => n.at > now).slice(0, 350)].map(n => ({ ...n, id: hash(n.key) }))
+}

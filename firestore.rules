@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function fam(fid) { return /databases/$(db)/documents/families/$(fid); }
+    function mem(fid) { return /databases/$(db)/documents/families/$(fid)/members/$(request.auth.uid); }
+    function inv(code) { return /databases/$(db)/documents/invites/$(code); }
+    function isMember(fid) { return signedIn() && exists(mem(fid)); }
+    function role(fid) { return get(mem(fid)).data.role; }
+    function full(fid) { return isMember(fid) && role(fid) == 'completo'; }
+    function shops(fid) { return isMember(fid) && role(fid) in ['completo', 'spesa']; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // A quale famiglia è collegato l'account
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // Inviti: il codice è il nome del documento, vale una volta e per 7 giorni
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && full(request.resource.data.fid)
+        && request.resource.data.role in ['completo', 'spesa', 'lettura']
+        && request.resource.data.expires <= request.time.toMillis() + 691200000;
+      allow delete: if signedIn() && (full(resource.data.fid)
+        || (!exists(mem(resource.data.fid)) && existsAfter(mem(resource.data.fid))));
+    }
+
+    match /families/{fid} {
+      allow get: if isMember(fid);
+      allow create: if signedIn() && request.resource.data.owner == me();
+      allow update: if full(fid) && changed().hasOnly(['name']);
+
+      match /members/{uid} {
+        allow get: if signedIn() && (me() == uid || isMember(fid));
+        allow list: if isMember(fid);
+        allow create: if signedIn() && me() == uid && (
+          // chi crea la famiglia, nello stesso momento in cui la crea
+          (!exists(fam(fid)) && getAfter(fam(fid)).data.owner == me() && request.resource.data.role == 'completo')
+          // oppure chi ha un invito valido, che viene consumato insieme
+          || (get(inv(request.resource.data.code)).data.fid == fid
+            && get(inv(request.resource.data.code)).data.role == request.resource.data.role
+            && get(inv(request.resource.data.code)).data.expires > request.time.toMillis()
+            && !existsAfter(inv(request.resource.data.code))));
+        allow update: if (full(fid) && changed().hasOnly(['role', 'name'])
+            && request.resource.data.role in ['completo', 'spesa', 'lettura'])
+          || (signedIn() && me() == uid && changed().hasOnly(['name']));
+        allow delete: if full(fid) || (signedIn() && me() == uid);
+      }
+
+      // Elenco degli inviti aperti, per chi gestisce la famiglia
+      match /invites/{code} {
+        allow read, create: if full(fid);
+        allow delete: if full(fid) || (signedIn() && !exists(mem(fid)) && existsAfter(mem(fid))
+          && exists(inv(code)) && !existsAfter(inv(code)));
+      }
+      match /deadlines/{id} {
+        allow read: if isMember(fid);
+        allow create, delete: if full(fid);
+        // Gli altri possono solo mettere la propria conferma di lettura
+        allow update: if full(fid) || (isMember(fid) && changed().hasOnly(['acks'])
+          && request.resource.data.acks.diff(resource.data.acks).affectedKeys().hasOnly([me()]));
+      }
+      match /meds/{id} {
+        allow read: if isMember(fid);
+        allow write: if full(fid);
+      }
+      match /medlog/{id} {
+        allow read: if isMember(fid);
+        allow create, update: if isMember(fid) && request.resource.data.by == me();
+        allow delete: if isMember(fid) && (role(fid) == 'completo' || resource.data.by == me());
+      }
+      match /shopping/{id} {
+        allow read: if isMember(fid);
+        allow write: if shops(fid);
+      }
+      match /state/{id} {
+        allow read: if isMember(fid);
+        allow write: if shops(fid);
+      }
+    }
+  }
+}

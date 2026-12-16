@@ -1,0 +1,68 @@
+// Collaudo dei permessi con l'emulatore Firebase: npm run test:rules
+import test, { before, after, beforeEach } from 'node:test'
+import { readFileSync } from 'node:fs'
+import { initializeTestEnvironment, assertFails as no, assertSucceeds as ok } from '@firebase/rules-unit-testing'
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, collection, getDocs } from 'firebase/firestore'
+
+let env
+const db = u => env.authenticatedContext(u).firestore()
+const F = (u, ...p) => doc(db(u), 'families', 'f', ...p)
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-dicasa', firestore: { rules: readFileSync('firestore.rules', 'utf8') } }) })
+after(() => env.cleanup())
+beforeEach(async () => {
+  await env.clearFirestore()
+  await env.withSecurityRulesDisabled(async c => {
+    const d = c.firestore()
+    await setDoc(doc(d, 'families/f'), { name: 'F', owner: 'marta' })
+    for (const [u, role] of [['marta', 'completo'], ['luca', 'spesa'], ['pia', 'lettura']]) await setDoc(doc(d, 'families/f/members', u), { name: u, role })
+    await setDoc(doc(d, 'families/f/deadlines/a'), { title: 'Luce', acks: {}, done: null })
+    await setDoc(doc(d, 'families/f/shopping/s'), { name: 'Pane', status: 'manca' })
+    await setDoc(doc(d, 'families/f/invites/COD'), { role: 'lettura' })
+    await setDoc(doc(d, 'invites/COD'), { fid: 'f', role: 'lettura', expires: Date.now() + 1e6 })
+  })
+})
+const join = (u, role, del = true) => {
+  const d = db(u), b = writeBatch(d)
+  b.set(doc(d, 'families/f/members', u), { name: u, role, code: 'COD' })
+  b.set(doc(d, 'users', u), { familyId: 'f' })
+  if (del) { b.delete(doc(d, 'invites/COD')); b.delete(doc(d, 'families/f/invites/COD')) }
+  return b.commit()
+}
+test('estranei fuori', async () => {
+  await no(getDoc(F('x', 'deadlines', 'a'))); await no(getDoc(F('x')))
+  await no(setDoc(F('x', 'members', 'x'), { name: 'x', role: 'completo' }))
+})
+test('creare una famiglia', async () => {
+  const d = db('x'), b = writeBatch(d)
+  b.set(doc(d, 'families/g'), { name: 'G', owner: 'x' }); b.set(doc(d, 'families/g/members/x'), { name: 'x', role: 'completo' })
+  await ok(b.commit())
+})
+test('invito: ruolo fissato e uso singolo', async () => {
+  await no(join('x', 'completo')); await no(join('x', 'lettura', false))
+  await ok(join('x', 'lettura')); await no(join('y', 'lettura'))
+})
+test('inviti solo da chi ha accesso completo', async () => {
+  const inv = u => setDoc(doc(db(u), 'invites/N' + u), { fid: 'f', role: 'spesa', expires: Date.now() + 1e6 })
+  await ok(inv('marta')); await no(inv('luca'))
+  await ok(getDocs(collection(db('marta'), 'families/f/invites')))
+  await no(getDocs(collection(db('pia'), 'families/f/invites')))
+  await no(getDocs(collection(db('pia'), 'invites')))
+})
+test('scadenze', async () => {
+  await ok(updateDoc(F('marta', 'deadlines', 'a'), { done: 1 }))
+  await no(updateDoc(F('luca', 'deadlines', 'a'), { done: 1 }))
+  await ok(updateDoc(F('pia', 'deadlines', 'a'), { 'acks.pia': 1 }))
+  await no(updateDoc(F('pia', 'deadlines', 'a'), { 'acks.luca': 1 }))
+  await no(deleteDoc(F('luca', 'deadlines', 'a')))
+})
+test('spesa e medicine', async () => {
+  await ok(updateDoc(F('luca', 'shopping', 's'), { status: 'carrello' }))
+  await no(updateDoc(F('pia', 'shopping', 's'), { status: 'carrello' }))
+  await no(setDoc(F('luca', 'meds', 'm'), { name: 'x' }))
+  await ok(setDoc(F('pia', 'medlog', 'l'), { by: 'pia' }))
+  await no(setDoc(F('pia', 'medlog', 'k'), { by: 'luca' }))
+})
+test('nessuno si promuove da solo', async () => {
+  await no(updateDoc(F('luca', 'members', 'luca'), { role: 'completo' }))
+  await ok(updateDoc(F('marta', 'members', 'luca'), { role: 'completo' }))
+})

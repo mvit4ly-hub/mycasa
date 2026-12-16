@@ -1,0 +1,345 @@
+import { useState, useEffect, useRef } from 'preact/hooks'
+import { Icon, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
+import { useKeep } from './hot.js'
+import * as L from './logic.js'
+
+const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Scadenze', 'cal'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
+export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
+
+export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
+  const [s, setS] = useState(store.get?.() || null)
+  const [tab, setTab] = useKeep(slot + '.tab', start), [sheet, setSheet] = useKeep(slot + '.sheet', null), [toast, setToast] = useState(null)
+  const [now, setNow] = useState(() => new Date()), main = useRef(), alive = useRef(true)
+  useEffect(() => store.subscribe(setS), [store])
+  useEffect(() => {
+    const tick = () => setNow(new Date()), t = setInterval(tick, 30000)
+    document.addEventListener('visibilitychange', tick)
+    return () => { alive.current = false; clearInterval(t); document.removeEventListener('visibilitychange', tick) }
+  }, [])
+  useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), toast.undo ? 7000 : 4000); return () => clearTimeout(t) } }, [toast])
+  useEffect(() => { main.current?.scrollTo(0, 0) }, [tab])
+  // Tasto indietro di Android
+  if (back) back.current = () => sheet ? (setSheet(null), true) : tab !== 'oggi' ? (setTab('oggi'), true) : false
+
+  if (!s) return <div class="app"><div class="wait" role="status">Carico i dati di casa…</div></div>
+  const me = s.members.find(m => m.id === uid)
+  if (!me) return <div class="app"><div class="wait">Questo familiare non c’è più.</div></div>
+  const say = (text, undo) => setToast({ text, undo })
+  const write = (ops, text, undo) => {
+    store.write(ops).catch(() => alive.current && say('Modifica non salvata: non hai il permesso, o qualcuno ha già cambiato questa voce.'))
+    if (text) say(text, undo && (() => { write(undo); setToast(null) }))
+  }
+  const c = {
+    s, me, uid, slot, can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
+    write, say, go: setTab, open: (kind, data) => setSheet({ kind, data }), close: () => setSheet(null),
+    by: id => id === uid ? 'te' : c.name(id),
+    name: id => id === uid ? 'Tu' : s.members.find(m => m.id === id)?.name || 'Ex familiare',
+  }
+  const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
+  const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet }[sheet.kind]
+  return <div class="app"><div class="shell" inert={!!sheet}>
+    <main ref={main} class={'pg-' + tab}><Page c={c} /></main>
+    <nav aria-label="Sezioni">{TABS.map(([id, label, icon]) =>
+      <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+        <span class="ni"><Icon n={icon} />{todo[id] > 0 && <b class={id === 'oggi' ? 'hot' : ''} aria-label={id === 'oggi' ? `${todo[id]} avvisi da confermare` : `${todo[id]} da comprare`}>{todo[id]}</b>}</span>{label}
+      </button>)}</nav>
+  </div>
+    {S && <S key={sheet.kind} c={c} data={sheet.data} />}
+    <div class={'toasts' + (sheet ? ' up' : '')} role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div>
+  </div>
+}
+
+const Head = ({ title, sub, action, big, children }) => <header class={'head' + (big ? ' big' : '')}>
+  <div class="ht"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{action && <button class="add" onClick={action[1]}><Icon n="plus" />{action[0]}</button>}</div>{children}
+</header>
+
+// ---------- Oggi ----------
+function Oggi({ c }) {
+  const { s, uid, today } = c
+  const open = s.deadlines.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due))
+  const alerts = open.filter(d => L.needsAck(d, uid, today))
+  const seen = open.filter(d => !L.needsAck(d, uid, today) && L.daysBetween(today, d.due) <= 7)
+  const doses = L.dosesFor(s.meds, s.medlog, today)
+  const month = open.filter(d => L.daysBetween(today, d.due) <= 30), sum = month.reduce((t, d) => t + (d.amount || 0), 0)
+  const miss = s.shopping.filter(i => i.status === 'manca').length
+  const day = L.fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
+  return <>
+    <Head big title={day[0].toUpperCase() + day.slice(1)} sub={`Ciao ${c.me.name}`}>
+      <div class="sum">
+        <button onClick={() => c.go('scadenze')}><strong>{L.euro(sum)}</strong><span>da pagare entro 30 giorni</span></button>
+        <button onClick={() => c.go('spesa')}><strong>{miss}</strong><span>{miss === 1 ? 'cosa da comprare' : 'cose da comprare'}</span></button>
+      </div>
+    </Head>
+    <section>
+      <h2>Avvisi da confermare</h2>
+      {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={d.due < today ? 'late' : ''}>
+        <button class="main" onClick={() => c.open('deadline', d.id)}><span class="ti"><Icon n={L.typeOf(d).icon} /></span><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, today)}, {L.fmtDate(d.due)}</span></span>{d.amount != null && <b>{L.euro(d.amount)}</b>}</button>
+        <button class="btn" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: Date.now() } }], 'Lettura confermata', [{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: null } }])}><Icon n="check" s={18} />Ho letto</button>
+      </li>)}</ul> : <p class="calm">Hai confermato tutto. I prossimi avvisi compaiono qui.</p>}
+    </section>
+    {seen.length > 0 && <section><h2>In arrivo</h2><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
+    <section>
+      <h2>Medicine di oggi</h2>
+      {doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}
+    </section>
+  </>
+}
+
+function Doses({ c, doses }) {
+  const toggle = x => {
+    const set = { op: 'set', col: 'medlog', id: x.id, data: { med: x.med.id, date: c.today, time: x.time, by: c.uid, at: Date.now() } }, del = { op: 'del', col: 'medlog', id: x.id }
+    if (!x.log) c.write([set], `${x.med.name}: presa`, [del])
+    else if (c.can.edit || x.log.by === c.uid) c.write([del], 'Segnata come non presa', [{ ...set, data: { ...set.data, at: x.log.at } }])
+    else c.say(`Confermata da ${c.by(x.log.by)}: può toglierla solo chi l’ha messa o chi ha accesso completo.`)
+  }
+  return <ul class="doses">{doses.map(x => {
+    const late = !x.log && x.time < c.hm
+    return <li key={x.id} class={x.log ? 'ok' : late ? 'late' : ''}>
+      <time>{x.time}</time>
+      <span class="tx"><strong>{x.med.name}</strong><span>{[x.med.who, x.med.dose].filter(Boolean).join(', ')}</span>
+        {x.log ? <small>Confermata da {c.by(x.log.by)}</small> : late && <small>Non ancora confermata</small>}</span>
+      <button class="tick" role="checkbox" aria-checked={!!x.log} aria-label={`${x.med.name} delle ${x.time} presa`} onClick={() => toggle(x)}><Icon n="check" /></button>
+    </li>
+  })}</ul>
+}
+
+// ---------- Scadenze ----------
+const DeadlineRow = ({ d, c }) => {
+  const n = L.daysBetween(c.today, d.due)
+  return <li class={d.done ? 'done' : n < 0 ? 'late' : n <= 7 ? 'soon' : ''}>
+    <button class="main" onClick={() => c.open('deadline', d.id)}><span class="ti"><Icon n={L.typeOf(d).icon} /></span>
+      <span class="tx"><strong>{d.title}</strong><span>{d.done ? `Fatta il ${L.fmtDate(L.ymd(new Date(d.done)))} da ${c.by(d.doneBy)}` : `${L.whenLabel(d.due, c.today)}, ${L.fmtDate(d.due)}`}</span></span>
+      {d.amount != null && <b>{L.euro(d.amount)}</b>}</button></li>
+}
+function Scadenze({ c }) {
+  const [g, setG] = useState('tutte'), [q, setQ] = useState(''), [all, setAll] = useState(false)
+  const { today } = c, f = q.trim().toLowerCase()
+  const list = c.s.deadlines.filter(d => (g === 'tutte' || L.typeOf(d).g === g) && (!f || `${d.title} ${d.ref} ${d.note} ${L.typeOf(d).label}`.toLowerCase().includes(f)))
+  const open = list.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)), done = list.filter(d => d.done).sort((a, b) => b.done - a.done)
+  const groups = [['Scadute', d => d < 0], ['Entro 30 giorni', d => d >= 0 && d <= 30], ['Più avanti', d => d > 30]]
+    .map(([t, fn]) => [t, open.filter(d => fn(L.daysBetween(today, d.due)))]).filter(x => x[1].length)
+  const year = today.slice(0, 4), spent = done.filter(d => L.ymd(new Date(d.done)).startsWith(year)).reduce((t, d) => t + (d.amount || 0), 0)
+  return <>
+    <Head title="Scadenze" action={c.can.edit && ['Aggiungi', () => c.open('editDeadline')]} />
+    <div class="tools"><input type="search" placeholder="Cerca bolletta, targa, nota" aria-label="Cerca nelle scadenze" value={q} onInput={e => setQ(e.target.value)} />
+      <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
+    {groups.map(([t, l]) => <section key={t}><h2>{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
+    {!open.length && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
+      : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}
+    {done.length > 0 && <section><h2>Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
+      {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}
+  </>
+}
+function DeadlineSheet({ c, data: id }) {
+  const d = c.s.deadlines.find(x => x.id === id)
+  useEffect(() => { if (!d) c.close() }, [!d])
+  if (!d) return null
+  const t = L.typeOf(d), pay = d.amount != null || t.g === 'bollette', mine = d.acks?.[c.uid]
+  const done = () => { const ops = L.completeOps(d, c.uid); c.close(); c.write(ops, ops[1] ? `Fatta. La prossima è il ${L.fmtDate(ops[1].data.due, { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Segnata come fatta', L.undoOps(ops)) }
+  return <Sheet title={d.title} onClose={c.close} foot={<>
+    {!d.done && !mine && <button class="btn" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id, data: { ['acks.' + c.uid]: Date.now() } }], 'Lettura confermata')}>Ho letto</button>}
+    {c.can.edit && !d.done && <button class="btn prim" onClick={done}><Icon n="check" s={18} />{pay ? 'Segna pagata' : 'Segna fatta'}</button>}
+    {c.can.edit && d.done && <button class="btn" onClick={() => { c.close(); c.write([{ op: 'patch', col: 'deadlines', id, data: { done: null, doneBy: null } }], 'Di nuovo tra le scadenze aperte') }}>Riapri</button>}
+  </>}>
+    <div class="fig">{d.amount != null && <strong>{L.euro(d.amount)}</strong>}<span class={!d.done && d.due < c.today ? 'late' : ''}>{d.done ? `Fatta da ${c.by(d.doneBy)}` : L.whenLabel(d.due, c.today)}</span></div>
+    <dl><dt>Tipo</dt><dd>{t.label}</dd><dt>Scadenza</dt><dd>{L.fmtDate(d.due, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</dd>
+      <dt>Ripetizione</dt><dd>{L.REPEATS[d.repeat || 0]}</dd><dt>Avviso</dt><dd>{d.remind ? `${d.remind} giorni prima` : 'Il giorno stesso'}</dd>
+      {d.ref && <><dt>Riferimento</dt><dd>{d.ref}</dd></>}{d.note && <><dt>Nota</dt><dd>{d.note}</dd></>}</dl>
+    <h3>Chi ha letto</h3>
+    <ul class="read">{c.s.members.map(m => { const a = d.acks?.[m.id]; return <li key={m.id} class={a ? 'yes' : ''}><Avatar m={m} /><span>{c.name(m.id)}</span><span>{a ? new Date(a).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Non ancora'}</span></li> })}</ul>
+    {c.can.edit && <div class="two"><button class="btn" onClick={() => c.open('editDeadline', d)}><Icon n="edit" s={18} />Modifica</button>
+      <Confirm text="Elimina" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'deadlines', id }], `${d.title} eliminata`, [{ op: 'set', col: 'deadlines', id, data: d }]) }} /></div>}
+  </Sheet>
+}
+function EditDeadline({ c, data: old }) {
+  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, amount: old.amount == null ? '' : String(old.amount).replace('.', ',') } : { type: 'luce', title: 'Luce', due: '', amount: '', repeat: 2, remind: 7, ref: '', note: '' })
+  const [err, setErr] = useState({}), [touched, setTouched] = useState(!!old)
+  const up = p => set({ ...v, ...p }), t = L.TYPES[v.type]
+  const pick = type => { const n = L.TYPES[type]; up(touched ? { type } : { type, title: n.label, repeat: n.repeat, remind: n.remind }) }
+  const save = e => {
+    e.preventDefault()
+    const amount = L.parseEuro(v.amount), bad = {}
+    if (!v.title.trim()) bad.title = 'Scrivi un nome.'
+    if (!v.due) bad.due = 'Scegli la data di scadenza.'
+    if (Number.isNaN(amount)) bad.amount = 'Scrivi l’importo così: 84,30'
+    setErr(bad); if (Object.keys(bad).length) return
+    const base = { type: v.type, title: v.title.trim(), due: v.due, amount, repeat: +v.repeat, remind: +v.remind, ref: v.ref.trim(), note: v.note.trim() }
+    if (old) c.write([{ op: 'patch', col: 'deadlines', id: old.id, data: { ...base, ...(old.due !== v.due ? { day: +v.due.slice(8), acks: {} } : {}) } }], 'Scadenza aggiornata')
+    else c.write([{ op: 'set', col: 'deadlines', id: newId(), data: { ...base, done: null, acks: { [c.uid]: Date.now() }, createdAt: Date.now() } }], `${base.title} aggiunta`)
+    c.close()
+  }
+  return <Sheet title={old ? 'Modifica scadenza' : 'Nuova scadenza'} onClose={c.close}><form onSubmit={save} noValidate>
+    <Field label="Tipo" hint={t.hint}>{id => <select id={id} value={v.type} onChange={e => pick(e.target.value)}>{Object.entries(L.GROUPS).map(([g, gl]) => <optgroup label={gl} key={g}>{Object.entries(L.TYPES).filter(([, x]) => x.g === g).map(([k, x]) => <option value={k} key={k}>{x.label}</option>)}</optgroup>)}</select>}</Field>
+    <Field label="Nome" error={err.title}>{id => <input id={id} value={v.title} maxLength={80} onInput={e => { setTouched(true); up({ title: e.target.value }) }} />}</Field>
+    <div class="two"><Field label="Scade il" error={err.due}>{id => <input id={id} type="date" value={v.due} onInput={e => up({ due: e.target.value })} />}</Field>
+      <Field label="Importo in euro" error={err.amount}>{id => <input id={id} inputMode="decimal" placeholder="Facoltativo" value={v.amount} onInput={e => up({ amount: e.target.value })} />}</Field></div>
+    <div class="two"><Field label="Si ripete">{id => <select id={id} value={String(v.repeat)} onChange={e => up({ repeat: e.target.value })}>{Object.entries(L.REPEATS).map(([k, x]) => <option value={k} key={k}>{x}</option>)}</select>}</Field>
+      <Field label="Avvisa prima di">{id => <select id={id} value={String(v.remind)} onChange={e => up({ remind: e.target.value })}>{[0, 1, 3, 5, 7, 10, 15, 20, 30, 60, 90].map(n => <option value={String(n)} key={n}>{n === 0 ? 'Il giorno stesso' : n === 1 ? '1 giorno' : n + ' giorni'}</option>)}</select>}</Field></div>
+    <Field label={t.g === 'auto' ? 'Auto e targa' : 'Riferimento'} hint={t.g === 'bollette' ? 'Per esempio il codice cliente.' : ''}>{id => <input id={id} value={v.ref} maxLength={120} onInput={e => up({ ref: e.target.value })} />}</Field>
+    <Field label="Nota">{id => <textarea id={id} rows={2} value={v.note} maxLength={500} onInput={e => up({ note: e.target.value })} />}</Field>
+    <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi scadenza'}</button>
+  </form></Sheet>
+}
+
+// ---------- Medicine ----------
+const daysText = m => !m.days?.length || m.days.length === 7 ? 'ogni giorno' : [1, 2, 3, 4, 5, 6, 0].filter(d => m.days.includes(d)).map(d => L.DAYS[d].toLowerCase()).join(', ')
+function Medicine({ c }) {
+  const { s, today } = c, doses = L.dosesFor(s.meds, s.medlog, today)
+  const week = [...Array(7)].map((_, i) => L.addDays(today, i - 6))
+  const buy = m => {
+    const old = s.shopping.find(i => L.sameItem(i.name, m.name))
+    if (old?.status === 'manca' || old?.status === 'carrello') return c.say(`${m.name} è già nella lista della spesa.`)
+    const id = old?.id || newId()
+    c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now() } }], `${m.name} aggiunta alla spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+  }
+  return <>
+    <Head title="Medicine" action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
+    {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
+      <section><h2>Oggi</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>
+      <section><h2>Tutte le medicine</h2><ul class="meds">{s.meds.map(m => {
+        const ended = m.to && m.to < today
+        return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
+          <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
+          <p>{m.paused ? 'In pausa. ' : ended ? `Terminata il ${L.fmtDate(m.to)}. ` : ''}Alle {m.times.join(' e ')}, {daysText(m)}{m.to && !ended ? `, fino al ${L.fmtDate(m.to)}` : ''}.{m.note ? ` ${m.note}.` : ''}</p>
+          <div class="mw"><ol aria-label="Ultimi 7 giorni">{week.map(d => {
+            const x = L.dosesFor([m], s.medlog, d), k = x.filter(y => y.log).length
+            return <li key={d} aria-label={`${L.fmtDate(d)}: ${x.length ? `${k} su ${x.length}` : 'non prevista'}`}><i style={{ '--p': x.length ? k / x.length : 0 }} class={x.length ? '' : 'no'} /><span>{L.DAYS[L.toDate(d).getDay()][0]}</span></li>
+          })}</ol>{c.can.shop && <button class="btn" onClick={() => buy(m)}><Icon n="cart" s={18} />Da ricomprare</button>}</div>
+        </li>
+      })}</ul></section></>}
+  </>
+}
+function EditMed({ c, data: old }) {
+  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, days: old.days || [], notify: old.notify || [] } : { name: '', dose: '', who: c.me.name, times: ['08:00'], days: [], from: c.today, to: '', notify: [], note: '', paused: false })
+  const [err, setErr] = useState({}), up = p => set({ ...v, ...p })
+  const save = e => {
+    e.preventDefault()
+    const times = [...new Set(v.times.filter(Boolean))].sort(), bad = {}
+    if (!v.name.trim()) bad.name = 'Scrivi il nome della medicina.'
+    if (!times.length) bad.times = 'Aggiungi almeno un orario.'
+    if (v.to && v.from && v.to < v.from) bad.to = 'La fine viene prima dell’inizio.'
+    setErr(bad); if (Object.keys(bad).length) return
+    const { id: _, ...rest } = v
+    c.write([{ op: 'set', col: 'meds', id: old?.id || newId(), data: { ...rest, name: v.name.trim(), dose: v.dose.trim(), who: v.who.trim(), note: v.note.trim().replace(/\.$/, ''), times } }], old ? 'Medicina aggiornata' : `${v.name.trim()} aggiunta`)
+    c.close()
+  }
+  return <Sheet title={old ? 'Modifica medicina' : 'Nuova medicina'} onClose={c.close}><form onSubmit={save} noValidate>
+    <Field label="Nome" error={err.name}>{id => <input id={id} value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
+    <div class="two"><Field label="Dose">{id => <input id={id} placeholder="Come da ricetta" value={v.dose} maxLength={60} onInput={e => up({ dose: e.target.value })} />}</Field>
+      <Field label="Chi la prende">{id => <input id={id} value={v.who} maxLength={40} onInput={e => up({ who: e.target.value })} />}</Field></div>
+    <fieldset><legend>Orari</legend><div class="times">{v.times.map((t, i) => <span key={i}><input type="time" aria-label={`Orario ${i + 1}`} value={t} onInput={e => up({ times: v.times.map((x, j) => j === i ? e.target.value : x) })} />{v.times.length > 1 && <button type="button" class="ico" aria-label={`Togli orario ${i + 1}`} onClick={() => up({ times: v.times.filter((_, j) => j !== i) })}><Icon n="x" s={18} /></button>}</span>)}
+      {v.times.length < 8 && <button type="button" class="btn" onClick={() => up({ times: [...v.times, '20:00'] })}><Icon n="plus" s={18} />Orario</button>}</div>{err.times && <p class="err" role="alert">{err.times}</p>}</fieldset>
+    <fieldset><legend>Giorni</legend><Chips multi label="Giorni" value={v.days} onChange={days => up({ days })} options={[1, 2, 3, 4, 5, 6, 0].map(d => [d, L.DAYS[d]])} /><p class="hint">Nessuno selezionato vuol dire ogni giorno.</p></fieldset>
+    <div class="two"><Field label="Dal">{id => <input id={id} type="date" value={v.from} onInput={e => up({ from: e.target.value })} />}</Field><Field label="Al (facoltativo)" error={err.to}>{id => <input id={id} type="date" value={v.to} onInput={e => up({ to: e.target.value })} />}</Field></div>
+    <fieldset><legend>Chi riceve il promemoria</legend><Chips multi label="Chi riceve il promemoria" value={v.notify} onChange={notify => up({ notify })} options={c.s.members.map(m => [m.id, m.name])} /><p class="hint">Nessuno selezionato vuol dire tutti.</p></fieldset>
+    <Field label="Nota">{id => <input id={id} placeholder="Per esempio: dopo i pasti" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
+    <label class="sw"><input type="checkbox" checked={!!v.paused} onChange={e => up({ paused: e.target.checked })} />In pausa, senza promemoria</label>
+    <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi medicina'}</button>
+    {old && <Confirm class="btn danger wide" text="Elimina medicina" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'meds', id: old.id }], `${old.name} eliminata`, [{ op: 'set', col: 'meds', id: old.id, data: old }]) }} />}
+  </form></Sheet>
+}
+
+// ---------- Spesa ----------
+function Spesa({ c }) {
+  const { s, uid } = c, [text, setText] = useKeep(c.slot + '.spesa', ''), ref = useRef()
+  const miss = s.shopping.filter(i => i.status === 'manca'), cart = s.shopping.filter(i => i.status === 'carrello')
+  const old = s.shopping.filter(i => i.status === 'dispensa').sort((a, b) => b.at - a.at)
+  const f = text.trim().toLowerCase(), again = old.filter(i => !f || i.name.toLowerCase().includes(f)).slice(0, 10)
+  const total = miss.length + cart.length
+  const fresh = s.shopper && Date.now() - s.shopper.at < 6 * 36e5 ? s.shopper : null
+  const patch = (i, data, msg) => c.write([{ op: 'patch', col: 'shopping', id: i.id, data }], msg)
+  const add = e => {
+    e.preventDefault()
+    const ops = [], dup = [], now = Date.now(), seen = []
+    for (const raw of L.splitItems(text)) {
+      const { name, qty } = L.parseItem(raw), ex = s.shopping.find(i => L.sameItem(i.name, name))
+      if (seen.some(n => L.sameItem(n, name))) continue
+      seen.push(name)
+      if (ex?.status === 'manca' && !qty) dup.push(ex.name)
+      else if (ex) ops.push({ op: 'patch', col: 'shopping', id: ex.id, data: { status: 'manca', by: uid, at: now, qty: qty || '' } })
+      else ops.push({ op: 'set', col: 'shopping', id: newId(), data: { name: name.slice(0, 80), qty: qty.slice(0, 20), cat: L.guessCat(name), note: '', status: 'manca', by: uid, at: now } })
+    }
+    if (ops.length) c.write(ops)
+    if (dup.length) c.say(`Già in lista: ${dup.join(', ')}`)
+    setText(''); ref.current.focus()
+  }
+  const finish = () => c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: Date.now() } })), { op: 'set', col: 'shopper', data: null }],
+    miss.length ? `Spesa chiusa. ${miss.length === 1 ? 'Resta 1 cosa' : `Restano ${miss.length} cose`} in lista.` : 'Spesa chiusa, preso tutto.',
+    [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), { op: 'set', col: 'shopper', data: s.shopper }])
+  const Row = i => <li key={i.id} class={i.status === 'carrello' ? 'in' : ''}>
+    <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} disabled={!c.can.shop} onClick={() => patch(i, { status: i.status === 'manca' ? 'carrello' : 'manca', at: Date.now(), ...(i.status === 'manca' ? { took: uid } : {}) })}><Icon n="check" /></button>
+    <button class="main" disabled={!c.can.shop} onClick={() => c.open('item', i.id)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : i.note && <span>{i.note}</span>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
+  return <>
+    <Head title="Lista della spesa" sub={total ? `Nel carrello ${cart.length} di ${total}` : 'Lista vuota'}>
+      {total > 0 && <div class="bar"><i style={{ width: `${cart.length / total * 100}%` }} /></div>}
+      <div class="shop">{fresh ? <><span><Icon n="bag" />{fresh.by === uid ? 'Stai facendo la spesa' : `${c.name(fresh.by)} sta facendo la spesa`}</span>{fresh.by === uid && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: null }])}>Smetti</button>}</>
+        : c.can.shop && total > 0 && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" />Vado io a fare la spesa</button>}</div>
+    </Head>
+    {c.can.shop && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
+    {c.can.shop && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText('') }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
+    {L.CATS.map(cat => { const l = miss.filter(i => i.cat === cat).sort((a, b) => a.name.localeCompare(b.name)); return l.length > 0 && <section key={cat}><h2>{cat}</h2><ul class="shopl">{l.map(Row)}</ul></section> })}
+    {!total && <Empty icon="cart" title="Non manca niente">{c.can.shop ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
+    {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
+    {cart.length > 0 && <section class="incart"><h2>Nel carrello</h2><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul>{c.can.shop && <button class="btn prim wide" onClick={finish}>Chiudi la spesa</button>}</section>}
+  </>
+}
+function ItemSheet({ c, data: id }) {
+  const i = c.s.shopping.find(x => x.id === id), [v, set] = useKeep(c.slot + '.form', i || {}), up = p => set({ ...v, ...p })
+  useEffect(() => { if (!i) c.close() }, [!i])
+  if (!i) return null
+  const save = e => { e.preventDefault(); if (!v.name.trim()) return; c.write([{ op: 'patch', col: 'shopping', id, data: { name: v.name.trim(), qty: v.qty.trim(), cat: v.cat, note: v.note.trim() } }], 'Prodotto aggiornato'); c.close() }
+  return <Sheet title="Modifica prodotto" onClose={c.close}><form onSubmit={save}>
+    <div class="two"><Field label="Prodotto">{f => <input id={f} value={v.name} required maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field><Field label="Quantità">{f => <input id={f} value={v.qty} placeholder="2, 500 g" maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field></div>
+    <Field label="Reparto">{f => <select id={f} value={v.cat} onChange={e => up({ cat: e.target.value })}>{L.CATS.map(x => <option key={x}>{x}</option>)}</select>}</Field>
+    <Field label="Nota">{f => <input id={f} value={v.note} placeholder="Marca, formato, alternativa" maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
+    <p class="hint">Aggiunto da {c.by(i.by)}</p>
+    <button class="btn prim wide">Salva modifiche</button>
+    <button type="button" class="btn danger wide" onClick={() => { c.close(); c.write([{ op: 'del', col: 'shopping', id }], `${i.name} tolto dalla lista`, [{ op: 'set', col: 'shopping', id, data: i }]) }}>Togli dalla lista</button>
+  </form></Sheet>
+}
+
+// ---------- Famiglia ----------
+const admins = c => c.s.members.filter(m => m.role === 'completo').length
+function Famiglia({ c }) {
+  const inv = c.s.family.invites || []
+  return <>
+    <Head title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
+    <section><h2>Chi c’è</h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[m.role].label}</span></span></button></li>)}</ul></section>
+    {c.can.edit && inv.length > 0 && <section><h2>Inviti aperti</h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[i.role].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}
+    <section><h2>Cosa può fare ognuno</h2><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></section>
+    <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
+  </>
+}
+function MemberSheet({ c, data: id }) {
+  const m = c.s.members.find(x => x.id === id), [name, setName] = useState(m?.name || '')
+  useEffect(() => { if (!m) c.close() }, [!m])
+  if (!m) return null
+  const last = m.role === 'completo' && admins(c) === 1, self = id === c.uid
+  const patch = (data, msg) => c.write([{ op: 'patch', col: 'members', id, data }], msg)
+  return <Sheet title={m.name} onClose={c.close}>
+    <form onSubmit={e => { e.preventDefault(); if (name.trim()) { patch({ name: name.trim() }, 'Nome aggiornato'); c.close() } }}><Field label="Nome">{f => <input id={f} value={name} maxLength={40} onInput={e => setName(e.target.value)} />}</Field>{name.trim() && name.trim() !== m.name && <button class="btn prim wide">Salva nome</button>}</form>
+    {c.can.edit && <fieldset class="rs"><legend>Accesso</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'role' + c.uid} checked={m.role === k} disabled={last && k !== 'completo'} onChange={() => patch({ role: k }, `${m.name}: accesso ${r.label.toLowerCase()}`)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}
+      {last && <p class="hint">È l’unica persona con accesso completo: prima danne uno a qualcun altro.</p>}</fieldset>}
+    {!last && (c.can.edit || self) && <Confirm class="btn danger wide" text={self && !c.store.local ? 'Esci dalla famiglia' : 'Rimuovi dalla famiglia'} sure="Tocca ancora per confermare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'members', id }], self ? '' : `${m.name} non vede più i dati di casa`) }} />}
+  </Sheet>
+}
+function InviteSheet({ c }) {
+  const [role, setRole] = useState('spesa'), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [name, setName] = useState('')
+  const make = async () => { setBusy(true); try { setCode(await c.store.invite(role)) } catch { c.say('Non riesco a creare l’invito. Serve la connessione a Internet.') } setBusy(false) }
+  const add = e => {
+    e.preventDefault(); if (!name.trim()) return
+    c.write([{ op: 'set', col: 'members', id: newId(), data: { name: name.trim(), role, at: Date.now() } }], `${name.trim()} aggiunto alla famiglia`); c.close()
+  }
+  const copy = () => navigator.clipboard.writeText(code).then(() => c.say('Codice copiato'), () => c.say('Copia non riuscita: tieni premuto sul codice per selezionarlo.'))
+  if (c.store.local) return <Sheet title="Aggiungi un familiare" onClose={c.close}><form onSubmit={add}>
+    <Field label="Nome">{f => <input id={f} required maxLength={40} value={name} onInput={e => setName(e.target.value)} />}</Field>
+    <fieldset class="rs"><legend>Che accesso gli dai?</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'inv' + c.slot} checked={role === k} onChange={() => setRole(k)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}</fieldset>
+    <button class="btn prim wide">Aggiungi familiare</button></form></Sheet>
+  return <Sheet title="Invita un familiare" onClose={c.close}>{code ? <div class="made"><p>Manda questo codice a chi vuoi invitare. Lo scrive nell’app dopo aver creato il suo accesso.</p><output class="code">{code}</output><p class="hint">Vale una volta sola, per 7 giorni.</p><button class="btn prim wide" onClick={copy}>Copia codice</button></div>
+    : <><fieldset class="rs"><legend>Che accesso gli dai?</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'inv' + c.uid} checked={role === k} onChange={() => setRole(k)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}</fieldset><button class="btn prim wide" disabled={busy} onClick={make}>Crea codice di invito</button></>}</Sheet>
+}
+function RenameSheet({ c }) {
+  const [n, set] = useState(c.s.family.name)
+  return <Sheet title="Nome della famiglia" onClose={c.close}><form onSubmit={e => { e.preventDefault(); if (n.trim()) { c.write([{ op: 'patch', col: 'family', data: { name: n.trim() } }], 'Nome aggiornato'); c.close() } }}><Field label="Nome">{f => <input id={f} value={n} maxLength={40} onInput={e => set(e.target.value)} />}</Field><button class="btn prim wide">Salva nome</button></form></Sheet>
+}

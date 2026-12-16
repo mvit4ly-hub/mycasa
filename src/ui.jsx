@@ -1,0 +1,57 @@
+import { useState, useEffect, useRef } from 'preact/hooks'
+
+const P = {
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', cal: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4', pill: 'M10 5a4.5 4.5 0 0 1 6.4 0l2.6 2.6a4.5 4.5 0 0 1 0 6.4l-5 5a4.5 4.5 0 0 1-6.4 0L5 16.4a4.5 4.5 0 0 1 0-6.4zM7.8 7.2l9 9',
+  cart: 'M3 5h3l2 11h10l2-8H7M9.5 20h.01M16.5 20h.01', users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-4 2.5-6 6-6s6 2 6 6M15.5 4.5a3.5 3.5 0 0 1 0 6.3M17 14.5c2.6.6 4 2.5 4 5.5',
+  plus: 'M12 5v14M5 12h14', check: 'M5 12.5l4.5 4.5L19 7.5', x: 'M6 6l12 12M18 6L6 18', next: 'M9 5l7 7-7 7', eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  bolt: 'M13 3L5 14h6l-1 7 8-11h-6z', flame: 'M12 3c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.5 1.5-4 2.5-5 .3 2 1 2.5 1.5 2.5C11.5 9 10.5 6 12 3z', drop: 'M12 3.5c3 4 6 7 6 10.5a6 6 0 0 1-12 0c0-3.5 3-6.5 6-10.5z',
+  wifi: 'M3 9.5c5-4.5 13-4.5 18 0M6 13c3.5-3 8.5-3 12 0M9 16.5c1.8-1.5 4.2-1.5 6 0M12 20h.01', bin: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', car: 'M3 16v-3.5l3-1.5 2.5-4.5h6.5l3.5 4.5 2.5 1V16h-2M15 16H9M5 16H3M6 11h12.5M12 6.5V11M7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', shield: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',
+  doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', bell: 'M6 17v-6a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10.5 21h3', edit: 'M4 20l1-4L16 5l3 3L8 19z', bag: 'M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0',
+}
+export const Icon = ({ n, s = 22 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
+
+export const Avatar = ({ m }) => <span class="av" title={m?.name}>{(m?.name || '?').slice(0, 1).toUpperCase()}</span>
+
+export function Sheet({ title, onClose, children, foot }) {
+  const ref = useRef(), prev = useRef(document.activeElement)
+  useEffect(() => {
+    const el = ref.current, f = el.querySelector('[data-focus]')
+    ;(f || el).focus({ preventScroll: true })
+    return () => prev.current?.focus?.({ preventScroll: true })
+  }, [])
+  const key = e => {
+    if (e.key === 'Escape') { e.stopPropagation(); onClose() }
+    if (e.key !== 'Tab') return
+    const f = [...ref.current.querySelectorAll('button,input,select,textarea,summary')].filter(x => !x.disabled && x.offsetParent)
+    const a = f[0], z = f[f.length - 1]
+    if (e.shiftKey && (document.activeElement === a || document.activeElement === ref.current)) { e.preventDefault(); z.focus() }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
+  }
+  return <div class="veil" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref} onKeyDown={key}>
+      <header><h2>{title}</h2><button class="ico" aria-label="Chiudi" onClick={onClose}><Icon n="x" /></button></header>
+      <div class="body">{children}</div>
+      {foot && <footer>{foot}</footer>}
+    </div>
+  </div>
+}
+
+let uid = 0
+export const useId = () => useState(() => `c${++uid}`)[0]
+export function Field({ label, hint, error, children }) {
+  const id = useId()
+  return <div class="field"><label for={id}>{label}</label>{children(id)}{error ? <p class="err" role="alert">{error}</p> : hint && <p class="hint">{hint}</p>}</div>
+}
+export const Chips = ({ label, options, value, onChange, multi }) => <div class="chips" role="group" aria-label={label}>
+  {options.map(([v, t]) => {
+    const on = multi ? value.includes(v) : value === v
+    return <button type="button" aria-pressed={on} key={v} onClick={() => onChange(multi ? (on ? value.filter(x => x !== v) : [...value, v]) : v)}>{t}</button>
+  })}
+</div>
+// Eliminazione in due tocchi, senza finestre di sistema
+export function Confirm({ text, sure, onYes, class: k = 'btn danger' }) {
+  const [on, set] = useState(false)
+  useEffect(() => { if (on) { const t = setTimeout(() => set(false), 4000); return () => clearTimeout(t) } }, [on])
+  return <button type="button" class={k + (on ? ' on' : '')} onClick={() => on ? onYes() : set(true)}>{on ? sure : text}</button>
+}
+export const Empty = ({ icon, title, children }) => <div class="empty"><Icon n={icon} s={40} /><h3>{title}</h3><p>{children}</p></div>
