@@ -18,3 +18,9 @@ jobs:
         with: { path: dist }
       - id: d
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # A volte GitHub non trova subito il pacchetto: si riprova una volta
+      - if: steps.d.outcome == 'failure'
+        run: sleep 20
+      - if: steps.d.outcome == 'failure'
+        uses: actions/deploy-pages@v4
