@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from 'preact/hooks'
 import { App } from './app.jsx'
 import { Field } from './ui.jsx'
 import config from './firebase-config.js'
-import { Gate, Setup, Who, ls } from './setup.jsx'
+import { Intro } from './intro.jsx'
+import { Gate, Setup, Who, ls, useIntro } from './setup.jsx'
 import { phoneStore } from './store-demo.js'
 import { watchUpdates } from './update.js'
 import * as notify from './notify.jsx'
@@ -27,7 +28,8 @@ const useBusy = () => {
 }
 
 function Login({ account }) {
-  const [fresh, setFresh] = useState(true), [email, setE] = useState(''), [pw, setP] = useState(''), [sent, setSent] = useState(''), [busy, err, run] = useBusy()
+  const [fresh, setFresh] = useState(true), [email, setE] = useState(''), [pw, setP] = useState(''), [sent, setSent] = useState(''), [busy, err, run] = useBusy(), [intro] = useIntro()
+  if (intro) return intro
   return <Gate title="MyCasa" text="Scadenze, medicine e spesa, condivise con chi vive con te.">
     <form onSubmit={e => { e.preventDefault(); run(() => fresh ? account.signup(email.trim(), pw) : account.login(email.trim(), pw)) }}>
       <Field label="Email">{id => <input id={id} type="email" autocomplete="email" required value={email} onInput={e => setE(e.target.value)} />}</Field>
@@ -77,15 +79,16 @@ function Live({ account, familyStore, forgetFamily }) {
 
 // Senza Firebase l'app funziona lo stesso, ma i dati restano su questo telefono.
 function Phone() {
-  const [store] = useState(phoneStore), [s, setS] = useState(store.get()), [who, setWho] = useState(() => ls.get('dicasa-chi')), back = useRef()
+  const [store] = useState(phoneStore), [s, setS] = useState(store.get()), [who, setWho] = useState(() => ls.get('dicasa-chi')), back = useRef(), [show, setShow] = useState(false)
   const me = s.members.find(m => m.id === who) || (s.members.length === 1 ? s.members[0] : null)
   const choose = id => { ls.set('dicasa-chi', id); setWho(id) }
   useEffect(() => store.subscribe(setS), [])
   useEffect(() => me ? notify.start(store, me.id, back) : undefined, [me?.id])
-  if (!s.family || !s.members.length) return <Setup store={store} choose={choose} text="Scadenze, medicine e spesa di casa, tutto insieme. Per ora i dati restano su questo telefono." />
+  if (!s.family || !s.members.length) return <Setup store={store} choose={choose} text="Bastano due nomi per cominciare. Per ora i dati restano su questo telefono." />
   if (!me) return <Who s={s} choose={choose} />
+  if (show) { back.current = () => (setShow(false), true); return <Intro last="Torna all’app" onDone={() => setShow(false)} /> }
   return <App key={me.id} slot="casa" store={store} uid={me.id} back={back} extra={c => <>
-    <notify.Settings say={c.say} />{s.members.length > 1 && <button class="btn" onClick={() => choose('')}>Cambia persona su questo telefono</button>}
+    <notify.Settings say={c.say} /><button class="btn" onClick={() => setShow(true)}>Rivedi la presentazione</button>{s.members.length > 1 && <button class="btn" onClick={() => choose('')}>Cambia persona su questo telefono</button>}
     <p class="hint">Versione di prova {__VER__}. I dati restano solo su questo telefono.</p></>} />
 }
 if (!config.apiKey) render(<Phone />, root)

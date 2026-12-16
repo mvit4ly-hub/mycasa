@@ -2,6 +2,7 @@
 import { render } from 'preact'
 import { useState, useEffect, useMemo } from 'preact/hooks'
 import { App } from './app.jsx'
+import { Intro } from './intro.jsx'
 import { Gate, Setup, Who, ls } from './setup.jsx'
 import { demoStore } from './store-demo.js'
 import { artifactStore } from './store-artifact.js'
@@ -44,12 +45,14 @@ function Casa({ view }) {
     : <div class="app"><div class="wait" role="status">Apro MyCasa…</div></div>
   if (!s.family || !s.members.length) return ro ? <Gate title="Casa ancora vuota" text="Chi ha creato questa pagina deve prima impostare la famiglia.">{prova}</Gate> : <Setup store={store} choose={choose}>{prova}</Setup>
   const me = s.members.find(m => m.id === who) || (s.members.length === 1 ? s.members[0] : null)
+  if (view === 'presentazione') return <Intro last="Torna all’app" onDone={() => go('casa')} />
   if (view === 'telefoni') return <Phones store={store} s={s} text="Due telefoni sui tuoi dati veri: le modifiche restano." action={<button onClick={() => go('casa')}>Torna all’app</button>} />
   if (!me) return <Who s={s} choose={choose} />
   const note = ro ? 'Puoi solo guardare: chi ha creato la pagina non ti ha dato il permesso di modificare.' : st === 'slow' || st === 'lost' ? 'Collegamento interrotto: i dati potrebbero non essere aggiornati.' : ''
   return <>{note && <div class="off-line" role="status">{note}</div>}
     <App key={me.id} slot="casa" store={store} uid={me.id} extra={() => <>
       {s.members.length > 1 && <button class="btn" onClick={() => choose('')}>Cambia persona su questo dispositivo</button>}
+      <button class="btn" onClick={() => go('presentazione')}>Rivedi la presentazione</button>
       <button class="btn" onClick={() => go('telefoni')}>Vedi due telefoni affiancati</button>
       <button class="btn" onClick={() => go('prova')}>Prova con dati di esempio</button></>} /></>
 }
