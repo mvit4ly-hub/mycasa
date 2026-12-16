@@ -21,6 +21,8 @@ jobs:
       - name: Mette l'APK a un indirizzo fisso
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          cp android/app/build/outputs/apk/prova/app-prova.apk Dicasa-prova.apk
-          gh release view prova >/dev/null 2>&1 || gh release create prova --prerelease --title "Dicasa prova" --notes "Da aprire sul telefono Android."
-          gh release upload prova Dicasa-prova.apk --clobber
+          cp android/app/build/outputs/apk/prova/app-prova.apk MyCasa.apk
+          gh release view prova >/dev/null 2>&1 || gh release create prova --prerelease --title "MyCasa" --notes "Da aprire sul telefono Android."
+          gh release upload prova MyCasa.apk --clobber
+          gh release edit prova --title MyCasa
+          gh release delete-asset prova Dicasa-prova.apk -y || true

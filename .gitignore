@@ -4,4 +4,4 @@ dist-demo
 .firebase
 .firebaserc
 *.log
-android/app/dicasa.keystore
+android/app/mycasa.keystore

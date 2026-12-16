@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Dicasa</string>
-    <string name="title_activity_main">Dicasa</string>
-    <string name="package_name">it.dicasa.app</string>
-    <string name="custom_url_scheme">it.dicasa.app</string>
+    <string name="app_name">MyCasa</string>
+    <string name="title_activity_main">MyCasa</string>
+    <string name="package_name">it.mycasa.app</string>
+    <string name="custom_url_scheme">it.mycasa.app</string>
 </resources>

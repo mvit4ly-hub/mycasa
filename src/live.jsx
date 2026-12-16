@@ -28,7 +28,7 @@ const useBusy = () => {
 
 function Login({ account }) {
   const [fresh, setFresh] = useState(true), [email, setE] = useState(''), [pw, setP] = useState(''), [sent, setSent] = useState(''), [busy, err, run] = useBusy()
-  return <Gate title="Dicasa" text="Scadenze, medicine e spesa, condivise con chi vive con te.">
+  return <Gate title="MyCasa" text="Scadenze, medicine e spesa, condivise con chi vive con te.">
     <form onSubmit={e => { e.preventDefault(); run(() => fresh ? account.signup(email.trim(), pw) : account.login(email.trim(), pw)) }}>
       <Field label="Email">{id => <input id={id} type="email" autocomplete="email" required value={email} onInput={e => setE(e.target.value)} />}</Field>
       <Field label="Password" hint={fresh ? 'Almeno 6 caratteri.' : ''}>{id => <input id={id} type="password" autocomplete={fresh ? 'new-password' : 'current-password'} required minLength={6} value={pw} onInput={e => setP(e.target.value)} />}</Field>
@@ -67,7 +67,7 @@ function Live({ account, familyStore, forgetFamily }) {
     const stop = notify.start(st, user.uid, back)
     return () => { stop(); st.close() }
   }, [user, fid])
-  if (user === undefined || (user && fid === undefined) || (fid && !store)) return <div class="app"><div class="wait" role="status">Apro Dicasa…</div></div>
+  if (user === undefined || (user && fid === undefined) || (fid && !store)) return <div class="app"><div class="wait" role="status">Apro MyCasa…</div></div>
   if (!user) return <Login account={account} />
   if (!fid) return <Onboard account={account} uid={user.uid} out={out} />
   return <>{!net && <div class="off-line" role="status">Senza rete: le modifiche partono appena torna.</div>}

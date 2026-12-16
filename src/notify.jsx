@@ -61,6 +61,6 @@ export function Settings({ say }) {
   return <button class="btn prim" onClick={async () => {
     const p = await LN.requestPermissions(); set(p.display)
     if (p.display === 'granted') { dispatchEvent(new Event('dicasa-notify')); say('Promemoria attivati') }
-    else say('Permesso negato: attiva le notifiche di Dicasa dalle impostazioni di Android.')
+    else say('Permesso negato: attiva le notifiche di MyCasa dalle impostazioni di Android.')
   }}>Attiva i promemoria su questo telefono</button>
 }

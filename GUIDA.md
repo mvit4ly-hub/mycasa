@@ -1,4 +1,4 @@
-# Dicasa: dalla prova all'app sui telefoni
+# MyCasa: dalla prova all'app sui telefoni
 
 Non occorre installare programmi sul computer.
 
@@ -18,18 +18,18 @@ Il repository GitHub è pubblico: contiene solo il programma, mai i dati di casa
 
 1. Settings → Pages → Source: **GitHub Actions**.
 2. Actions → **Schermate** pubblica le schermate a ogni modifica; **APK di prova** crea l'app.
-3. Dal telefono apri `https://github.com/UTENTE/REPO/releases/download/prova/Dicasa-prova.apk` e installala, una volta sola.
+3. Dal telefono apri `https://github.com/UTENTE/REPO/releases/download/prova/MyCasa.apk` e installala, una volta sola.
 
 L'app controlla ogni 20 secondi se c'è una versione nuova e si ricarica, ma non mentre si scrive. Va reinstallata solo se cambia
 la cartella `android` o un plugin. Senza Firebase i dati restano sul telefono. L'app di prova ha bisogno di Internet.
 
-L'app definitiva per la famiglia avrà una firma privata (`dicasa.keystore`), che non va mai caricata su GitHub.
+L'app definitiva per la famiglia avrà una firma privata (`mycasa.keystore`), che non va mai caricata su GitHub.
 
 ### Verifica degli sviluppatori Android
 
 Dal 2027 Google estende a tutti i Paesi un controllo sulle app installate fuori dal Play Store. Per uso familiare c'è
 l'account gratuito a **distribuzione limitata** (fino a 20 dispositivi, senza documento d'identità):
-<https://developer.android.com/developer-verification>. Il nome da registrare è `it.dicasa.app`.
+<https://developer.android.com/developer-verification>. Il nome da registrare è `it.mycasa.app`.
 
 ## 3. Fai entrare la famiglia
 
@@ -57,7 +57,7 @@ Con Node 22: `npm install`, `npx firebase-tools login`, `npx firebase-tools use 
   fai aprire l'app a chi deve ricevere il promemoria.
 - Se uno conferma la medicina, sugli altri telefoni l'avviso si toglie solo quando l'app si aggiorna.
 - Le medicine sono programmate per 30 giorni: apri l'app almeno ogni due settimane.
-- Su Xiaomi, Huawei, Oppo e Samsung togli a Dicasa le restrizioni sulla batteria, altrimenti il sistema può bloccare gli avvisi.
+- Su Xiaomi, Huawei, Oppo e Samsung togli a MyCasa le restrizioni sulla batteria, altrimenti il sistema può bloccare gli avvisi.
 - È un aiuto, non un dispositivo medico: per terapie critiche tieni anche un secondo promemoria.
 
 ## Per chi mette mano al codice

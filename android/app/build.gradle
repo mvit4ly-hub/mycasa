@@ -1,10 +1,11 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "it.dicasa.app"
+    namespace = "it.mycasa.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "it.dicasa.app"
+        // L'app di prova tiene il primo id, così si aggiorna sopra quella già installata senza perdere i dati.
+        applicationId = gradle.startParameter.taskNames.any { it.contains('Prova') } ? "it.dicasa.app" : "it.mycasa.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
@@ -25,7 +26,7 @@ android {
             keyPassword 'dicasa-prova'
         }
         casa {
-            storeFile file('dicasa.keystore')
+            storeFile file('mycasa.keystore')
             storePassword 'dicasa-casa'
             keyAlias 'dicasa'
             keyPassword 'dicasa-casa'

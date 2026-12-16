@@ -1,4 +1,4 @@
-package it.dicasa.app;
+package it.mycasa.app;
 
 import com.getcapacitor.BridgeActivity;
 

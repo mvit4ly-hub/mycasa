@@ -1,4 +1,4 @@
-// Dicasa dentro Claude: dati veri (claude db) e prova con dati di esempio (#prova).
+// MyCasa dentro Claude: dati veri (claude db) e prova con dati di esempio (#prova).
 import { render } from 'preact'
 import { useState, useEffect, useMemo } from 'preact/hooks'
 import { App } from './app.jsx'
@@ -13,7 +13,7 @@ function Phones({ store, s, text, action }) {
   const [who, setWho] = useState([]), [on, setOn] = useState(0)
   const ids = s.members.map(m => m.id), pick = [0, 1].map(i => ids.includes(who[i]) ? who[i] : ids[i] || ids[0])
   return <div class="demo">
-    <div class="dh"><h1>Dicasa</h1><p>{text}</p><div class="da">{action}</div></div>
+    <div class="dh"><h1>MyCasa</h1><p>{text}</p><div class="da">{action}</div></div>
     <div class="pick">{pick.map((w, i) => <label key={i} class={on === i ? 'on' : ''}><span>Telefono {i + 1}</span>
       <select id={`who${i}`} value={w} onFocus={() => setOn(i)} onPointerDown={() => setOn(i)} onChange={e => setWho(pick.map((x, j) => j === i ? e.target.value : x))}>{s.members.map(m => <option value={m.id} key={m.id}>{m.name}, {ROLES[m.role].label.toLowerCase()}</option>)}</select></label>)}</div>
     <div class="phones">{pick.map((w, i) => <div key={i} class={'phone' + (on === i ? ' on' : '')}><App key={w} slot={'t' + i} store={store} uid={w} start={i ? 'spesa' : 'oggi'} /></div>)}</div>
@@ -41,7 +41,7 @@ function Casa({ view }) {
 
   if (db === null || (st === 'lost' && !s)) return <Gate title="Dati non disponibili" text="Per usare i dati di casa apri questa pagina da claude.ai con il tuo account.">{prova}</Gate>
   if (!store || !s) return st === 'slow' ? <Gate title="Sto ancora aspettando" text="I dati di casa non rispondono. Controlla la connessione: appena arrivano, la pagina si apre da sola.">{prova}</Gate>
-    : <div class="app"><div class="wait" role="status">Apro Dicasa…</div></div>
+    : <div class="app"><div class="wait" role="status">Apro MyCasa…</div></div>
   if (!s.family || !s.members.length) return ro ? <Gate title="Casa ancora vuota" text="Chi ha creato questa pagina deve prima impostare la famiglia.">{prova}</Gate> : <Setup store={store} choose={choose}>{prova}</Setup>
   const me = s.members.find(m => m.id === who) || (s.members.length === 1 ? s.members[0] : null)
   if (view === 'telefoni') return <Phones store={store} s={s} text="Due telefoni sui tuoi dati veri: le modifiche restano." action={<button onClick={() => go('casa')}>Torna all’app</button>} />

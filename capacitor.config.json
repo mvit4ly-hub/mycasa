@@ -1,10 +1,10 @@
 {
-  "appId": "it.dicasa.app",
-  "appName": "Dicasa",
+  "appId": "it.mycasa.app",
+  "appName": "MyCasa",
   "webDir": "dist",
   "backgroundColor": "#1b3cb4",
   "plugins": {
     "SystemBars": { "insetsHandling": "css", "style": "DARK" },
-    "LocalNotifications": { "smallIcon": "ic_stat_dicasa", "iconColor": "#1B3CB4" }
+    "LocalNotifications": { "smallIcon": "ic_stat_mycasa", "iconColor": "#1B3CB4" }
   }
 }
