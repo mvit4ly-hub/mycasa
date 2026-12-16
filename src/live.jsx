@@ -82,7 +82,7 @@ function Phone() {
   const choose = id => { ls.set('dicasa-chi', id); setWho(id) }
   useEffect(() => store.subscribe(setS), [])
   useEffect(() => me ? notify.start(store, me.id, back) : undefined, [me?.id])
-  if (!s.family || !s.members.length) return <Setup store={store} choose={choose} text="Due nomi e si parte. Per ora i dati restano su questo telefono: la sincronizzazione si attiva più avanti." />
+  if (!s.family || !s.members.length) return <Setup store={store} choose={choose} text="Scadenze, medicine e spesa di casa, tutto insieme. Per ora i dati restano su questo telefono." />
   if (!me) return <Who s={s} choose={choose} />
   return <App key={me.id} slot="casa" store={store} uid={me.id} back={back} extra={c => <>
     <notify.Settings say={c.say} />{s.members.length > 1 && <button class="btn" onClick={() => choose('')}>Cambia persona su questo telefono</button>}

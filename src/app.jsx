@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'preact/hooks'
 import { Icon, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
+import { Scene, greet } from './scene.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
 
@@ -50,7 +51,7 @@ export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
   </div>
 }
 
-const Head = ({ title, sub, action, big, children }) => <header class={'head' + (big ? ' big' : '')}>
+const Head = ({ title, sub, action, children }) => <header class="head">
   <div class="ht"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{action && <button class="add" onClick={action[1]}><Icon n="plus" />{action[0]}</button>}</div>{children}
 </header>
 
@@ -64,25 +65,35 @@ function Oggi({ c }) {
   const month = open.filter(d => L.daysBetween(today, d.due) <= 30), sum = month.reduce((t, d) => t + (d.amount || 0), 0)
   const miss = s.shopping.filter(i => i.status === 'manca').length
   const day = L.fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
+  const hour = +c.hm.slice(0, 2), next = open[0], taken = doses.filter(x => x.log).length
+  const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
-    <Head big title={day[0].toUpperCase() + day.slice(1)} sub={`Ciao ${c.me.name}`}>
-      <div class="sum">
-        <button onClick={() => c.go('scadenze')}><strong>{L.euro(sum)}</strong><span>da pagare entro 30 giorni</span></button>
-        <button onClick={() => c.go('spesa')}><strong>{miss}</strong><span>{miss === 1 ? 'cosa da comprare' : 'cose da comprare'}</span></button>
-      </div>
-    </Head>
+    <Scene hour={hour}><header class="hi"><p>{day[0].toUpperCase() + day.slice(1)}</p><h1>{greet(hour)}, {c.me.name}</h1></header></Scene>
+    <div class="over">
+    <div class="tiles">
+      <button class="t-pay" onClick={() => c.go('scadenze')}><span class="tk"><Icon n="cal" s={20} />Da pagare in 30 giorni</span><strong>{L.euro(sum)}</strong>
+        <span>{next ? `${next.due < today ? 'In ritardo' : 'Prossima'}: ${next.title}, ${L.whenLabel(next.due, today).toLowerCase()}` : 'Nessuna scadenza aperta'}</span></button>
+      <button class="t-shop" onClick={() => c.go('spesa')}><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
+      <button class="t-med" onClick={() => c.go('medicine')}><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
+    </div>
+    {c.can.shop && <div class="quickadd" role="group" aria-label="Aggiungi">
+      {c.can.edit && <button onClick={() => c.open('editDeadline')}><i><Icon n="plus" /></i>Scadenza</button>}
+      <button onClick={() => c.go('spesa')}><i><Icon n="plus" /></i>Prodotto</button>
+      {c.can.edit && <button onClick={() => c.open('editMed')}><i><Icon n="plus" /></i>Medicina</button>}
+    </div>}
     <section>
-      <h2>Avvisi da confermare</h2>
+      <h2>Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</h2>
       {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={d.due < today ? 'late' : ''}>
-        <button class="main" onClick={() => c.open('deadline', d.id)}><span class="ti"><Icon n={L.typeOf(d).icon} /></span><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, today)}, {L.fmtDate(d.due)}</span></span>{d.amount != null && <b>{L.euro(d.amount)}</b>}</button>
-        <button class="btn" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: Date.now() } }], 'Lettura confermata', [{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: null } }])}><Icon n="check" s={18} />Ho letto</button>
-      </li>)}</ul> : <p class="calm">Hai confermato tutto. I prossimi avvisi compaiono qui.</p>}
+        <button class="main" onClick={() => c.open('deadline', d.id)}><span class="ti"><Icon n={L.typeOf(d).icon} /></span><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, today)}{d.amount != null && <>, <b>{L.euro(d.amount)}</b></>}</span></span></button>
+        <button class="read-ok" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: Date.now() } }], 'Lettura confermata', [{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: null } }])}><Icon n="check" s={18} />Ho letto</button>
+      </li>)}</ul> : <p class="calm box">Tutto letto. I prossimi avvisi compaiono qui.</p>}
     </section>
     {seen.length > 0 && <section><h2>In arrivo</h2><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
     <section>
       <h2>Medicine di oggi</h2>
-      {doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}
+      {doses.length ? <Doses c={c} doses={doses} /> : <p class="calm box">Nessuna medicina prevista per oggi.</p>}
     </section>
+    </div>
   </>
 }
 
