@@ -187,12 +187,13 @@ const kml = (x, u) => `${x.toLocaleString('it-IT', { maximumFractionDigits: 1 })
 function Autos({ c }) {
   const l = [...c.s.cars].sort((a, b) => a.name.localeCompare(b.name))
   if (!l.length && !c.can.edit) return null
-  return <section class="tint"><h2><Icon n="pump" />Auto e carburante</h2>
+  const year = c.today.slice(0, 4), cars = new Set(l.map(a => a.id)), total = c.s.fuel.reduce((n, f) => n + (cars.has(f.car) && f.date.startsWith(year) ? f.euro : 0), 0)
+  return <section class="tint"><h2><Icon n="pump" />Auto e carburante{total > 0 && <span class="tot">{L.euro(total)}<small>nel {year}</small></span>}</h2>
     {l.length > 0 ? <ul class="alerts">{l.map(a => {
-      const x = L.carInfo(a, c.s.fuel, c.today)
+      const x = L.carInfo(a, c.s.fuel, c.today), n = x.all.filter(f => f.date.startsWith(year)).length
       return <li key={a.id} class="reg"><button class="main" onClick={() => c.open('car', a.id)}><span class="ti"><Icon n="car" /></span><span class="tx"><strong>{a.name}</strong>
         <span>{x.last ? `Questo mese ${L.euro(x.month)}${x.kmPer ? `, fa ${kml(x.kmPer, L.unitOf(a))}` : ''}` : 'Nessun rifornimento segnato'}</span>{x.last && <span>Ultimo: {L.euro(x.last.euro)} il {L.fmtDate(x.last.date)}</span>}</span></button>
-        <button class="read-ok" onClick={() => c.open('fuel', { car: a.id })}><Icon n="plus" s={18} />Rifornimento</button></li>
+        <div class="rb">{x.year > 0 && <p><b>{L.euro(x.year)}</b>{n === 1 ? '1 volta' : `${n} volte`} nel {year}</p>}<button class="read-ok" onClick={() => c.open('fuel', { car: a.id })}><Icon n="plus" s={18} />Rifornimento</button></div></li>
     })}</ul> : <p class="calm">Aggiungi la tua auto e segna ogni rifornimento: l’app calcola spesa e consumi.</p>}
     {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editCar')}><Icon n="plus" s={18} />Aggiungi un’auto</button></div>}
   </section>
