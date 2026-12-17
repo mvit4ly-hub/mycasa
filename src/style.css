@@ -346,3 +346,6 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .pharm>h2 svg,.over .ar .ti,.tab-medicine .tint .ti,.tint .stock svg{color:var(--ico)!important}.tint .stock.low svg{color:inherit!important}
 :is(.tab-medicine,.tab-spesa,.ar,.pharm) .tick[aria-checked=true]::before{background:light-dark(#2848c4,#5673ee)!important;border-color:light-dark(#2848c4,#5673ee)!important}
 .tint .mw i{background:linear-gradient(to top,light-dark(#2848c4,#8ea5ff) calc(var(--p)*100%),var(--t2) 0)}.tint .mw i.no{background:none}
+/* In Conti l'icona delle scadenze ancora aperte lampeggia */
+.tab-scadenze .scad .ti svg{animation:lamp 1.5s ease-in-out infinite}
+.over .tools .quick input{padding-inline:14px}.over .tools .quick .btn{padding:0 14px 0 9px}

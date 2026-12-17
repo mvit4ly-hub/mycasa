@@ -134,7 +134,7 @@ function Doses({ c, doses }) {
 // ---------- Scadenze ----------
 const DeadlineRow = ({ d, c }) => {
   const n = L.daysBetween(c.today, d.due)
-  return <li class={d.done ? 'done' : n < 0 ? 'late' : n <= 7 ? 'soon' : ''}>
+  return <li class={d.done ? 'done' : 'scad' + (n < 0 ? ' late' : n <= 7 ? ' soon' : '')}>
     <button class="main" onClick={() => c.open('deadline', d.id)}><span class="ti"><Icon n={L.typeOf(d).icon} /></span>
       <span class="tx"><strong>{d.title}</strong><span>{d.done ? `Fatta il ${L.fmtDate(L.ymd(new Date(d.done)))} da ${c.by(d.doneBy)}` : `${L.whenLabel(d.due, c.today)}, ${L.fmtDate(d.due)}`}</span></span>
       {d.amount != null && <b>{L.euro(d.amount)}</b>}</button></li>
@@ -175,7 +175,7 @@ function Scadenze({ c }) {
   return <>
     <Head c={c} k="scadenze" title="Conti e scadenze" sub={sub} />
     <div class="over">
-    <div class="tools"><div class="quick"><input type="search" placeholder="Cerca bolletta" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi</button>}</div>
+    <div class="tools"><div class="quick"><input type="search" placeholder="Cerca" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi scadenze</button>}</div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {!f && g === 'tutte' && <Speso c={c} />}
     {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
