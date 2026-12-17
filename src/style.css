@@ -173,11 +173,11 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 /* Medicine: riquadri come nella spesa, in arancio */
 .doses li{gap:8px}.doses time{width:auto;font:600 15px Figtree,sans-serif;background:var(--soft);border-radius:8px;padding:3px 9px}.over .doses{padding:2px 14px 2px 8px}
-.tab-medicine{--t1:light-dark(#fdebe6,#38201d);--t2:light-dark(#f5cfc5,#5c352f)}
+.tab-medicine,.over .ar{--t1:light-dark(#fdebe6,#38201d);--t2:light-dark(#f5cfc5,#5c352f)}
 .over .tint{margin:18px 18px 0;padding:16px 14px 14px;border-radius:26px;background:var(--t1)}.over .tint:first-child{margin-top:2px;padding-top:16px}.tint>h2{margin-bottom:4px!important}
 .tint :is(.doses,.meds){background:none!important;padding:0!important}.tint .doses li+li,.tint .meds>li+li{border-top:1px solid var(--t2)!important}
 .tint .tx strong{font-weight:500}.tint .ok .tx strong{text-decoration:line-through}.tint .doses time{background:light-dark(#fff,var(--t2))}
-.tab-medicine .tick[aria-checked=true]{color:#fff}.tab-medicine .tick[aria-checked=true]::before{background:#cf4a34;border-color:#cf4a34}
+:is(.tab-medicine,.ar) .tick[aria-checked=true]{color:#fff}:is(.tab-medicine,.ar) .tick[aria-checked=true]::before{background:#cf4a34;border-color:#cf4a34}
 .over .tint .meds{gap:0}.over .tint .meds>li{background:none;border-radius:0;padding:12px 0 14px}.over .tint .meds>li:last-child{padding-bottom:2px}.tint .mw i{background:linear-gradient(to top,light-dark(#cf4a34,#f08a75) calc(var(--p)*100%),var(--t2) 0)}.tint .mw i.no{background:none;border-color:var(--t2)}
 .tint .stock{background:light-dark(#fff,var(--t2))}.tint .stock svg{color:light-dark(#cf4a34,#ffb3a1)}.tint .stock.low{background:#b93a25;color:#fff}.tint .stock.low svg{color:#ffd62e}.over .tint .btn{background:light-dark(#fff,var(--t2));border-color:transparent}
 
@@ -185,8 +185,12 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .over .pharm{background:light-dark(#fdebe6,#38201d)}.pharm>h2{justify-content:flex-start!important;gap:8px!important;align-items:center!important}.pharm>h2 svg{color:light-dark(#cf4a34,#f08a75)}.over .pharm li+li{border-color:light-dark(#f5cfc5,#5c352f)}.over .pharm .shopl b{background:light-dark(#fff,#5c352f)}.over .pharm .tx strong{font-weight:650}
 
 /* Scadenze in azzurro, Famiglia in viola */
-.tab-scadenze{--t1:light-dark(#e6edfd,#1c2547);--t2:light-dark(#c9d7f8,#33406f)}.tab-famiglia{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70)}
+.tab-scadenze,.over .az{--t1:light-dark(#e6edfd,#1c2547);--t2:light-dark(#c9d7f8,#33406f)}.tab-famiglia{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70)}
 .over .hot{--t1:light-dark(#fde6e3,#3b1d20);--t2:light-dark(#f6c9c3,#663236)}
 .tint :is(.rows,.fam,.inv){background:none!important;padding:0!important}.tint :is(.rows,.fam,.inv) li+li{border-top:1px solid var(--t2)}
 .tint .rows .main{min-height:60px}.tint .rows .main>b{background:light-dark(#fff,var(--t2));border-radius:8px;padding:3px 9px;font-weight:600;font-size:15px}.over .tint .ti{background:light-dark(#fff,var(--t2))}.over .tint .soon .ti{background:var(--lim)}.over .tint .done .ti{background:none}.tint .done .tx strong{text-decoration:line-through;color:var(--mut)}
 .over .tools+.tint{margin-top:18px}.tint .roles{gap:0}.tint .roles div{background:none;border-radius:0;padding:10px 0}.tint .roles div+div{border-top:1px solid var(--t2)}.tint .rows+.btn{width:100%}
+
+/* Home: elenchi nei colori delle sezioni */
+.over .quickadd+.tint,.over .tiles+.tint{margin-top:18px}.tint .alerts{gap:0}.tint .alerts li,.tint .alerts li.late{background:none;border-radius:0;padding:4px 0}.tint .alerts li+li{border-top:1px solid var(--t2)}.tint .alerts .late .ti{background:light-dark(#fff,var(--t2));color:var(--red)}
+.tint .box{background:none;padding:4px 0 2px}.over .ar .ti{color:light-dark(#cf4a34,#ffb3a1)}
