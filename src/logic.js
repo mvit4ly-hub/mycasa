@@ -120,6 +120,19 @@ export function stockInfo(m, log, today) {
     text: left === 0 ? 'Finita' : `${left === 1 ? 'Ne resta' : 'Ne restano'} ${num(left)}` + (off ? '' : !out ? (m.to ? ', bastano fino alla fine della cura' : '') : days === 0 ? ', non bastano per oggi' : days === 1 ? ', bastano solo per oggi' : `, bastano fino al ${fmtDate(addDays(out, -1))}`) }
 }
 
+// ---- Registro: cose che si ricomprano ogni tanto (bombola del gas, pellet…) ----
+export const THINGS = [['Bombola del gas', 'flame'], ['Pellet', 'flame'], ['Filtro dell’acqua', 'drop'], ['Toner', 'doc']]
+export function thingInfo(t, log, today) {
+  const all = log.filter(l => l.thing === t.id).sort((a, b) => b.date.localeCompare(a.date)), last = all[0]
+  const ds = all.slice(0, 7).map(l => l.date), gaps = ds.slice(1).map((d, i) => daysBetween(d, ds[i])).filter(n => n > 0)
+  const avg = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : null
+  const next = avg && last ? addDays(last.date, avg) : null, left = next ? daysBetween(today, next) : null
+  const ago = last ? daysBetween(last.date, today) : null, year = all.filter(l => l.date.startsWith(today.slice(0, 4)))
+  return { all, last, avg, next, left, ago, soon: left != null && left <= 5, count: year.length, spent: year.reduce((n, l) => n + (l.price || 0), 0),
+    when: !last ? 'Mai segnata' : ago <= 0 ? 'Presa oggi' : ago === 1 ? 'Presa ieri' : `Presa il ${fmtDate(last.date)}, ${ago} giorni fa`,
+    guess: avg ? (left < 0 ? `Dura circa ${avg} giorni: potrebbe essere finita` : `Dura circa ${avg} giorni, fino al ${fmtDate(next)}`) : '' }
+}
+
 // ---- Spesa ----
 export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Carne e pesce', 'Dispensa', 'Surgelati', 'Bevande', 'Pulizia casa', 'Igiene', 'Farmacia', 'Altro']
 const WORDS = [
@@ -171,8 +184,12 @@ export function planDoses({ meds, medlog }, uid, now = new Date()) {
   }
   return out.slice(0, 1500)
 }
-export function planNotifications({ deadlines, meds, medlog }, uid, now = new Date()) {
+export function planNotifications({ deadlines, meds, medlog, things = [], thinglog = [] }, uid, now = new Date()) {
   const today = ymd(now), out = []
+  for (const t of things) {
+    const { next } = thingInfo(t, thinglog, today)
+    if (next) out.push({ key: `t_${t.id}_${next}`, at: toDate(addDays(next, -3), '10:00'), title: `${t.name}: sta per finire?`, body: `Di solito dura fino al ${fmtDate(next)}`, kind: 'stock', ref: t.id })
+  }
   for (const d of deadlines) {
     if (d.done) continue
     const what = d.title + (d.amount ? `, ${euro(d.amount)}` : '')

@@ -43,6 +43,7 @@ l'account gratuito a **distribuzione limitata** (fino a 20 dispositivi, senza do
 | Vede tutto e riceve i promemoria | sì | sì |
 | Conferma avvisi e medicine prese | sì | sì |
 | Spunta e chiude la spesa | sì | sì |
+| Segna quando prende la bombola o altre voci del registro | sì | sì |
 | Aggiunge o modifica prodotti, scadenze, medicine, familiari | sì | no |
 
 ## 4. Anche da computer o iPhone (facoltativo)

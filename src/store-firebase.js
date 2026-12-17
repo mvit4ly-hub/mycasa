@@ -51,13 +51,13 @@ export const account = {
 export function familyStore(fid, uid, { onOut, onError }) {
   const path = (c, id) => c === 'family' ? doc(db, 'families', fid)
     : c === 'shopper' ? doc(db, 'families', fid, 'state', 'shopper') : doc(db, 'families', fid, c, id)
-  let s = { family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], shopper: null }
+  let s = { family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], things: [], thinglog: [], shopper: null }
   const subs = new Set(), stops = [], got = new Set()
   let started = false, invitesOn = false, invites = [], closed = false
   const put = (k, v) => {
     if (closed) return
     got.add(k); s = { ...s, [k]: v }
-    if (['family', 'members', 'deadlines', 'meds', 'medlog', 'shopping'].every(x => got.has(x))) subs.forEach(f => f(s))
+    if (['family', 'members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog'].every(x => got.has(x))) subs.forEach(f => f(s))
   }
   const fail = e => { if (!closed && e.code !== 'permission-denied') onError(e) }
   const list = (c, q = collection(db, 'families', fid, c)) =>
@@ -66,8 +66,8 @@ export function familyStore(fid, uid, { onOut, onError }) {
   const start = () => {
     started = true
     stops.push(onSnapshot(path('family'), d => d.exists() && put('family', { ...d.data(), invites }), fail))
-    stops.push(onSnapshot(path('shopper'), d => { const v = d.data(); s = { ...s, shopper: v?.by ? v : null }; subs.forEach(f => got.size > 5 && f(s)) }, fail))
-    for (const c of ['members', 'deadlines', 'meds', 'shopping']) list(c)
+    stops.push(onSnapshot(path('shopper'), d => { const v = d.data(); s = { ...s, shopper: v?.by ? v : null }; subs.forEach(f => got.size > 7 && f(s)) }, fail))
+    for (const c of ['members', 'deadlines', 'meds', 'shopping', 'things', 'thinglog']) list(c)
     list('medlog', query(collection(db, 'families', fid, 'medlog'), where('date', '>=', addDays(ymd(new Date()), -14))))
   }
   const watchInvites = () => {

@@ -95,3 +95,12 @@ test('sveglia che insiste: dosi non confermate', () => {
   assert.equal(L.planDoses({ ...s, medlog: [{ id: 'm_2026-12-16_0800' }] }, 'u', now)[0].id, 'm_2026-12-15_2000')
   assert.equal(L.planDoses(s, 'altro', now).length, 0)
 })
+test('registro: durata media della bombola', () => {
+  const t = { id: 'g', name: 'Bombola' }, l = d => ({ thing: 'g', date: d, price: 30 }), day = '2026-12-17'
+  assert.equal(L.thingInfo(t, [], day).when, 'Mai segnata')
+  const one = L.thingInfo(t, [l('2026-12-07')], day); assert.equal(one.avg, null); assert.match(one.when, /10 giorni fa/)
+  const i = L.thingInfo(t, [l('2026-10-08'), l('2026-12-07'), l('2026-08-09'), { thing: 'altro', date: '2026-12-16' }], day)
+  assert.equal(i.avg, 60); assert.equal(i.next, '2027-02-05'); assert.equal(i.spent, 90); assert.ok(!i.soon)
+  const n = L.planNotifications({ deadlines: [], meds: [], medlog: [], things: [t], thinglog: i.all }, 'u', new Date(2026, 11, 17))
+  assert.equal(L.ymd(n[0].at), '2027-02-02')
+})

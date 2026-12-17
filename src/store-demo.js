@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS } from './logic.js'
-const KEY = 'dicasa-demo-3'
+const KEY = 'dicasa-demo-4'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -33,6 +33,8 @@ export function seed() {
       sp('Passata', '3', 4, 'manca', 'marta'), sp('Detersivo piatti', '', 7, 'manca', 'luca'), sp('Cerotti', '1 scatola', 9, 'manca', 'marta'),
       sp('Caffè', '', 4, 'dispensa', 'marta'), sp('Yogurt', '', 2, 'dispensa', 'luca'), sp('Pasta', '', 4, 'dispensa', 'marta'), sp('Acqua', '', 6, 'dispensa', 'marta'),
     ],
+    things: [{ id: 'gas', name: 'Bombola del gas', icon: 'flame' }],
+    thinglog: [[-57, 'nonna'], [-118, 'marta'], [-176, 'nonna']].map(([n, by]) => ({ id: 'gas_' + D(n), thing: 'gas', date: D(n), price: 32, by, at: now })),
     shopper: { by: 'luca', at: now },
   }
 }
@@ -57,11 +59,12 @@ export function applyOp(s, { op, col, id, data, field, by }) {
 
 export const demoStore = () => browserStore(KEY, seed)
 // Dati solo su questo telefono, finché non si collega Firebase
-export const phoneStore = () => ({ ...browserStore('dicasa-telefono', () => ({ family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], shopper: null })), local: true })
+export const phoneStore = () => ({ ...browserStore('dicasa-telefono', () => ({ family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], things: [], thinglog: [], shopper: null })), local: true })
 function browserStore(KEY, seed) {
   let s, subs = new Set()
   try { s = JSON.parse(localStorage.getItem(KEY)) } catch {}
   if (!s?.members) s = seed()
+  s = { things: [], thinglog: [], ...s } // dati salvati prima che esistesse il registro
   const emit = () => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch {} subs.forEach(f => f(s)) }
   return {
     get: () => s,

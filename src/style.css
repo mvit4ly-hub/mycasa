@@ -206,3 +206,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .incart{--ico:light-dark(#17845a,#63cf9f)}.tab-scadenze,.over .az{--ico:light-dark(#2848c4,#9db2ff)}.tab-famiglia{--ico:light-dark(#5540b0,#bfaeff)}:is(.tab-medicine,.over .ar,.over .pharm,.over .hot){--ico:light-dark(#cf4a34,#ff9d8c)}
 
 .upd{background:var(--card);border-radius:22px;padding:16px;display:grid;gap:12px;font-size:15px}.upd strong{display:block;font-size:17px}a.btn{text-decoration:none}
+
+/* Registro di casa */
+.tint .mb{margin-top:12px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.facts div{background:var(--card);border-radius:18px;padding:13px 15px}.facts strong{display:block;font:700 25px/1.15 Familjen,sans-serif}.facts span{font-size:14px;color:var(--mut)}
+.markit{margin:18px 0 22px}.hist{margin-bottom:18px}.hist li{display:flex;align-items:center;gap:8px;min-height:54px}.hist li+li{border-top:1px solid var(--line)}

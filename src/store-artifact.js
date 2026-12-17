@@ -3,17 +3,17 @@
 import { applyOp } from './store-demo.js'
 import { ymd, addDays } from './logic.js'
 
-const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping']
+const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog']
 export function artifactStore(db, { onStatus }) {
   const path = (c, id) => c === 'family' ? 'family/main' : c === 'shopper' ? 'state/shopper' : `${c}/${id}`
-  let s = { family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], shopper: null }
+  let s = { family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], things: [], thinglog: [], shopper: null }
   const subs = new Set(), got = new Set(), queue = new Map(), stops = []
   let sure = new Set(), timer = setTimeout(() => onStatus('slow'), 10000)
   const put = (k, v, cached) => {
     s = { ...s, [k]: v }; got.add(k)
-    if (!cached) { sure.add(k); if (sure.size === 7) { clearTimeout(timer); onStatus('ok') } }
+    if (!cached) { sure.add(k); if (sure.size === LISTS.length + 2) { clearTimeout(timer); onStatus('ok') } }
     // Senza conferma dall'archivio non si conclude che la casa è vuota
-    if (got.size === 7 && (s.family || sure.has('family'))) subs.forEach(f => f(s))
+    if (got.size === LISTS.length + 2 && (s.family || sure.has('family'))) subs.forEach(f => f(s))
   }
   const dead = () => { clearTimeout(timer); onStatus('lost') }
   stops.push(db.doc('family/main').onSnapshot(d => put('family', d.exists ? { ...d.data(), invites: [] } : null, d.metadata.fromCache), dead))
@@ -39,8 +39,8 @@ export function artifactStore(db, { onStatus }) {
   const retry = async f => { try { return await f() } catch (e) { if (e?.code !== 'unavailable') throw e; await new Promise(r => setTimeout(r, 600 + Math.random() * 800)); return f() } }
   return {
     local: true,
-    subscribe(f) { subs.add(f); if (got.size === 7) f(s); return () => subs.delete(f) },
-    get: () => got.size === 7 && s.family ? s : null,
+    subscribe(f) { subs.add(f); if (got.size === LISTS.length + 2) f(s); return () => subs.delete(f) },
+    get: () => got.size === LISTS.length + 2 && s.family ? s : null,
     write(ops) {
       return Promise.all(ops.map(o => {
         const next = applyOp(s, o), cur = Array.isArray(next[o.col]) ? next[o.col].find(x => x.id === o.id) : null

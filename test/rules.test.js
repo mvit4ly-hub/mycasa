@@ -99,3 +99,12 @@ test('scorta: chi legge scala una dose, e nient’altro', async () => {
   await no(updateDoc(F('x', 'meds', 'm'), { left: 9 }))
   await ok(updateDoc(F('marta', 'meds', 'm'), { left: 38 }))
 })
+test('registro: tutti segnano la bombola, solo completo crea le voci', async () => {
+  await no(setDoc(F('pia', 'things', 'gas'), { name: 'Bombola' }))
+  await ok(setDoc(F('marta', 'things', 'gas'), { name: 'Bombola' }))
+  await ok(setDoc(F('pia', 'thinglog', 'gas_1'), { thing: 'gas', by: 'pia' }))
+  await no(setDoc(F('pia', 'thinglog', 'gas_2'), { thing: 'gas', by: 'luca' }))
+  await no(deleteDoc(F('luca', 'thinglog', 'gas_1')))
+  await ok(deleteDoc(F('pia', 'thinglog', 'gas_1')))
+  await no(getDoc(F('x', 'thinglog', 'gas_1')))
+})
