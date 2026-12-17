@@ -175,8 +175,7 @@ function Scadenze({ c }) {
   return <>
     <Head c={c} k="scadenze" title="Conti e scadenze" sub={sub} />
     <div class="over">
-    <div class="tools"><input type="search" placeholder="Cerca bolletta, targa, nota" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />
-      <div class="quick due">{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={19} />Aggiungi scadenza</button>}<button class="btn prim" onClick={() => c.open('entry')}><Icon n="plus" s={19} />Aggiungi spesa</button></div>
+    <div class="tools"><div class="quick"><input type="search" placeholder="Cerca bolletta" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi</button>}</div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {!f && g === 'tutte' && <Speso c={c} />}
     {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
@@ -321,7 +320,8 @@ function EntrySheet({ c, data }) {
   const match = !log && c.s.things.find(t => L.sameItem(t.name, name)), known = L.THINGS.find(t => L.sameItem(t[0], name)), again = v.again ?? (!!known || /crocchett|antiparass/i.test(name)), cat = match ? L.kindOfEntry(match) : v.cat || L.guessKind(name)
   const last = match && L.thingInfo(match, c.s.thinglog, c.today).all.find(l => l.price != null)
   const who = v.who ?? (match && L.thingInfo(match, c.s.thinglog, c.today).all.find(l => l.who)?.who) ?? c.me.name
-  const ideas = [...new Set([...c.s.things.filter(t => L.kindOfEntry(t) === cat).map(t => t.name), ...L.KINDS[cat][2]])]
+  // Mentre si scrive, propone solo le cose già nel registro che si ripetono: così restano unite
+  const typed = name.toLowerCase(), ideas = log || match || typed.length < 2 ? [] : c.s.things.filter(t => t.name.toLowerCase().includes(typed)).map(t => t.name).slice(0, 4)
   const save = e => {
     e.preventDefault(); const price = L.parseEuro(v.price), bad = {}
     if (!name) bad.name = 'Scrivi che cos’è.'
@@ -338,9 +338,9 @@ function EntrySheet({ c, data }) {
     c.close(); c.write(ops, log ? 'Spesa aggiornata' : `${name}${price ? `, ${L.euro(price)}` : ''}: segnata`, undo)
   }
   return <Sheet title={log ? (mine ? 'Modifica spesa' : log.name) : 'Segna una spesa'} onClose={c.close}><form onSubmit={save} noValidate>
-    {!start && !own && mine && <fieldset><legend>Categoria</legend><Chips label="Categoria" value={cat} onChange={k => up({ cat: k, ...(!log && L.KINDS[cat][2].includes(v.name) ? { name: '' } : {}) })} options={Object.entries(L.KINDS).map(([k, x]) => [k, x[0]])} /></fieldset>}
+    {!start && !own && mine && <fieldset><legend>Categoria</legend><Chips label="Categoria" value={cat} onChange={k => up({ cat: k })} options={Object.entries(L.KINDS).map(([k, x]) => [k, x[0]])} /></fieldset>}
     <Field label="Cosa" error={err.name}>{id => <input id={id} placeholder={L.KINDS[cat][2].slice(-2).join(', ')} value={v.name} maxLength={50} readOnly={!mine || !!own} onInput={e => up({ name: e.target.value })} />}</Field>
-    {!log && !start && <Chips label="Idee" value={v.name} onChange={n => up({ name: n })} options={ideas.map(n => [n, n])} />}
+    {!start && ideas.length > 0 && <Chips label="Già nel registro" value={v.name} onChange={n => up({ name: n })} options={ideas.map(n => [n, n])} />}
     {cat === 'salute' && <Who c={c} value={who} ro={!mine} onChange={who => up({ who })} />}
     <div class="two"><Field label="Data" error={err.date}>{id => <input id={id} type="date" max={c.today} value={v.date} readOnly={!mine} onInput={e => up({ date: e.target.value })} />}</Field>
       <Field label="Costo in euro" error={err.price} hint={last ? `L’ultima volta ${L.euro(last.price)}` : ''}>{id => <input id={id} data-focus={start ? true : undefined} inputMode="decimal" placeholder="Facoltativo" value={v.price} readOnly={!mine} onInput={e => up({ price: e.target.value })} />}</Field></div>
