@@ -232,6 +232,7 @@ export function monthList({ deadlines, fuel, thinglog, things = [] }, month, g =
     open: deadlines.filter(d => !d.done && d.due.startsWith(month) && mine(d)).sort((a, b) => a.due.localeCompare(b.due)),
     paid: deadlines.filter(d => d.done && ymd(new Date(d.done)).startsWith(month) && mine(d)).sort((a, b) => b.done - a.done),
     fuel: g === 'tutte' || g === 'auto' ? fuel.filter(f => f.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date)) : [],
+    entries: groups.flatMap(x => x.list).sort((a, b) => b.date.localeCompare(a.date)),
     health: groups.find(x => x.k === 'salute')?.list || [], reg: groups.filter(x => x.k !== 'salute'),
   }
 }

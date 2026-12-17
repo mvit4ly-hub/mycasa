@@ -192,7 +192,7 @@ function Speso({ c, back, setBack }) {
   </section>
 }
 function Scadenze({ c }) {
-  const [g, setG] = useState('tutte'), [q, setQ] = useState(''), [all, setAll] = useState(false), [back, setBack] = useState(0)
+  const [g, setG] = useState('tutte'), [q, setQ] = useState(''), [back, setBack] = useState(0)
   const { today } = c, f = q.trim().toLowerCase()
   const list = c.s.deadlines.filter(d => (g === 'tutte' || L.typeOf(d).g === g) && (!f || `${d.title} ${d.ref} ${d.note} ${L.typeOf(d).label}`.toLowerCase().includes(f)))
   const open = list.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)), done = list.filter(d => d.done).sort((a, b) => b.done - a.done)
@@ -200,52 +200,54 @@ function Scadenze({ c }) {
     .map(([t, fn]) => [t, open.filter(d => fn(L.daysBetween(today, d.due)))]).filter(x => x[1].length)
   const every = c.s.deadlines.filter(d => !d.done), late = every.filter(d => d.due < today).length
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
-  const year = today.slice(0, 4), spent = done.filter(d => L.ymd(new Date(d.done)).startsWith(year)).reduce((t, d) => t + (d.amount || 0), 0)
+  const found = f ? L.monthList(c.s, '', g).entries.filter(l => `${l.name} ${l.note || ''} ${l.who || ''}`.toLowerCase().includes(f)) : []
   return <>
     <Head c={c} k="scadenze" title="Conti e scadenze" sub={sub} />
     <div class="over">
     <div class="tools"><div class="quick"><input type="search" placeholder="Cerca" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi scadenze</button>}</div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {!f && (g === 'tutte' || back > 0) && <Speso c={c} back={back} setBack={setBack} />}
-    {back > 0 && !f ? <Mese c={c} back={back} g={g} onBack={() => setBack(0)} /> : <>
-    {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
-    {!open.length && !(f && L.singles(c.s.thinglog, f).length) && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
-      : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}
-    {!f && (g === 'tutte' || g === 'auto') && <Autos c={c} />}
-    {['tutte', 'casa', 'altro'].includes(g) && <Registro key={g} c={c} q={f} only={g === 'casa' ? ['casa', 'spesa'] : g === 'altro' ? ['salute', 'animali', 'persona', 'extra'] : null} />}
-    {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
-      {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}</>}
+    {(back === 0 || f) && groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
+    {!f ? <>{back === 0 && !open.length && g === 'tutte' && <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>}
+      <Mese c={c} back={back} g={g} onBack={() => setBack(0)} /></> : <>
+      {found.length > 0 && <section class="tint"><h2><Icon n="book" />Spese trovate<span>{found.length}</span></h2><ul class="rows">{found.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
+      {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già pagate<span>{done.length}</span></h2><ul class="rows">{done.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
+      {!open.length && !found.length && !done.length && <Empty icon="cal" title="Non trovo niente">Prova un’altra parola o un’altra categoria.</Empty>}</>}
     </div>
   </>
 }
-// Un mese passato: solo quello che è stato speso, pagato o lasciato in sospeso in quel mese
+// Le spese di un mese, solo di quello. Per il mese in corso ci sono anche i pulsanti per aggiungere.
 function Mese({ c, back, g, onBack }) {
-  const [y, m] = c.today.split('-').map(Number), key = L.ymd(new Date(y, m - 1 - back, 1)).slice(0, 7), x = L.monthList(c.s, key, g), mon = t => L.fmtDate(t + '-01', { month: 'long' })
-  const sum = (l, k) => l.reduce((n, e) => n + (e[k] || 0), 0), Tot = ({ n }) => n > 0 && <span class="tot">{L.euro(n)}<small>{/^[ao]/.test(mon(key)) ? 'ad' : 'a'} {mon(key)}</small></span>
-  const none = !x.open.length && !x.paid.length && !x.fuel.length && !x.health.length && !x.reg.length
+  const [y, m] = c.today.split('-').map(Number), key = L.ymd(new Date(y, m - 1 - back, 1)).slice(0, 7), x = L.monthList(c.s, key, g), mon = t => L.fmtDate(t + '-01', { month: 'long' }), now = back === 0
+  const a = t => `${/^[ao]/.test(mon(t)) ? 'ad' : 'a'} ${mon(t)}`, sum = (l, k) => l.reduce((n, e) => n + (e[k] || 0), 0), Tot = ({ n }) => n > 0 && <span class="tot">{L.euro(n)}<small>{a(key)}</small></span>
+  const none = !x.open.length && !x.entries.length && !x.paid.length && !x.fuel.length, all = g === 'tutte', med = now && (all || g === 'altro') && L.healthYear(c.s, key.slice(0, 4)).years.length > 0, reg = now && ['tutte', 'casa', 'altro'].includes(g)
   return <>
-    {x.open.length > 0 && <section class="tint hot"><h2><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></h2><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
+    {!now && x.open.length > 0 && <section class="tint hot"><h2><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></h2><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
     {x.paid.length > 0 && <section class="tint"><h2><Icon n="check" />Pagate<Tot n={sum(x.paid, 'amount')} /></h2><ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
-    {x.fuel.length > 0 && <section class="tint"><h2><Icon n="pump" />Carburante<Tot n={sum(x.fuel, 'euro')} /></h2><ul class="rows">{x.fuel.map(e => { const a = c.s.cars.find(k => k.id === e.car); return <li key={e.id}><button class="main" disabled={!a} onClick={() => c.open('car', a.id)}><Ti n="car" />
-      <span class="tx"><strong>{a?.name || 'Auto tolta'}</strong><span>{L.fmtDate(e.date)}{e.liters ? `, ${L.num(e.liters)} ${L.unitOf(a)}` : ''}, da {c.by(e.by)}</span></span><b>{L.euro(e.euro)}</b></button></li> })}</ul></section>}
-    {x.health.length > 0 && <section class="tint"><h2><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></h2><ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
-    {x.reg.length > 0 && <section class="tint"><h2><Icon n="book" />Registro spese<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></h2>
-      {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}</section>}
-    {none && g !== 'tutte' && <p class="calm">{L.GROUPS[g]}: niente in questo mese.</p>}
-    <div class="torna"><button class="btn" onClick={onBack}>Torna {/^[ao]/.test(mon(c.today.slice(0, 7))) ? 'ad' : 'a'} {mon(c.today.slice(0, 7))}</button></div></>
+    {now ? (all || g === 'auto') && <Autos c={c} month={key} at={a(key)} /> : x.fuel.length > 0 && <section class="tint"><h2><Icon n="pump" />Carburante<Tot n={sum(x.fuel, 'euro')} /></h2><ul class="rows">{x.fuel.map(e => { const car = c.s.cars.find(k => k.id === e.car); return <li key={e.id}><button class="main" disabled={!car} onClick={() => c.open('car', car.id)}><Ti n="car" />
+      <span class="tx"><strong>{car?.name || 'Auto tolta'}</strong><span>{L.fmtDate(e.date)}{e.liters ? `, ${L.num(e.liters)} ${L.unitOf(car)}` : ''}, da {c.by(e.by)}</span></span><b>{L.euro(e.euro)}</b></button></li> })}</ul></section>}
+    {(x.health.length > 0 || med) && <section class="tint"><h2><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></h2>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
+      {med && <div class="mb"><button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Riepilogo per persona</button></div>}</section>}
+    {(x.reg.length > 0 || reg) && <section class="tint"><h2><Icon n="book" />Registro spese<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></h2>
+      {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}
+      {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}. Aggiungi bombola, riparazioni, veterinario, parrucchiere.</p>}
+      {reg && <div class="mb"><button class="btn" onClick={() => c.open('entry')}><Icon n="plus" s={18} />Aggiungi una spesa</button></div>}</section>}
+    {none && !all && !now && <p class="calm">{L.GROUPS[g]}: niente in questo mese.</p>}
+    {!now && <div class="torna"><button class="btn" onClick={onBack}>Torna {a(c.today.slice(0, 7))}</button></div>}</>
 }
 // ---------- Auto e carburante ----------
 const kml = (x, u) => `${x.toLocaleString('it-IT', { maximumFractionDigits: 1 })} km/${u}`
-function Autos({ c }) {
+// `month`: il mese da mostrare, `at`: "a dicembre"
+function Autos({ c, month, at }) {
   const l = [...c.s.cars].sort((a, b) => a.name.localeCompare(b.name))
   if (!l.length && !c.can.edit) return null
-  const year = c.today.slice(0, 4), cars = new Set(l.map(a => a.id)), total = c.s.fuel.reduce((n, f) => n + (cars.has(f.car) && f.date.startsWith(year) ? f.euro : 0), 0)
-  return <section class="tint"><h2><Icon n="pump" />Auto e carburante{total > 0 && <span class="tot">{L.euro(total)}<small>nel {year}</small></span>}</h2>
+  const cars = new Set(l.map(a => a.id)), mine = c.s.fuel.filter(f => f.date.startsWith(month)), total = mine.reduce((n, f) => n + (cars.has(f.car) ? f.euro : 0), 0)
+  return <section class="tint"><h2><Icon n="pump" />Auto e carburante{total > 0 && <span class="tot">{L.euro(total)}<small>{at}</small></span>}</h2>
     {l.length > 0 ? <ul class="alerts">{l.map(a => {
-      const x = L.carInfo(a, c.s.fuel, c.today), n = x.all.filter(f => f.date.startsWith(year)).length
+      const x = L.carInfo(a, c.s.fuel, c.today), own = mine.filter(f => f.car === a.id), n = own.length, sum = own.reduce((t, f) => t + f.euro, 0), last = x.last?.date.startsWith(month) ? x.last : null
       return <li key={a.id} class="reg"><button class="main" onClick={() => c.open('car', a.id)}><Ti n="car" /><span class="tx"><strong>{a.name}</strong>
-        <span>{x.last ? `Questo mese ${L.euro(x.month)}${x.kmPer ? `, fa ${kml(x.kmPer, L.unitOf(a))}` : ''}` : 'Nessun rifornimento segnato'}</span>{x.last && <span>Ultimo: {L.euro(x.last.euro)} il {L.fmtDate(x.last.date)}</span>}</span>{x.year > 0 && <b>{L.euro(x.year)}</b>}</button>
-        <div class="rb">{x.year > 0 && <p>{n === 1 ? '1 volta' : `${n} volte`} nel {year}</p>}<button class="read-ok" onClick={() => c.open('fuel', { car: a.id })}><Icon n="plus" s={18} />Rifornimento</button></div></li>
+        <span>{!x.last ? 'Nessun rifornimento segnato' : last ? `Ultimo: ${L.euro(last.euro)} il ${L.fmtDate(last.date)}` : `Nessun rifornimento ${at}`}</span>{x.kmPer && <span>Fa {kml(x.kmPer, L.unitOf(a))}</span>}</span>{sum > 0 && <b>{L.euro(sum)}</b>}</button>
+        <div class="rb">{n > 0 && <p>{n === 1 ? '1 volta' : `${n} volte`} {at}</p>}<button class="read-ok" onClick={() => c.open('fuel', { car: a.id })}><Icon n="plus" s={18} />Rifornimento</button></div></li>
     })}</ul> : <p class="calm">Aggiungi la tua auto e segna ogni rifornimento: l’app calcola spesa e consumi.</p>}
     {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editCar')}><Icon n="plus" s={18} />Aggiungi un’auto</button></div>}
   </section>
@@ -320,26 +322,6 @@ const ThingRow = ({ c, t }) => {
 }
 const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><Ti n={L.entryIcon(l.name, l.cat)} />
   <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date, l.date.startsWith(c.today.slice(0, 4)) ? undefined : { day: 'numeric', month: 'long', year: 'numeric' })}, {l.who ? `per ${l.who}` : `da ${c.by(l.by)}`}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
-// `only`: categorie da mostrare con il filtro in alto; `q`: ricerca. Le spese mediche hanno un riquadro loro.
-const Registro = ({ c, q, only }) => { const k = Object.keys(L.KINDS).filter(k => !only || only.includes(k)), rest = k.filter(x => x !== 'salute'); return <>
-  {k.includes('salute') && <RegBox c={c} q={q} kinds={['salute']} title="Spese mediche" icon="cross" empty="Visite, dentista, farmacia e occhiali compaiono qui, con il totale dell’anno per ogni persona." />}
-  {rest.length > 0 && <RegBox c={c} q={q} kinds={rest} title="Registro spese" icon="book" empty="Segna qui ogni altra spesa: bombola, riparazioni, veterinario, parrucchiere." />}</> }
-function RegBox({ c, q, kinds, title, icon, empty }) {
-  const [all, setAll] = useState({}), year = c.today.slice(0, 4), log = c.s.thinglog, byId = new Map(c.s.things.map(t => [t.id, t])), kind = l => L.kindOfEntry(byId.get(l.thing) || l)
-  const tot = a => a.reduce((n, x) => n + (x.date.startsWith(year) && x.price || 0), 0), one = L.singles(log, q)
-  const groups = kinds.map(k => ({ k, things: q ? [] : c.s.things.filter(t => L.kindOfEntry(t) === k).sort((a, b) => a.name.localeCompare(b.name)), one: one.filter(l => kind(l) === k), sum: tot(log.filter(l => kind(l) === k)) })).filter(g => g.things.length || g.one.length)
-  if (q && !groups.length) return null
-  const med = kinds[0] === 'salute', total = groups.reduce((n, g) => n + g.sum, 0)
-  return <section class="tint"><h2><Icon n={icon} />{title}{!q && total > 0 && <span class="tot">{L.euro(total)}<small>nel {year}</small></span>}</h2>
-    {groups.map(g => <div class="rg" key={g.k}>{!med && <h3 class="sub"><Icon n={L.KINDS[g.k][1]} s={19} />{L.KINDS[g.k][0]}</h3>}
-      {g.things.length > 0 && <ul class="alerts">{g.things.map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul>}
-      {g.one.length > 0 && <ul class="rows">{(all[g.k] || q ? g.one : g.one.slice(0, 3)).map(x => <EntryRow key={x.id} c={c} l={x} />)}</ul>}
-      {g.one.length > 3 && !all[g.k] && !q && <button class="btn plain" onClick={() => setAll({ ...all, [g.k]: true })}>Mostra tutte e {g.one.length}</button>}</div>)}
-    {!groups.length && <p class="calm">{empty}</p>}
-    {!q && (!med || L.healthYear(c.s, year).years.length > 0) && <div class="mb">{med ? <button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Riepilogo per persona</button>
-      : <button class="btn" onClick={() => c.open('entry', kinds.length < 3 ? { cat: kinds[0] } : undefined)}><Icon n="plus" s={18} />Aggiungi una spesa</button>}</div>}
-  </section>
-}
 // Spese mediche dell'anno divise per persona
 function HealthSheet({ c }) {
   const now = c.today.slice(0, 4), [y, setY] = useKeep(c.slot + '.anno', now), h = L.healthYear(c.s, y), years = [...new Set([now, ...h.years])].sort().reverse()
@@ -393,11 +375,12 @@ function EntrySheet({ c, data }) {
     <Field label="Nota">{id => <input id={id} placeholder="Negozio, garanzia, chi è venuto" value={v.note} maxLength={200} readOnly={!mine} onInput={e => up({ note: e.target.value })} />}</Field>
     {!log && !match && c.can.edit && <label class="sw"><input type="checkbox" checked={again} onChange={e => up({ again: e.target.checked })} /><span>Si ripete ogni tanto<small class="hint">L’app calcola ogni quanto e ti avvisa.</small></span></label>}
     {mine && <button class="btn prim wide">{log ? 'Salva modifiche' : 'Segna'}</button>}
+    {own && <button type="button" class="btn wide" onClick={() => c.open('thing', own.id)}>Vedi tutte le volte</button>}
     {log && mine && <Confirm class="btn danger wide" text="Elimina" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'thinglog', id: log.id }], `${log.name} eliminata`, [{ op: 'set', col: 'thinglog', id: log.id, data: log }]) }} />}
   </form></Sheet>
 }
 function ThingSheet({ c, data: id }) {
-  const t = c.s.things.find(x => x.id === id), [v, set] = useKeep(c.slot + '.form', { date: c.today, price: '' }), [err, setErr] = useState({})
+  const t = c.s.things.find(x => x.id === id), [v, set] = useKeep(c.slot + '.volta', { date: c.today, price: '' }), [err, setErr] = useState({})
   useEffect(() => { if (!t) c.close() }, [!t])
   if (!t) return null
   const x = L.thingInfo(t, c.s.thinglog, c.today), med = L.kindOfEntry(t) === 'salute', who = v.who ?? x.all.find(l => l.who)?.who ?? c.me.name, dup = x.all.find(l => l.date === v.date && (!med || L.sameWho(l.who, who)))
