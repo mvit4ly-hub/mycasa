@@ -264,16 +264,17 @@ function CarSheet({ c, data: id }) {
 const ThingRow = ({ c, t }) => {
   const x = L.thingInfo(t, c.s.thinglog, c.today)
   return <li class={'reg' + (x.soon ? ' soon' : '')}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}</span></button>
-    {x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => c.open('entry', { thing: t.id })} aria-label={`Segna: ${t.name}`}><Icon n="plus" s={18} />Segna</button>}</li>
+    <div class="rb">{x.spent > 0 && <p><b>{L.euro(x.spent)}</b>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</p>}{x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => c.open('entry', { thing: t.id })} aria-label={`Segna: ${t.name}`}><Icon n="plus" s={18} />Segna</button>}</div></li>
 }
 const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><span class="ti"><Icon n={L.entryIcon(l.name)} /></span>
   <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date)}, da {c.by(l.by)}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
 function Registro({ c, q }) {
   const [all, setAll] = useState(false), l = q ? [] : [...c.s.things].sort((a, b) => a.name.localeCompare(b.name)), one = L.singles(c.s.thinglog, q)
+  const year = c.today.slice(0, 4), tot = a => a.reduce((n, x) => n + (x.date.startsWith(year) && x.price || 0), 0), total = tot(c.s.thinglog), others = tot(one)
   if (q && !one.length) return null
-  return <section class="tint"><h2><Icon n="book" />Registro di casa</h2>
+  return <section class="tint"><h2><Icon n="book" />Registro di casa{!q && total > 0 && <span class="tot">{L.euro(total)}<small>nel {year}</small></span>}</h2>
     {l.length > 0 && <ul class="alerts">{l.map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul>}
-    {one.length > 0 && <>{l.length > 0 && <h3 class="sub">Altre spese</h3>}<ul class="rows">{(all || q ? one : one.slice(0, 5)).map(x => <EntryRow key={x.id} c={c} l={x} />)}</ul>
+    {one.length > 0 && <>{l.length > 0 && <h3 class="sub">Altre spese{others > 0 && <span>{L.euro(others)}</span>}</h3>}<ul class="rows">{(all || q ? one : one.slice(0, 5)).map(x => <EntryRow key={x.id} c={c} l={x} />)}</ul>
       {one.length > 5 && !all && !q && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {one.length}</button>}</>}
     {!l.length && !one.length && <p class="calm">Segna qui la bombola, la legna, un lavandino nuovo o una riparazione: cosa, quando e quanto è costato.</p>}
     {!q && <div class="mb"><button class="btn" onClick={() => c.open('entry')}><Icon n="plus" s={18} />Aggiungi una spesa</button></div>}
