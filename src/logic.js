@@ -122,9 +122,27 @@ export function stockInfo(m, log, today) {
 
 // ---- Registro: cose che si ricomprano ogni tanto (bombola del gas, pellet…) ----
 export const THINGS = [['Bombola del gas', 'flame'], ['Pellet', 'flame'], ['Legna', 'flame'], ['Filtro dell’acqua', 'drop'], ['Toner', 'doc']]
-// Spese singole nel registro: stessa raccolta, senza voce ricorrente
-export const entryIcon = name => /ripar|aggiust|idraul|elettric|murator|tecnic|caldai|imbian|manodop|fabbro/i.test(name) ? 'tool' : /legna|pellet|bombola/i.test(name) ? 'flame' : 'box'
+// Categorie del registro: etichetta, icona, suggerimenti
+export const KINDS = {
+  casa: ['Casa', 'home', ['Bombola del gas', 'Pellet', 'Legna', 'Riparazione', 'Acquisto per casa']],
+  salute: ['Spese mediche', 'cross', ['Visita medica', 'Dentista', 'Farmacia', 'Analisi', 'Occhiali']],
+  animali: ['Animali', 'paw', ['Veterinario', 'Crocchette', 'Toelettatura', 'Antiparassitario']],
+  persona: ['Cura persona', 'cut', ['Parrucchiere', 'Estetista', 'Barbiere']],
+  extra: ['Extra', 'star', ['Regalo', 'Ristorante', 'Abbigliamento', 'Viaggio']],
+}
+const KIND_WORDS = [
+  ['animali', /veterin|crocchett|\bcan[ei]\b|cagnol|\bgatt|toelett|antiparass|guinzagl|lettiera|mangim|cuccia|acquario/i],
+  ['persona', /parrucch|estetist|barbier|unghi|manicure|pedicure|ceretta|massagg|trucco|profum|\bspa\b/i],
+  ['salute', /dottor|medic|visita|dentist|farmac|ticket|analisi|occhial|lenti\b|fisioter|esam[ei]|ottic|psicolog|apparecchio|vaccin|ospedal|radiograf|ecograf|oculist|pediatr/i],
+  ['extra', /regal|ristorant|pizzeria|abbigliam|vestit|scarpe|viaggi|vacanz|cinema|palestra|hotel|concert|giocattol|libr[oi]|scuola/i],
+]
+export const guessKind = name => KIND_WORDS.find(([, re]) => re.test(name))?.[0] || 'casa'
+export const kindOfEntry = x => KINDS[x.cat] ? x.cat : guessKind(x.name || '')
+const isTool = name => /ripar|aggiust|idraul|elettric|murator|tecnic|caldai|imbian|manodop|fabbro/i.test(name)
+export const entryIcon = (name, cat) => { const k = KINDS[cat] ? cat : guessKind(name); return k !== 'casa' ? KINDS[k][1] : isTool(name) ? 'tool' : /legna|pellet|bombola/i.test(name) ? 'flame' : 'box' }
 export const singles = (log, q = '') => log.filter(l => !l.thing && (!q || `${l.name} ${l.note || ''}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at)
+// Parrucchiere, visite: non finiscono, si rifanno
+export const isService = t => ['persona', 'salute'].includes(kindOfEntry(t)) || /veterin|toelett/i.test(t.name)
 export function thingInfo(t, log, today) {
   const all = log.filter(l => l.thing === t.id).sort((a, b) => b.date.localeCompare(a.date)), last = all[0]
   const ds = all.slice(0, 7).map(l => l.date), gaps = ds.slice(1).map((d, i) => daysBetween(d, ds[i])).filter(n => n > 0)
@@ -132,8 +150,8 @@ export function thingInfo(t, log, today) {
   const next = avg && last ? addDays(last.date, avg) : null, left = next ? daysBetween(today, next) : null
   const ago = last ? daysBetween(last.date, today) : null, year = all.filter(l => l.date.startsWith(today.slice(0, 4)))
   return { all, last, avg, next, left, ago, soon: left != null && left <= 5, count: year.length, spent: year.reduce((n, l) => n + (l.price || 0), 0),
-    when: !last ? 'Mai segnata' : ago <= 0 ? 'Presa oggi' : ago === 1 ? 'Presa ieri' : `Presa il ${fmtDate(last.date)}, ${ago} giorni fa`,
-    guess: avg ? (left < 0 ? `Dura circa ${avg} giorni: potrebbe essere finita` : `Dura circa ${avg} giorni, fino al ${fmtDate(next)}`) : '' }
+    when: !last ? 'Mai segnata' : ago <= 0 ? 'Ultima volta: oggi' : ago === 1 ? 'Ultima volta: ieri' : `Ultima volta: ${fmtDate(last.date)}, ${ago} giorni fa`,
+    guess: !avg ? '' : isService(t) ? `Ogni ${avg} giorni circa, ${left < 0 ? 'sarebbe già ora' : `la prossima verso il ${fmtDate(next)}`}` : left < 0 ? `Dura circa ${avg} giorni: potrebbe essere finita` : `Dura circa ${avg} giorni, fino al ${fmtDate(next)}` }
 }
 
 // ---- Auto e carburante ----
@@ -160,12 +178,12 @@ const plain = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 export const carDeadlines = (car, deadlines) => deadlines.filter(d => !d.done && typeOf(d).g === 'auto' && [car.plate, car.name].some(x => plain(x).length > 2 && plain(d.title + ' ' + d.ref).includes(plain(x)))).sort((a, b) => a.due.localeCompare(b.due))
 
 // ---- Quanto si è speso in un mese: pagamenti fatti, carburante, registro ----
-export const SPEND = { bollette: 'Bollette', auto: 'Bollo e auto', fuel: 'Carburante', casa: 'Casa', altro: 'Altro' }
-export function monthSpend({ deadlines, fuel, thinglog }, month) {
-  const t = { bollette: 0, auto: 0, fuel: 0, casa: 0, altro: 0 }
+export const SPEND = { bollette: 'Bollette', auto: 'Bollo e auto', fuel: 'Carburante', casa: 'Casa', salute: 'Spese mediche', animali: 'Animali', persona: 'Cura persona', altro: 'Extra e altro' }
+export function monthSpend({ deadlines, fuel, thinglog, things = [] }, month) {
+  const t = { bollette: 0, auto: 0, fuel: 0, casa: 0, salute: 0, animali: 0, persona: 0, altro: 0 }
   for (const d of deadlines) if (d.done && d.amount && ymd(new Date(d.done)).startsWith(month)) t[typeOf(d).g] += d.amount
   for (const f of fuel) if (f.date.startsWith(month)) t.fuel += f.euro
-  for (const l of thinglog) if (l.price && l.date.startsWith(month)) t.casa += l.price
+  for (const l of thinglog) if (l.price && l.date.startsWith(month)) { const k = kindOfEntry(things.find(x => x.id === l.thing) || l); t[k === 'extra' ? 'altro' : k] += l.price }
   const parts = Object.entries(t).filter(([, n]) => n > 0).map(([k, n]) => ({ k, label: SPEND[k], sum: r2(n) }))
   return { parts, total: r2(parts.reduce((a, p) => a + p.sum, 0)) }
 }
@@ -180,7 +198,7 @@ export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow
   if (alerts.length) out.push([alerts.length === 1 ? 'C’è un avviso da leggere' : `Ci sono ${alerts.length} avvisi da leggere`, 'oggi'])
   if (snow) out.push(['Nevica! Copriti bene', 'meteo']); else if (rain >= 50 && hour < 20) out.push(['Oggi prendi l’ombrello!', 'meteo'])
   if (lows.length) out.push([`Sta finendo: ${short(lows[0].name)}`, 'medicine'])
-  if (things.length) out.push([`Sta per finire: ${short(things[0].name)}?`, 'scadenze'])
+  if (things.length) out.push([isService(things[0]) ? `È quasi ora: ${short(things[0].name)}` : `Sta per finire: ${short(things[0].name)}?`, 'scadenze'])
   if (miss) out.push([miss === 1 ? 'Manca una cosa da comprare' : `Mancano ${miss} cose da comprare`, 'spesa'])
   return out.length ? out : [[hour >= 21 || hour < 5 ? 'Tutto a posto, buonanotte!' : 'Tutto a posto, bau!', 'oggi']]
 }
@@ -240,7 +258,7 @@ export function planNotifications({ deadlines, meds, medlog, things = [], thingl
   const today = ymd(now), out = []
   for (const t of things) {
     const { next } = thingInfo(t, thinglog, today)
-    if (next) out.push({ key: `t_${t.id}_${next}`, at: toDate(addDays(next, -3), '10:00'), title: `${t.name}: sta per finire?`, body: `Di solito dura fino al ${fmtDate(next)}`, kind: 'stock', ref: t.id })
+    if (next) out.push({ key: `t_${t.id}_${next}`, at: toDate(addDays(next, -3), '10:00'), title: isService(t) ? `${t.name}: è quasi ora` : `${t.name}: sta per finire?`, body: isService(t) ? `Di solito verso il ${fmtDate(next)}` : `Di solito dura fino al ${fmtDate(next)}`, kind: 'stock', ref: t.id })
   }
   for (const d of deadlines) {
     if (d.done) continue

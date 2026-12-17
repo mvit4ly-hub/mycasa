@@ -137,6 +137,12 @@ test('speso nel mese', () => {
 test('registro: spese singole', () => {
   const l = [{ thing: 'g', date: '2026-12-01', price: 30 }, { thing: null, name: 'Lavandino', note: 'bagno', date: '2026-12-02', price: 120, at: 1 }, { thing: null, name: 'Idraulico', date: '2026-12-09', price: 60, at: 2 }]
   assert.deepEqual(L.singles(l).map(x => x.name), ['Idraulico', 'Lavandino']); assert.deepEqual(L.singles(l, 'bagno').map(x => x.name), ['Lavandino'])
-  assert.equal(L.entryIcon('Riparazione tetto'), 'tool'); assert.equal(L.monthSpend({ deadlines: [], fuel: [], thinglog: l }, '2026-12').total, 210)
+  assert.equal(L.entryIcon('Riparazione tetto'), 'tool'); assert.equal(L.entryIcon('Veterinario'), 'paw'); assert.equal(L.monthSpend({ deadlines: [], fuel: [], thinglog: l }, '2026-12').total, 210)
   assert.equal(L.thingInfo({ id: 'g' }, l, '2026-12-17').count, 1)
+})
+test('registro: categorie', () => {
+  for (const [n, k] of Object.entries({ Parrucchiere: 'persona', Estetista: 'persona', Veterinario: 'animali', 'Cibo per cani': 'animali', 'Visita oculista': 'salute', Dentista: 'salute', Regalo: 'extra', Lavandino: 'casa', 'Bombola del gas': 'casa', Cancello: 'casa', Candele: 'casa' })) assert.equal(L.guessKind(n), k, n)
+  const m = L.monthSpend({ deadlines: [], fuel: [], things: [{ id: 'p', name: 'Anna', cat: 'persona' }], thinglog: [{ thing: 'p', date: '2026-12-01', price: 30 }, { name: 'Dentista', date: '2026-12-01', price: 100 }, { name: 'X', cat: 'extra', date: '2026-12-01', price: 5 }, { name: 'X', date: '2026-12-01', price: 7 }] }, '2026-12')
+  assert.deepEqual(m.parts.map(p => [p.k, p.sum]), [['casa', 7], ['salute', 100], ['persona', 30], ['altro', 5]])
+  assert.match(L.thingInfo({ id: 'p', name: 'Parrucchiere' }, [{ thing: 'p', date: '2026-11-01' }, { thing: 'p', date: '2026-12-01' }], '2026-12-17').guess, /Ogni 30 giorni circa, la prossima verso il 31 dicembre/)
 })

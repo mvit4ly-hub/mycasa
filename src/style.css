@@ -302,3 +302,8 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 /* Registro: totali */
 .over .tint>h2 .tot{text-align:right;font:700 21px/1.05 Familjen,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.tot small{display:block;font:500 13px Figtree,sans-serif;color:var(--mut);margin-top:2px}
 .tint .sub{display:flex;justify-content:space-between;gap:10px}.tint .sub span{font-weight:700;font-variant-numeric:tabular-nums}.rb{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:44px;padding-left:52px}.rb p{flex:1;font-size:13px;line-height:1.25;color:var(--mut)}.rb p b{display:block;font:700 20px/1.1 Familjen,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.rb :is(.read-ok,.inl){min-height:44px}
+
+/* Registro a categorie */
+.tint .rg:first-of-type .sub{margin-top:6px}.tint .sub{align-items:center;justify-content:flex-start;gap:8px}.tint .sub svg{color:var(--ico);flex:none}.tint .sub span{margin-left:auto}.rg:first-of-type .sub{border-top:0;padding-top:4px}
+.quickadd.four button:last-child:nth-child(odd){grid-column:1/-1}
+.s-salute{background:light-dark(#d6408c,#ff8fc6)}.s-animali{background:light-dark(#ee7a1f,#ffa860)}.s-persona{background:light-dark(#0e9aa0,#5fdde0)}
