@@ -79,7 +79,7 @@ function Oggi({ c }) {
   const w = c.weather
   // Nella home, più in alto se qualcosa sta per finire
   const soon = s.things.some(t => L.thingInfo(t, s.thinglog, today).soon)
-  const reg = s.things.length > 0 && <Fold class="tint az" id="registro-casa" head={<><Icon n="book" />Registro spese</>}><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></Fold>
+  const reg = s.things.length > 0 && <Fold class="tint az" id="registro-casa" head={<><Icon n="book" />Spese generali</>}><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></Fold>
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const rainy = w && !w.down ? w.days.find(d => d.date === today)?.rain ?? 0 : 0
   const says = L.dogSays({ doses, alerts, overdue: open.filter(d => d.due < today), lows: lows.map(x => x[0]), things: s.things.filter(t => L.thingInfo(t, s.thinglog, today).soon), miss, rain: rainy, snow: w && !w.down && kindOf(w.code) === 'neve', hour, hm: c.hm, me: c.me.name })
@@ -218,7 +218,7 @@ function Mese({ c, back, g, onBack }) {
     {(all || g === 'auto') && <Autos c={c} month={key} at={a(key)} day={day} />}
     {(all || g === 'altro') && <Fold class="tint" id="mediche" head={<><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></>}>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
       <div class="mb"><button class="btn" onClick={() => c.open('health', key.slice(0, 4))}><Icon n="users" s={18} />Riepilogo per persona</button></div></Fold>}
-    {['tutte', 'casa', 'altro'].includes(g) && <Fold class="tint" id="registro" head={<><Icon n="book" />Registro spese<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
+    {['tutte', 'casa', 'altro'].includes(g) && <Fold class="tint" id="registro" head={<><Icon n="book" />Spese generali<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
       {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}
       {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}.</p>}</Fold>}
     {!now && <div class="torna"><button class="btn" onClick={onBack}>Torna {a(c.today.slice(0, 7))}</button></div>}</>
@@ -356,7 +356,7 @@ function EntrySheet({ c, data }) {
   return <Sheet title={log ? (mine ? 'Modifica spesa' : log.name) : 'Segna una spesa'} onClose={c.close}><form onSubmit={save} noValidate>
     {!start && !own && mine && <fieldset><legend>Categoria</legend><Chips label="Categoria" value={cat} onChange={k => up({ cat: k })} options={Object.entries(L.KINDS).map(([k, x]) => [k, x[0]])} /></fieldset>}
     <Field label="Cosa" error={err.name}>{id => <input id={id} placeholder={L.KINDS[cat][2].slice(-2).join(', ')} value={v.name} maxLength={50} readOnly={!mine || !!own} onInput={e => up({ name: e.target.value })} />}</Field>
-    {!start && ideas.length > 0 && <Chips label="Già nel registro" value={v.name} onChange={n => up({ name: n })} options={ideas.map(n => [n, n])} />}
+    {!start && ideas.length > 0 && <Chips label="Già segnate" value={v.name} onChange={n => up({ name: n })} options={ideas.map(n => [n, n])} />}
     {cat === 'salute' && <Who c={c} value={who} ro={!mine} onChange={who => up({ who })} />}
     <div class="two"><Field label="Data" error={err.date}>{id => <input id={id} type="date" max={c.today} value={v.date} readOnly={!mine} onInput={e => up({ date: e.target.value })} />}</Field>
       <Field label="Costo in euro" error={err.price} hint={last ? `L’ultima volta ${L.euro(last.price)}` : ''}>{id => <input id={id} data-focus={start ? true : undefined} inputMode="decimal" placeholder="Facoltativo" value={v.price} readOnly={!mine} onInput={e => up({ price: e.target.value })} />}</Field></div>
@@ -391,7 +391,7 @@ function ThingSheet({ c, data: id }) {
       <button class="btn prim wide">{dup ? 'Aggiorna quel giorno' : 'Segna'}</button></form>
     {x.all.length > 0 && <><h3>Le volte precedenti</h3><ul class="hist">{x.all.slice(0, 24).map((l, i) => <li key={l.id}><span class="tx"><strong>{L.fmtDate(l.date, { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>{[l.price != null && L.euro(l.price), x.all[i + 1] && x.all[i + 1].date !== l.date && `dopo ${L.daysBetween(x.all[i + 1].date, l.date)} giorni`, l.who ? `per ${l.who}` : `da ${c.by(l.by)}`].filter(Boolean).join(', ')}</span></span>
       {(c.can.edit || l.by === c.uid) && <button class="ico" aria-label={`Togli ${L.fmtDate(l.date)}`} onClick={() => c.write([{ op: 'del', col: 'thinglog', id: l.id }], 'Data tolta', [{ op: 'set', col: 'thinglog', id: l.id, data: l }])}><Icon n="bin" s={19} /></button>}</li>)}</ul></>}
-    {c.can.edit && <Confirm class="btn danger wide" text="Togli dal registro" sure="Tocca ancora: si perdono le date" onYes={() => { c.close(); c.write([{ op: 'del', col: 'things', id }, ...x.all.map(l => ({ op: 'del', col: 'thinglog', id: l.id }))], `${t.name} tolta dal registro`, [{ op: 'set', col: 'things', id, data: t }, ...x.all.map(l => ({ op: 'set', col: 'thinglog', id: l.id, data: l }))]) }} />}
+    {c.can.edit && <Confirm class="btn danger wide" text="Togli dalle spese generali" sure="Tocca ancora: si perdono le date" onYes={() => { c.close(); c.write([{ op: 'del', col: 'things', id }, ...x.all.map(l => ({ op: 'del', col: 'thinglog', id: l.id }))], `${t.name} tolta dalle spese generali`, [{ op: 'set', col: 'things', id, data: t }, ...x.all.map(l => ({ op: 'set', col: 'thinglog', id: l.id, data: l }))]) }} />}
   </Sheet>
 }
 
@@ -589,7 +589,7 @@ function Spesa({ c }) {
     </div>
   </>
 }
-// Chiudere la spesa: il totale dello scontrino è facoltativo e finisce nel Registro spese
+// Chiudere la spesa: il totale dello scontrino è facoltativo e finisce nel Spese generali
 function CloseSheet({ c }) {
   const { s } = c, cart = s.shopping.filter(i => i.status === 'carrello'), left = s.shopping.filter(i => i.status === 'manca').length
   const pharm = cart.some(i => i.cat === 'Farmacia'), food = cart.some(i => i.cat !== 'Farmacia')
