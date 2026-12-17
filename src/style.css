@@ -338,3 +338,12 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .app:not(.tab-spesa) .d-two.long{left:calc(160px - 50cqw);width:max-content;max-width:min(440px,100cqw - 24px);border-radius:14px;bottom:74px;transform-origin:50px 100%}
 .app:not(.tab-spesa) .d-two.long::after{content:"";position:absolute;left:min(calc(50cqw - 128px),72px);top:calc(100% - 1px);border:7px solid transparent;border-top-color:#fff;border-left-width:2px}
 @container (min-width:560px){.app:not(.tab-spesa) .d-two.long{left:0}.app:not(.tab-spesa) .d-two.long::after{left:36px}}
+/* Medicine e Spesa con lo stesso blu di Conti */
+:is(.tab-medicine,.tab-spesa){--tab:#2848c4;--ring:light-dark(var(--tab),color-mix(in srgb,var(--tab) 50%,#fff))}
+.t-shop,.t-med{background:#2848c4}
+:is(.tab-medicine,.tab-spesa,.over .ar,.over .incart,.over .pharm){--t1:light-dark(#e6edfd,#1c2547);--t2:light-dark(#c9d7f8,#33406f);--ico:light-dark(#2848c4,#9db2ff)}
+:is(.tab-medicine .tint,.over .ar,.over .pharm){--mut:light-dark(#545c78,#a6adc6);--red:light-dark(#c3261c,#ff9388)}
+.over .incart{background:var(--t1)}.over .incart li+li{border-color:var(--t2)}.over .incart .shopl b{background:light-dark(#fff,var(--t2))}
+.pharm>h2 svg,.over .ar .ti,.tab-medicine .tint .ti,.tint .stock svg{color:var(--ico)!important}.tint .stock.low svg{color:inherit!important}
+:is(.tab-medicine,.tab-spesa,.ar,.pharm) .tick[aria-checked=true]::before{background:light-dark(#2848c4,#5673ee)!important;border-color:light-dark(#2848c4,#5673ee)!important}
+.tint .mw i{background:linear-gradient(to top,light-dark(#2848c4,#8ea5ff) calc(var(--p)*100%),var(--t2) 0)}.tint .mw i.no{background:none}
