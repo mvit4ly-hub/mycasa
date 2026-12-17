@@ -1,0 +1,48 @@
+// Ripete i passi di una persona su un telefono virtuale: aggiunge una medicina, chiude l'app, aspetta la sveglia.
+import { _android } from 'playwright-core'
+import { execSync } from 'node:child_process'
+const PKG = 'it.mycasa.app', sh = c => execSync(`adb shell "${c}"`, { encoding: 'utf8' }).trim(), wait = s => new Promise(r => setTimeout(r, s * 1000))
+const shown = () => (sh('dumpsys notification --noredact').match(/NotificationRecord\([^\n]*tag=medicina/g) || []).length
+const tap = async re => { // tocca un pulsante di Android leggendo lo schermo
+  for (let i = 0; i < 15; i++) {
+    try { sh('uiautomator dump /sdcard/u.xml') } catch {}
+    const n = (sh('cat /sdcard/u.xml').match(/<node [^>]*>/g) || []).find(n => re.test(n))
+    if (n) { const [a, b, c, d] = n.match(/bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]/).slice(1).map(Number); sh(`input tap ${(a + c) / 2 | 0} ${(b + d) / 2 | 0}`); return true }
+    await wait(1)
+  }
+  return false
+}
+const ok = (c, t) => { console.log(c ? 'OK  ' : 'ERR ', t); if (!c) { console.log(sh(`dumpsys alarm | grep -A4 ${PKG} | head -40`)); process.exitCode = 1; throw new Error(t) } }
+
+const api = +sh('getprop ro.build.version.sdk')
+sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`)
+const [device] = await _android.devices(); device.setDefaultTimeout(90000)
+const page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
+console.log('Android', api, 'pagina', page.url())
+await page.getByRole('button', { name: 'Salta' }).click()
+await page.getByLabel('Il tuo nome').fill('Anna'); await page.getByLabel('Nome della famiglia').fill('Casa'); await page.getByRole('button', { name: 'Inizia' }).click()
+if (api >= 33) ok(await page.getByText('I promemoria sono spenti').count() || (await wait(2), await page.getByText('I promemoria sono spenti').count()), 'senza permesso compare l’avviso')
+await page.locator('nav button').nth(2).click(); await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
+await page.getByLabel('Nome').fill('Pastiglia di prova')
+const at = new Date(Date.now() + 150000), hm = await page.evaluate(t => new Date(t).toTimeString().slice(0, 5), at.getTime())
+await page.getByLabel('Orario 1').fill(hm); await page.getByRole('button', { name: 'Aggiungi medicina' }).click()
+if (api >= 33) ok(await tap(/permission_allow_button"/), 'Android chiede il permesso e lo concedo')
+await wait(3)
+const alarm = sh('dumpsys alarm').split('\n').filter(l => l.includes(PKG))
+ok(alarm.length, 'sveglia registrata in Android per le ' + hm)
+sh('input keyevent KEYCODE_HOME'); await wait(2); sh(`am kill ${PKG}`); await wait(1)
+let pid = ''; try { pid = sh(`pidof ${PKG}`) } catch {}
+ok(!pid, 'app chiusa del tutto'); ok(shown() === 0, 'nessuna notifica prima dell’orario')
+let t; for (t = 0; t < 200 && !shown(); t++) await wait(1)
+ok(shown() === 1, `notifica arrivata ad app chiusa (attesi ${t} s)`)
+const when = () => sh('dumpsys notification --noredact').match(/tag=medicina[\s\S]*?mUpdateTimeMs=(\d+)/)?.[1]
+const first = when(); sh('dumpsys deviceidle force-idle'); console.log('telefono in risparmio energetico profondo')
+for (t = 0; t < 340 && when() === first; t++) await wait(1)
+ok(when() !== first && shown() === 1, `ha risuonato dopo ${t} s, sempre una sola notifica`)
+sh('dumpsys deviceidle unforce')
+sh('cmd statusbar expand-notifications'); await wait(2)
+let done = await tap(/text="presa"/i); ok(done, 'toccato Presa')
+await wait(12); ok(shown() === 0, 'notifica sparita')
+const p2 = await (await device.webView({ pkg: PKG })).page(); await p2.locator('nav button').nth(2).click(); await wait(2)
+ok(await p2.getByRole('checkbox', { name: /Pastiglia di prova/ }).getAttribute('aria-checked') === 'true', 'segnata come presa nell’app')
+await device.close(); process.exit()

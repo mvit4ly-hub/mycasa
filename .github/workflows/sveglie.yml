@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/sveglie.yml']
+    paths: ['android/**', 'src/notify.jsx', 'test/telefono.mjs', '.github/workflows/sveglie.yml']
 permissions: { contents: read }
 jobs:
   telefono:
@@ -16,7 +16,11 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - run: npm ci && npm run android && chmod +x android/gradlew
+      - run: npm ci && npm install --no-save playwright-core && node .github/prova-url.mjs && npm run android && chmod +x android/gradlew
+      # L'app di prova prende le schermate da Internet: aspetta che ci siano quelle nuove
+      - run: |
+          u="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/version.json"
+          for i in $(seq 40); do curl -s "$u?$i" | grep -q "${GITHUB_SHA:0:7}" && exit 0; sleep 10; done; echo "schermate non aggiornate"; exit 1
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -25,4 +29,7 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           working-directory: android
-          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon || (cat app/build/outputs/androidTest-results/connected/debug/*.xml; exit 1)
+          script: |
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon || (cat app/build/outputs/androidTest-results/connected/debug/*.xml; exit 1)
+            ./gradlew :app:installDebug --no-daemon -q
+            node ../test/telefono.mjs

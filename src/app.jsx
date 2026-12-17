@@ -8,7 +8,7 @@ import * as L from './logic.js'
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Scadenze', 'cal'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
 
-export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
+export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, slot = 'app' }) {
   const [s, setS] = useState(store.get?.() || null)
   const [tab, setTab] = useKeep(slot + '.tab', start), [sheet, setSheet] = useKeep(slot + '.sheet', null), [toast, setToast] = useState(null)
   const [tap, setTap] = useState(false), [now, setNow] = useState(() => new Date()), main = useRef(), alive = useRef(true)
@@ -32,7 +32,7 @@ export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
     if (text) say(text, undo && (() => { write(undo); setToast(null) }))
   }
   const c = {
-    s, me, uid, slot, can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
+    s, me, uid, slot, notice: Notice && (() => <Notice say={say} />), can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
     write, say, go: setTab, open: (kind, data) => setSheet({ kind, data }), close: () => setSheet(null),
     by: id => id === uid ? 'te' : c.name(id),
     name: id => id === uid ? 'Tu' : s.members.find(m => m.id === id)?.name || 'Ex familiare',
@@ -75,6 +75,7 @@ function Oggi({ c }) {
   return <>
     <Scene hour={hour}><header class="hi"><p>{day[0].toUpperCase() + day.slice(1)}</p><h1>{greet(hour)}, {c.me.name}</h1></header></Scene>
     <div class="over">
+    {c.notice?.()}
     <div class="tiles">
       <button class="t-pay" onClick={() => c.go('scadenze')}><span class="tk"><Icon n="cal" s={20} />Da pagare in 30 giorni</span><strong>{L.euro(sum)}</strong>
         <span>{next ? `${next.due < today ? 'In ritardo' : 'Prossima'}: ${next.title}, ${L.whenLabel(next.due, today).toLowerCase()}` : 'Nessuna scadenza aperta'}</span></button>
@@ -280,6 +281,7 @@ function Medicine({ c }) {
   return <>
     <Head k="medicine" title="Medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
     <div class="over">
+    {c.notice?.()}
     {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
       <section class="tint"><h2><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>
       <section class="tint"><h2><Icon n="pill" />Tutte le medicine<span>{s.meds.length}</span></h2><ul class="meds">{s.meds.map(m => {

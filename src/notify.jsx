@@ -44,12 +44,15 @@ export function start(store, uid, back) {
     last = sig
   }
   // Le medicine passano subito alla sveglia Android: una conferma deve fermarla all'istante
-  let lastDoses = ''
+  let lastDoses = '', test = null, asking = false
   const meds = () => {
     if (!insists || !on || !state) return
-    const doses = planDoses(state, uid), sig = JSON.stringify(doses)
+    const doses = planDoses(state, uid)
+    if (doses.length && !asking) { asking = true; LN.checkPermissions().then(p => p.display.startsWith('prompt') && ask()).catch(console.error) }
+    if (test) doses.unshift(test)
+    const sig = JSON.stringify(doses)
     if (sig === lastDoses) return
-    lastDoses = sig; Sveglie.sync({ doses }).catch(e => { lastDoses = ''; console.error(e) })
+    lastDoses = sig; Sveglie.sync({ doses }).then(() => dispatchEvent(new Event('mycasa-check'))).catch(e => { lastDoses = ''; console.error(e) })
   }
   const fromNative = async () => {
     if (!insists || !on || !state) return
@@ -82,19 +85,57 @@ export function start(store, uid, back) {
     Native.addListener('resume', () => { later(); lastDoses = ''; meds(); fromNative().catch(console.error) }),
     Native.addListener('backButton', () => { if (!back.current?.()) Native.exitApp() }),
   ]
-  addEventListener('dicasa-notify', later)
-  return () => { on = false; clearTimeout(timer); unsub(); removeEventListener('dicasa-notify', later); subs.forEach(p => p.then(h => h.remove())) }
+  // Sveglia di prova: si toglie con "Presa" o riaprendo l'app
+  const tryIt = () => { const at = Date.now() + 60000; test = { id: 'prova_' + at, med: 'prova', day: '', time: '', at, title: 'Prova della sveglia', body: 'Funziona. Tocca Presa per fermarla.' }; meds() }
+  const back2 = Native.addListener('resume', () => { if (test && test.at < Date.now()) { test = null; meds() } })
+  addEventListener('dicasa-notify', later); addEventListener('mycasa-test', tryIt)
+  return () => { on = false; clearTimeout(timer); unsub(); removeEventListener('dicasa-notify', later); removeEventListener('mycasa-test', tryIt); back2.then(h => h.remove()); subs.forEach(p => p.then(h => h.remove())) }
 }
 
+// ---- Controllo: cosa può impedire alle sveglie di suonare ----
+async function check() {
+  const granted = (await LN.checkPermissions()).display === 'granted'
+  let st = null
+  if (insists) try { st = await Sveglie.status() } catch {} // APK precedente: manca il controllo
+  return { granted, old: !st, ...st }
+}
+const ask = async say => {
+  const p = await LN.requestPermissions()
+  if (p.display === 'granted') { dispatchEvent(new Event('dicasa-notify')); say?.('Promemoria attivati') }
+  else if (insists) await Sveglie.fix({ what: 'notifications' }).catch(() => {})
+  else say?.('Permesso negato: attiva le notifiche di MyCasa dalle impostazioni di Android.')
+  dispatchEvent(new Event('mycasa-check'))
+}
+function useCheck() {
+  const [st, set] = useState(null)
+  useEffect(() => {
+    if (!native) return
+    let on = true
+    const f = () => check().then(x => on && set(x)).catch(console.error), l = Native.addListener('resume', f)
+    f(); addEventListener('mycasa-check', f)
+    return () => { on = false; removeEventListener('mycasa-check', f); l.then(h => h.remove()) }
+  }, [])
+  return st
+}
+const problem = st => !st ? null
+  : !st.granted || (!st.old && !st.notifications) ? ['off', 'I promemoria sono spenti', 'Senza il permesso di Android le medicine e le scadenze non suonano.', 'Attiva']
+  : st.old ? ['old', 'Aggiorna l’app', 'Con il nuovo APK le medicine suonano in modo affidabile, ogni 5 minuti finché non confermi. I dati restano.', 'Scarica']
+  : !st.exact ? ['exact', 'Sveglie non puntuali', 'Permetti a MyCasa di usare le sveglie.', 'Permetti']
+  : !st.battery ? ['battery', 'Il telefono può bloccare le sveglie', 'Togli MyCasa dal risparmio batteria, così suona anche ad app chiusa.', 'Permetti'] : null
+
+export function Notice({ say }) {
+  const p = problem(useCheck())
+  if (!p) return null
+  const [k, title, text, go] = p
+  return <div class="notice" role="alert"><p><strong>{title}</strong>{text}</p>{k === 'old' ? <a class="btn" href={APK}>{go}</a>
+    : <button class="btn" onClick={() => k === 'off' ? ask(say) : Sveglie.fix({ what: k }).catch(console.error)}>{go}</button>}</div>
+}
 export function Settings({ say }) {
-  const [st, set] = useState('')
-  useEffect(() => { if (native) LN.checkPermissions().then(p => set(p.display)) }, [])
+  const st = useCheck()
   if (!native) return <p class="hint">I promemoria con suono arrivano dall’app Android. Qui nel browser vedi gli avvisi quando apri la pagina.</p>
-  if (st === 'granted') return insists ? <p class="hint">Promemoria attivi. Le medicine suonano ogni 5 minuti finché non confermi.</p>
-    : <div class="upd"><p><strong>C’è un aggiornamento da installare</strong>Serve per far suonare le medicine ogni 5 minuti finché non confermi. I dati restano.</p><a class="btn prim wide" href={APK}>Scarica il nuovo APK</a></div>
-  return <button class="btn prim" onClick={async () => {
-    const p = await LN.requestPermissions(); set(p.display)
-    if (p.display === 'granted') { dispatchEvent(new Event('dicasa-notify')); say('Promemoria attivati') }
-    else say('Permesso negato: attiva le notifiche di MyCasa dalle impostazioni di Android.')
-  }}>Attiva i promemoria su questo telefono</button>
+  if (!st) return null
+  const p = problem(st), next = st.next ? new Date(st.next).toLocaleString('it-IT', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) : 'nessuna'
+  return <>{p && <Notice say={say} />}
+    {st.granted && !st.old && <div class="upd"><p><strong>Sveglie delle medicine</strong>Prossima: {next}.</p>
+      <button class="btn" onClick={() => { dispatchEvent(new Event('mycasa-test')); say('Chiudi l’app: tra un minuto deve suonare') }}>Prova: suona tra 1 minuto</button></div>}</>
 }

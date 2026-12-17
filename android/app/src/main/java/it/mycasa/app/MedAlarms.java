@@ -173,8 +173,36 @@ public final class MedAlarms {
             return;
         }
         next = Math.max(next, System.currentTimeMillis() + 500);
-        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+        // Come la sveglia dell'orologio: è la sola che i telefoni rispettano sempre, anche in risparmio energetico
+        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+            PendingIntent open = PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(next, open), pi);
+        }
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+    }
+
+    /** Orario della prossima sveglia, 0 se non ce n'è */
+    static long next(Context c) {
+        JSONArray all = array(c, "doses");
+        long next = Long.MAX_VALUE;
+        for (int i = 0; i < all.length(); i++) next = Math.min(next, all.optJSONObject(i).optLong("next"));
+        return next == Long.MAX_VALUE ? 0 : next;
+    }
+
+    private static void channel(NotificationManager nm) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "Medicine, finché non confermi", NotificationManager.IMPORTANCE_HIGH);
+        ch.enableVibration(true);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+        nm.createNotificationChannel(ch);
+    }
+
+    /** L'utente ha spento proprio questo tipo di notifica? */
+    static boolean muted(Context c) {
+        if (Build.VERSION.SDK_INT < 26) return false;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        channel(nm);
+        return nm.getNotificationChannel(CHANNEL).getImportance() == NotificationManager.IMPORTANCE_NONE;
     }
 
     private static void hide(Context c, String id) {
@@ -183,12 +211,7 @@ public final class MedAlarms {
 
     private static void show(Context c, JSONObject d) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Medicine, finché non confermi", NotificationManager.IMPORTANCE_HIGH);
-            ch.enableVibration(true);
-            ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
-            nm.createNotificationChannel(ch);
-        }
+        channel(nm);
         String id = d.optString("id");
         int n = id.hashCode(), flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);

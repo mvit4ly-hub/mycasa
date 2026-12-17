@@ -73,7 +73,7 @@ function Live({ account, familyStore, forgetFamily }) {
   if (!user) return <Login account={account} />
   if (!fid) return <Onboard account={account} uid={user.uid} out={out} />
   return <>{!net && <div class="off-line" role="status">Senza rete: le modifiche partono appena torna.</div>}
-    <App key={fid} store={store} uid={user.uid} back={back} extra={c => <>
+    <App key={fid} store={store} uid={user.uid} back={back} notice={notify.Notice} extra={c => <>
       <notify.Settings say={c.say} /><button class="btn" onClick={() => notify.clear().then(account.logout)}>Esci da questo telefono</button><p class="hint">{user.email}</p></>} /></>
 }
 
@@ -87,7 +87,7 @@ function Phone() {
   if (!s.family || !s.members.length) return <Setup store={store} choose={choose} text="Bastano due nomi per cominciare. Per ora i dati restano su questo telefono." />
   if (!me) return <Who s={s} choose={choose} />
   if (show) { back.current = () => (setShow(false), true); return <Intro last="Torna all’app" onDone={() => setShow(false)} /> }
-  return <App key={me.id} slot="casa" store={store} uid={me.id} back={back} extra={c => <>
+  return <App key={me.id} slot="casa" store={store} uid={me.id} back={back} notice={notify.Notice} extra={c => <>
     <notify.Settings say={c.say} /><button class="btn" onClick={() => setShow(true)}>Rivedi la presentazione</button>{s.members.length > 1 && <button class="btn" onClick={() => choose('')}>Cambia persona su questo telefono</button>}
     <p class="hint">Versione di prova {__VER__}. I dati restano solo su questo telefono.</p></>} />
 }
