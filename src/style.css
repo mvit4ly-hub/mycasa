@@ -154,7 +154,7 @@ section h2 em{font:700 14px/24px Figtree,sans-serif;min-width:24px;text-align:ce
 @media(max-height:640px){.art{padding-top:calc(50px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}.say{min-height:150px;padding-top:18px}.say h1{font-size:26px}.say p{font-size:16px}}
 main{overflow-anchor:none}.over>section:first-child{padding-top:4px}.over .btn.prim{background:var(--tab);color:#fff}
 
-/* Voce scelta nel menu: bordo che pulsa attorno a icona e scritta */
-nav{padding-inline:4px}nav button{position:relative;height:66px;letter-spacing:-.01em}nav [aria-current]::after{content:"";position:absolute;inset:4px -1px;border-radius:18px;border:2.5px solid var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 22%,transparent);animation:ring 1.6s ease-in-out infinite;pointer-events:none}
-.app{--ring:light-dark(var(--tab),color-mix(in srgb,var(--tab) 55%,#fff))}@keyframes ring{50%{opacity:.2}}
-@container (min-width:820px){nav button{height:56px;padding-left:4px}nav [aria-current]::after{inset:2px 0}}
+/* Voce scelta nel menu: lampeggia solo l'icona, con il colore della sezione */
+.app{--ring:light-dark(var(--tab),color-mix(in srgb,var(--tab) 50%,#fff))}
+nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700}nav [aria-current] svg{color:var(--ring);stroke-width:2.6;animation:lamp 1.5s ease-in-out infinite}
+@keyframes lamp{0%,100%{transform:scale(1.14)}50%{opacity:.25;transform:scale(.96)}}
