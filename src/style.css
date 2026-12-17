@@ -286,3 +286,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .talks{z-index:2;cursor:pointer}.talks .d-say:not(.d-two){animation-name:d-hi}@keyframes d-hi{0%,7.5%{opacity:0;transform:scale(.4)}8.6%,13.5%{opacity:1;transform:none}14.5%,100%{opacity:0;transform:scale(.6)}}
 .d-two{width:max-content;max-width:min(172px,48cqw);white-space:normal;text-wrap:balance;line-height:1.22;padding:7px 12px 8px;animation-name:d-msg}@keyframes d-msg{0%,14.8%{opacity:0;transform:scale(.4)}16%,31.5%{opacity:1;transform:none}32.7%,100%{opacity:0;transform:scale(.6)}}
 @media(prefers-reduced-motion:reduce){.talks .d-say:not(.d-two){opacity:0}}
+
+/* Auto e carburante */
+.quickadd.four{display:grid;grid-template-columns:1fr 1fr}.facts strong{overflow-wrap:anywhere}.facts+h3,.mbars+h3,.hist+h3{margin-top:20px}.plate{margin:-4px 0 12px}.hist .main{min-height:54px}
+.mbars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:136px;margin-top:8px}.mbars li{display:grid;justify-items:center;align-content:end;gap:4px;height:100%;font-size:13px;color:var(--mut)}.mbars b{font-weight:600;color:var(--ink);white-space:nowrap;font-size:13px}.mbars i{width:100%;max-width:38px;min-height:3px;border-radius:7px 7px 3px 3px;background:light-dark(#2848c4,#8ea5ff)}

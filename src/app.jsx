@@ -42,7 +42,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, newThing: NewThing, weather: WeatherSheet, place: PlaceSheet }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, newThing: NewThing, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
@@ -90,10 +90,12 @@ function Oggi({ c }) {
       <button class="t-shop" onClick={() => c.go('spesa')}><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
       <button class="t-med" onClick={() => c.go('medicine')}><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
-    {c.can.edit && <div class="quickadd" role="group" aria-label="Aggiungi">
-      <button onClick={() => c.open('editDeadline')}><i><Icon n="plus" /></i>Scadenza</button>
+    {(c.can.edit || s.cars.length > 0) && <div class={'quickadd' + (c.can.edit && s.cars.length ? ' four' : '')} role="group" aria-label="Aggiungi">
+      {c.can.edit && <><button onClick={() => c.open('editDeadline')}><i><Icon n="plus" /></i>Scadenza</button>
       <button onClick={() => c.go('spesa')}><i><Icon n="plus" /></i>Prodotto</button>
       <button onClick={() => c.open('editMed')}><i><Icon n="plus" /></i>Medicina</button>
+</>}
+      {s.cars.length > 0 && <button onClick={() => c.open('fuel')}><i><Icon n="plus" /></i>Carburante</button>}
     </div>}
     <section class="tint az">
       <h2><Icon n="bell" />Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</h2>
@@ -160,12 +162,91 @@ function Scadenze({ c }) {
     {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
     {!open.length && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
       : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}
+    {!f && (g === 'tutte' || g === 'auto') && <Autos c={c} />}
     {!f && (g === 'tutte' || g === 'casa') && <Registro c={c} />}
     {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
       {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}
     </div>
   </>
 }
+// ---------- Auto e carburante ----------
+const kml = (x, u) => `${x.toLocaleString('it-IT', { maximumFractionDigits: 1 })} km/${u}`
+function Autos({ c }) {
+  const l = [...c.s.cars].sort((a, b) => a.name.localeCompare(b.name))
+  if (!l.length && !c.can.edit) return null
+  return <section class="tint"><h2><Icon n="pump" />Auto e carburante</h2>
+    {l.length > 0 ? <ul class="alerts">{l.map(a => {
+      const x = L.carInfo(a, c.s.fuel, c.today)
+      return <li key={a.id} class="reg"><button class="main" onClick={() => c.open('car', a.id)}><span class="ti"><Icon n="car" /></span><span class="tx"><strong>{a.name}</strong>
+        <span>{x.last ? `Questo mese ${L.euro(x.month)}${x.kmPer ? `, fa ${kml(x.kmPer, L.unitOf(a))}` : ''}` : 'Nessun rifornimento segnato'}</span>{x.last && <span>Ultimo: {L.euro(x.last.euro)} il {L.fmtDate(x.last.date)}</span>}</span></button>
+        <button class="read-ok" onClick={() => c.open('fuel', { car: a.id })}><Icon n="plus" s={18} />Rifornimento</button></li>
+    })}</ul> : <p class="calm">Aggiungi la tua auto e segna ogni rifornimento: l’app calcola spesa e consumi.</p>}
+    {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editCar')}><Icon n="plus" s={18} />Aggiungi un’auto</button></div>}
+  </section>
+}
+function EditCar({ c, data: old }) {
+  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old } : { name: '', plate: '', fuel: 'benzina' }), [err, setErr] = useState(''), up = p => set({ ...v, ...p })
+  const save = e => {
+    e.preventDefault(); if (!v.name.trim()) return setErr('Scrivi come chiami l’auto.')
+    const data = { name: v.name.trim(), plate: v.plate.trim().toUpperCase(), fuel: v.fuel }
+    c.write([{ op: old ? 'patch' : 'set', col: 'cars', id: old?.id || newId(), data }], old ? 'Auto aggiornata' : `${data.name} aggiunta`); c.close()
+  }
+  const logs = old ? c.s.fuel.filter(f => f.car === old.id) : []
+  return <Sheet title={old ? 'Modifica auto' : 'Nuova auto'} onClose={c.close}><form onSubmit={save} noValidate>
+    <Field label="Nome" error={err}>{id => <input id={id} placeholder="Panda" value={v.name} maxLength={30} onInput={e => { up({ name: e.target.value }); setErr('') }} />}</Field>
+    <Field label="Targa" hint="Facoltativa. Serve a collegare bollo, revisione e assicurazione.">{id => <input id={id} value={v.plate} maxLength={12} autocapitalize="characters" onInput={e => up({ plate: e.target.value })} />}</Field>
+    <fieldset><legend>Alimentazione</legend><Chips label="Alimentazione" value={v.fuel} onChange={fuel => up({ fuel })} options={Object.entries(L.FUELS).map(([k, x]) => [k, x[0]])} /></fieldset>
+    <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi auto'}</button>
+    {old && <Confirm class="btn danger wide" text="Elimina auto" sure="Tocca ancora: si perdono i rifornimenti" onYes={() => { c.close(); c.write([{ op: 'del', col: 'cars', id: old.id }, ...logs.map(l => ({ op: 'del', col: 'fuel', id: l.id }))], `${old.name} eliminata`, [{ op: 'set', col: 'cars', id: old.id, data: old }, ...logs.map(l => ({ op: 'set', col: 'fuel', id: l.id, data: l }))]) }} />}
+  </form></Sheet>
+}
+function FuelSheet({ c, data }) {
+  const cars = c.s.cars, [v, set] = useKeep(c.slot + '.form', () => ({ car: data?.car || (c.s.fuel.filter(f => f.by === c.uid).sort((a, b) => b.at - a.at)[0] || {}).car || cars[0]?.id, euro: '', liters: '', km: '', date: c.today, full: true })), [err, setErr] = useState({})
+  const car = cars.find(x => x.id === v.car) || cars[0], up = p => { set({ ...v, ...p }); setErr({}) }
+  useEffect(() => { if (!car) c.close() }, [!car])
+  if (!car) return null
+  const u = L.unitOf(car), x = L.carInfo(car, c.s.fuel, c.today), n = s => { const t = String(s).trim().replace(',', '.'); return t === '' ? null : /^\d+(\.\d{1,3})?$/.test(t) ? Number(t) : NaN }
+  const euro = L.parseEuro(v.euro), liters = n(v.liters), km = v.km.trim() ? (/^[\d.\s]+$/.test(v.km) ? +v.km.replace(/[.\s]/g, '') : NaN) : null
+  const save = e => {
+    e.preventDefault(); const bad = {}, before = x.all.find(f => f.km && f.date < v.date), after = [...x.all].reverse().find(f => f.km && f.date > v.date)
+    if (!(euro > 0)) bad.euro = 'Scrivi quanto hai speso, per esempio 45,00.'
+    if (liters != null && !(liters > 0 && liters < 500)) bad.liters = 'Scrivi un numero, per esempio 25,4.'
+    if (km != null && !(km > 0)) bad.km = 'Scrivi solo il numero dei km.'
+    else if (km && before && km <= before.km) bad.km = `L’ultima volta erano ${before.km.toLocaleString('it-IT')}.`
+    else if (km && after && km >= after.km) bad.km = `Dopo, il ${L.fmtDate(after.date)}, erano ${after.km.toLocaleString('it-IT')}.`
+    if (!v.date || v.date > c.today) bad.date = 'Scegli oggi o un giorno passato.'
+    setErr(bad); if (Object.keys(bad).length) return
+    const id = newId(); c.close()
+    c.write([{ op: 'set', col: 'fuel', id, data: { car: car.id, date: v.date, euro, liters, km, full: v.full, by: c.uid, at: Date.now() } }], `${car.name}: ${L.euro(euro)} segnati`, [{ op: 'del', col: 'fuel', id }])
+  }
+  return <Sheet title="Rifornimento" onClose={c.close}><form onSubmit={save} noValidate>
+    {cars.length > 1 && <Chips label="Auto" value={car.id} onChange={id => up({ car: id })} options={cars.map(a => [a.id, a.name])} />}
+    <div class="two"><Field label="Quanto hai speso" error={err.euro}>{id => <input id={id} data-focus inputMode="decimal" placeholder="45,00" value={v.euro} onInput={e => up({ euro: e.target.value })} />}</Field>
+      <Field label={u === 'l' ? 'Litri' : u} error={err.liters}>{id => <input id={id} inputMode="decimal" placeholder="Facoltativo" value={v.liters} onInput={e => up({ liters: e.target.value })} />}</Field></div>
+    {euro > 0 && liters > 0 && <p class="sumup">{(euro / liters).toLocaleString('it-IT', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} € al {u === 'l' ? 'litro' : u}</p>}
+    <div class="two"><Field label="Km dell’auto" error={err.km} hint={x.km ? `Ultimi: ${x.km.toLocaleString('it-IT')}` : 'Facoltativi'}>{id => <input id={id} inputMode="numeric" value={v.km} maxLength={9} onInput={e => up({ km: e.target.value })} />}</Field>
+      <Field label="Giorno" error={err.date}>{id => <input id={id} type="date" max={c.today} value={v.date} onInput={e => up({ date: e.target.value })} />}</Field></div>
+    <label class="sw"><input type="checkbox" checked={v.full} onChange={e => up({ full: e.target.checked })} />Ho fatto il pieno</label>
+    <p class="hint">Per sapere i consumi servono {u === 'l' ? 'litri' : u} e km, da un pieno all’altro.</p>
+    <button class="btn prim wide">Segna rifornimento</button></form></Sheet>
+}
+function CarSheet({ c, data: id }) {
+  const a = c.s.cars.find(x => x.id === id)
+  useEffect(() => { if (!a) c.close() }, [!a])
+  if (!a) return null
+  const x = L.carInfo(a, c.s.fuel, c.today), u = L.unitOf(a), dl = L.carDeadlines(a, c.s.deadlines), top = Math.max(...x.months.map(m => m.sum), 1)
+  return <Sheet title={a.name} onClose={c.close} foot={<button class="btn prim" onClick={() => c.open('fuel', { car: id })}><Icon n="plus" s={18} />Rifornimento</button>}>
+    <p class="hint plate">{[a.plate, (L.FUELS[a.fuel] || L.FUELS.benzina)[0], x.km && `${x.km.toLocaleString('it-IT')} km`].filter(Boolean).join(', ')}</p>
+    <div class="facts"><div><strong>{L.euro(x.year)}</strong><span>carburante quest’anno</span></div><div><strong>{x.kmPer ? kml(x.kmPer, u) : '–'}</strong><span>{x.kmPer ? 'consumo medio' : 'consumo: servono due pieni con km'}</span></div>
+      {x.perKm && <div><strong>{L.euro(x.perKm * 100)}</strong><span>ogni 100 km</span></div>}{x.price && <div><strong>{x.price.toLocaleString('it-IT', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} €</strong><span>ultimo prezzo al {u === 'l' ? 'litro' : u}</span></div>}</div>
+    {x.last && <><h3>Spesa per mese</h3><ol class="mbars">{x.months.map(m => <li key={m.m} aria-label={`${L.fmtDate(m.m + '-01', { month: 'long' })}: ${L.euro(m.sum)}`}><b>{m.sum ? Math.round(m.sum) + ' €' : ''}</b><i style={{ height: m.sum / top * 84 + 'px' }} /><span>{L.fmtDate(m.m + '-01', { month: 'short' })}</span></li>)}</ol></>}
+    {dl.length > 0 && <><h3>Prossime scadenze</h3><ul class="hist">{dl.map(d => <li key={d.id}><button class="main" onClick={() => c.open('deadline', d.id)}><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, c.today)}, {L.fmtDate(d.due)}</span></span>{d.amount != null && <b>{L.euro(d.amount)}</b>}</button></li>)}</ul></>}
+    {x.all.length > 0 && <><h3>Rifornimenti</h3><ul class="hist">{x.all.slice(0, 30).map(f => <li key={f.id}><span class="tx"><strong>{L.euro(f.euro)}</strong><span>{[L.fmtDate(f.date, { day: 'numeric', month: 'short', year: 'numeric' }), f.liters && `${L.num(f.liters)} ${u}`, f.km && `${f.km.toLocaleString('it-IT')} km`, !f.full && 'non pieno', `da ${c.by(f.by)}`].filter(Boolean).join(', ')}</span></span>
+      {(c.can.edit || f.by === c.uid) && <button class="ico" aria-label={`Togli rifornimento del ${L.fmtDate(f.date)}`} onClick={() => c.write([{ op: 'del', col: 'fuel', id: f.id }], 'Rifornimento tolto', [{ op: 'set', col: 'fuel', id: f.id, data: f }])}><Icon n="bin" s={19} /></button>}</li>)}</ul></>}
+    {c.can.edit && <button class="btn wide" onClick={() => c.open('editCar', a)}><Icon n="edit" s={18} />Modifica auto</button>}
+  </Sheet>
+}
+
 // ---------- Registro (bombola del gas…) ----------
 function markThing(c, t) {
   const id = `${t.id}_${c.today}`

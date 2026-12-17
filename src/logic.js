@@ -133,6 +133,29 @@ export function thingInfo(t, log, today) {
     guess: avg ? (left < 0 ? `Dura circa ${avg} giorni: potrebbe essere finita` : `Dura circa ${avg} giorni, fino al ${fmtDate(next)}`) : '' }
 }
 
+// ---- Auto e carburante ----
+export const FUELS = { benzina: ['Benzina', 'l'], diesel: ['Diesel', 'l'], gpl: ['GPL', 'l'], metano: ['Metano', 'kg'], elettrica: ['Elettrica', 'kWh'] }
+export const unitOf = car => (FUELS[car?.fuel] || FUELS.benzina)[1]
+const monthsBack = (today, n) => [...Array(n)].map((_, i) => { const [y, m] = today.split('-').map(Number), d = new Date(y, m - n + i, 1); return ymd(d).slice(0, 7) })
+export function carInfo(car, fuel, today) {
+  const all = fuel.filter(f => f.car === car.id).sort((a, b) => b.date.localeCompare(a.date) || (b.km || 0) - (a.km || 0) || b.at - a.at), asc = [...all].reverse()
+  // Consumo da pieno a pieno: i litri messi dopo il primo pieno sono quelli bruciati nel tratto.
+  let from = null, litres = 0, ok = true, kmTot = 0, lTot = 0
+  for (const f of asc) {
+    if (from != null) { if (f.liters) litres += f.liters; else ok = false }
+    if (!f.full || !f.km) continue
+    if (from != null && ok && litres > 0 && f.km > from) { kmTot += f.km - from; lTot += litres }
+    from = f.km; litres = 0; ok = true
+  }
+  const months = monthsBack(today, 6).map(m => ({ m, sum: r2(all.filter(f => f.date.startsWith(m)).reduce((t, f) => t + f.euro, 0)) }))
+  const last = all[0], priced = all.find(f => f.liters), kms = all.filter(f => f.km)
+  const eur = kms.length > 1 ? asc.filter(f => f.km && f.km > kms[kms.length - 1].km).reduce((t, f) => t + f.euro, 0) : 0, span = kms.length > 1 ? Math.max(...kms.map(f => f.km)) - Math.min(...kms.map(f => f.km)) : 0
+  return { all, last, months, month: months[5].sum, year: r2(all.filter(f => f.date.startsWith(today.slice(0, 4))).reduce((t, f) => t + f.euro, 0)),
+    kmPer: lTot ? kmTot / lTot : null, perKm: span >= 100 && kmTot ? eur / span : null, price: priced ? priced.euro / priced.liters : null, km: kms.length ? Math.max(...kms.map(f => f.km)) : null }
+}
+const plain = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+export const carDeadlines = (car, deadlines) => deadlines.filter(d => !d.done && typeOf(d).g === 'auto' && [car.plate, car.name].some(x => plain(x).length > 2 && plain(d.title + ' ' + d.ref).includes(plain(x)))).sort((a, b) => a.due.localeCompare(b.due))
+
 // ---- Cosa dice il cagnolino ---- dal più importante; [testo, sezione da aprire]
 export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me }) {
   const out = [], short = s => s.length > 22 ? s.slice(0, 21).trim() + '…' : s

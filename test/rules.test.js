@@ -113,3 +113,9 @@ test('comune del meteo: lo sceglie solo chi ha accesso completo', async () => {
   await no(updateDoc(F('pia'), { place: 'Milano' }))
   await no(updateDoc(F('marta'), { owner: 'x' }))
 })
+test('carburante: ognuno segna il suo, le auto solo completo', async () => {
+  await no(setDoc(F('pia', 'cars', 'p'), { name: 'Panda' })); await ok(setDoc(F('marta', 'cars', 'p'), { name: 'Panda' }))
+  await ok(setDoc(F('luca', 'fuel', '1'), { car: 'p', euro: 40, by: 'luca' })); await no(setDoc(F('luca', 'fuel', '2'), { car: 'p', euro: 40, by: 'pia' }))
+  await no(updateDoc(F('pia', 'fuel', '1'), { euro: 1 })); await no(deleteDoc(F('pia', 'fuel', '1')))
+  await ok(deleteDoc(F('luca', 'fuel', '1'))); await no(getDoc(F('x', 'cars', 'p')))
+})

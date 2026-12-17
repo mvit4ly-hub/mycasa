@@ -85,6 +85,17 @@ service cloud.firestore {
         allow update: if full(fid) || (isMember(fid) && resource.data.by == me() && request.resource.data.by == me());
         allow delete: if full(fid) || (isMember(fid) && resource.data.by == me());
       }
+      // Auto: le crea chi ha accesso completo; i rifornimenti li segna chi li fa
+      match /cars/{id} {
+        allow read: if isMember(fid);
+        allow write: if full(fid);
+      }
+      match /fuel/{id} {
+        allow read: if isMember(fid);
+        allow create: if isMember(fid) && request.resource.data.by == me();
+        allow update: if full(fid) || (isMember(fid) && resource.data.by == me() && request.resource.data.by == me());
+        allow delete: if full(fid) || (isMember(fid) && resource.data.by == me());
+      }
       match /shopping/{id} {
         allow read: if isMember(fid);
         allow create, delete: if full(fid);

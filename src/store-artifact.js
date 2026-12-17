@@ -3,10 +3,10 @@
 import { applyOp } from './store-demo.js'
 import { ymd, addDays } from './logic.js'
 
-const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog']
+const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel']
 export function artifactStore(db, { onStatus }) {
   const path = (c, id) => c === 'family' ? 'family/main' : c === 'shopper' ? 'state/shopper' : `${c}/${id}`
-  let s = { family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], things: [], thinglog: [], shopper: null }
+  let s = { family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], things: [], thinglog: [], cars: [], fuel: [], shopper: null }
   const subs = new Set(), got = new Set(), queue = new Map(), stops = []
   let sure = new Set(), timer = setTimeout(() => onStatus('slow'), 10000)
   const put = (k, v, cached) => {
