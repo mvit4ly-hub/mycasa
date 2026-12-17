@@ -265,26 +265,28 @@ function CarSheet({ c, data: id }) {
 // ---------- Registro (bombola del gas…) ----------
 const ThingRow = ({ c, t }) => {
   const x = L.thingInfo(t, c.s.thinglog, c.today)
-  return <li class={'reg' + (x.soon ? ' soon' : '')}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}</span>{x.spent > 0 && <b>{L.euro(x.spent)}</b>}</button>
-    <div class="rb">{x.spent > 0 && <p>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</p>}{x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => c.open('entry', { thing: t.id })} aria-label={`Segna: ${t.name}`}><Icon n="plus" s={18} />Segna</button>}</div></li>
+  return <li class={'reg' + (x.soon ? ' soon' : '')}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}{x.count > 0 && <span>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</span>}</span>{x.spent > 0 && <b>{L.euro(x.spent)}</b>}</button></li>
 }
 const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><span class="ti"><Icon n={L.entryIcon(l.name, l.cat)} /></span>
   <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date, l.date.startsWith(c.today.slice(0, 4)) ? undefined : { day: 'numeric', month: 'long', year: 'numeric' })}, {l.who ? `per ${l.who}` : `da ${c.by(l.by)}`}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
-// `only`: categorie da mostrare con il filtro in alto; `q`: ricerca
-function Registro({ c, q, only }) {
+// `only`: categorie da mostrare con il filtro in alto; `q`: ricerca. Le spese mediche hanno un riquadro loro.
+const Registro = ({ c, q, only }) => { const k = Object.keys(L.KINDS).filter(k => !only || only.includes(k)), rest = k.filter(x => x !== 'salute'); return <>
+  {rest.length > 0 && <RegBox c={c} q={q} kinds={rest} title="Registro spese" icon="book" empty="Segna qui ogni altra spesa: bombola, riparazioni, veterinario, parrucchiere." />}
+  {k.includes('salute') && <RegBox c={c} q={q} kinds={['salute']} title="Spese mediche" icon="cross" empty="Segna visite, dentista, farmacia e occhiali: trovi il totale dell’anno per ogni persona." />}</> }
+function RegBox({ c, q, kinds, title, icon, empty }) {
   const [all, setAll] = useState({}), year = c.today.slice(0, 4), log = c.s.thinglog, byId = new Map(c.s.things.map(t => [t.id, t])), kind = l => L.kindOfEntry(byId.get(l.thing) || l)
   const tot = a => a.reduce((n, x) => n + (x.date.startsWith(year) && x.price || 0), 0), one = L.singles(log, q)
-  const groups = Object.keys(L.KINDS).filter(k => !only || only.includes(k)).map(k => ({ k, things: q ? [] : c.s.things.filter(t => L.kindOfEntry(t) === k).sort((a, b) => a.name.localeCompare(b.name)), one: one.filter(l => kind(l) === k), sum: tot(log.filter(l => kind(l) === k)) })).filter(g => g.things.length || g.one.length)
+  const groups = kinds.map(k => ({ k, things: q ? [] : c.s.things.filter(t => L.kindOfEntry(t) === k).sort((a, b) => a.name.localeCompare(b.name)), one: one.filter(l => kind(l) === k), sum: tot(log.filter(l => kind(l) === k)) })).filter(g => g.things.length || g.one.length)
   if (q && !groups.length) return null
-  const total = groups.reduce((n, g) => n + g.sum, 0)
-  return <section class="tint"><h2><Icon n="book" />Registro spese{!q && total > 0 && <span class="tot">{L.euro(total)}<small>nel {year}</small></span>}</h2>
-    {groups.map(g => <div class="rg" key={g.k}><h3 class="sub"><Icon n={L.KINDS[g.k][1]} s={19} />{L.KINDS[g.k][0]}</h3>
+  const med = kinds[0] === 'salute', total = groups.reduce((n, g) => n + g.sum, 0)
+  return <section class="tint"><h2><Icon n={icon} />{title}{!q && total > 0 && <span class="tot">{L.euro(total)}<small>nel {year}</small></span>}</h2>
+    {groups.map(g => <div class="rg" key={g.k}>{!med && <h3 class="sub"><Icon n={L.KINDS[g.k][1]} s={19} />{L.KINDS[g.k][0]}</h3>}
       {g.things.length > 0 && <ul class="alerts">{g.things.map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul>}
       {g.one.length > 0 && <ul class="rows">{(all[g.k] || q ? g.one : g.one.slice(0, 3)).map(x => <EntryRow key={x.id} c={c} l={x} />)}</ul>}
-      {g.one.length > 3 && !all[g.k] && !q && <button class="btn plain" onClick={() => setAll({ ...all, [g.k]: true })}>Mostra tutte e {g.one.length}</button>}
-      {g.k === 'salute' && !q && L.healthYear(c.s, year).years.length > 0 && <div class="mb"><button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Riepilogo per persona</button></div>}</div>)}
-    {!groups.length && <p class="calm">Segna qui ogni altra spesa: bombola, riparazioni, visite mediche, veterinario, parrucchiere.</p>}
-    {!q && <div class="mb"><button class="btn" onClick={() => c.open('entry', only ? { cat: only[0] } : undefined)}><Icon n="plus" s={18} />Aggiungi una spesa</button></div>}
+      {g.one.length > 3 && !all[g.k] && !q && <button class="btn plain" onClick={() => setAll({ ...all, [g.k]: true })}>Mostra tutte e {g.one.length}</button>}</div>)}
+    {!groups.length && <p class="calm">{empty}</p>}
+    {!q && <div class="mb">{med && L.healthYear(c.s, year).years.length > 0 && <button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Per persona</button>}
+      <button class="btn" onClick={() => c.open('entry', kinds.length === 1 ? { cat: kinds[0] } : undefined)} aria-label={med ? 'Aggiungi una spesa medica' : undefined}><Icon n="plus" s={18} />{med ? 'Aggiungi' : 'Aggiungi una spesa'}</button></div>}
   </section>
 }
 // Spese mediche dell'anno divise per persona

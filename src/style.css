@@ -310,3 +310,4 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 .whof{display:grid;gap:8px}.who h3{display:flex;justify-content:space-between;gap:12px;margin:22px 0 2px}.who h3 b,.who .hist b{font-variant-numeric:tabular-nums;white-space:nowrap}.who .hist{margin-bottom:6px}
 .chips+.fig{margin-top:16px}
+.rg .alerts+.rows,.rg .alerts li.reg+li.reg{border-top:1px solid var(--t2)}
