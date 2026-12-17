@@ -326,7 +326,7 @@ function Spesa({ c }) {
   const tick = i => patch(i, { status: i.status === 'manca' ? 'carrello' : 'manca', at: Date.now(), ...(i.status === 'manca' ? { took: uid } : {}) })
   const Row = i => <li key={i.id} class={i.status === 'carrello' ? 'in' : ''}>
     <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} onClick={() => tick(i)}><Icon n="check" /></button>
-    <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : i.note && <span>{i.note}</span>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
+    <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : <><span>{i.cat}</span>{i.note && <span class="nt">{i.note}</span>}</>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
   return <>
     <Head k="spesa" title="Lista della spesa" sub={total ? `Nel carrello ${cart.length} di ${total}` : 'Lista vuota'}>
       {total > 0 && <div class="bar"><i style={{ width: `${cart.length / total * 100}%` }} /></div>}
@@ -336,7 +336,7 @@ function Spesa({ c }) {
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText('') }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
-    {L.CATS.map(cat => { const l = miss.filter(i => i.cat === cat).sort((a, b) => a.name.localeCompare(b.name)); return l.length > 0 && <section key={cat} class="incart todo"><h2>{cat}</h2><ul class="shopl">{l.map(Row)}</ul></section> })}
+    {miss.length > 0 && <section class="incart todo"><h2>Da comprare<span>{miss.length}</span></h2><ul class="shopl">{miss.sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)).map(Row)}</ul></section>}
     {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
     {cart.length > 0 && <section class="incart"><h2>Nel carrello</h2><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul><button class="btn prim wide" onClick={finish}>Chiudi la spesa</button></section>}

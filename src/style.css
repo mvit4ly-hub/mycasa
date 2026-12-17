@@ -169,3 +169,4 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 /* Lista della spesa: stesso riquadro e stessi caratteri di "Nel carrello" */
 .over .todo{margin-top:12px}.over .again+.todo,.over .quick+.todo{margin-top:18px}.over .incart>h2{font-size:20px;margin-bottom:4px}.incart .tx strong{font-weight:500}.over .incart .shopl b{background:light-dark(#fff,#28503f);font-weight:600}
+.shopl .nt{font-style:italic}
