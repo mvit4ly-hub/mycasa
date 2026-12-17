@@ -230,7 +230,7 @@ function Medicine({ c }) {
             return <li key={d} aria-label={`${L.fmtDate(d)}: ${x.length ? `${k} su ${x.length}` : 'non prevista'}`}><i style={{ '--p': x.length ? k / x.length : 0 }} class={x.length ? '' : 'no'} /><span>{L.DAYS[L.toDate(d).getDay()][0]}</span></li>
           })}</ol></div>
           {st && <div class={'stock' + (st.isLow ? ' low' : '')}><Icon n="box" s={20} /><span>{st.text}</span></div>}
-          {c.can.edit && <div class="mb">{st && <button class="btn" onClick={() => c.open('refill', m.id)}><Icon n="plus" s={18} />Ricarica</button>}<button class="btn" disabled={inList(c, m)} onClick={() => buyMed(c, m)}><Icon n={inList(c, m) ? 'check' : 'cart'} s={18} />{inList(c, m) ? 'In lista' : 'Alla spesa'}</button></div>}
+          {c.can.edit && <div class="mb">{st && <button class="btn" onClick={() => c.open('refill', m.id)}><Icon n="plus" s={18} />Ricarica</button>}<button class="btn" disabled={inList(c, m)} onClick={() => buyMed(c, m)}><Icon n={inList(c, m) ? 'check' : 'cart'} s={18} />{inList(c, m) ? 'In lista' : 'Da Comprare'}</button></div>}
         </li>
       })}</ul></section></>}
     </div>
