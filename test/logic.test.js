@@ -146,3 +146,10 @@ test('registro: categorie', () => {
   assert.deepEqual(m.parts.map(p => [p.k, p.sum]), [['casa', 7], ['salute', 100], ['persona', 30], ['altro', 5]])
   assert.match(L.thingInfo({ id: 'p', name: 'Parrucchiere' }, [{ thing: 'p', date: '2026-11-01' }, { thing: 'p', date: '2026-12-01' }], '2026-12-17').guess, /Ogni 30 giorni circa, la prossima verso il 31 dicembre/)
 })
+test('spese mediche per persona', () => {
+  const thinglog = [{ name: 'Dentista', who: 'Anna', date: '2026-12-01', price: 90.1 }, { name: 'Analisi', who: 'anna ', date: '2026-03-01', price: 10.2 }, { thing: 'f', who: 'Pia', date: '2026-05-01', price: 200 }, { name: 'Ticket', date: '2026-05-01', price: 500 }, { name: 'Dentista', who: 'Pia', date: '2025-05-01', price: 7 }, { name: 'Dentista', who: 'Pia', date: '2026-06-01', price: null }, { name: 'Veterinario', date: '2026-05-01', price: 50 }]
+  const h = L.healthYear({ things: [{ id: 'f', name: 'Ginnastica', cat: 'salute' }], thinglog }, '2026')
+  assert.deepEqual(h.people.map(p => [p.who, p.sum, p.list.length]), [['Pia', 200, 1], ['Anna', 100.3, 2], ['', 500, 1]]); assert.equal(h.people[0].list[0].name, 'Ginnastica')
+  assert.equal(h.total, 800.3); assert.deepEqual(h.years, ['2026', '2025']); assert.equal(L.healthYear({ thinglog }, '2025').total, 7)
+  assert.deepEqual(L.peopleOf({ members: [{ name: 'Anna' }], meds: [{ who: 'Pia' }, { who: '' }], thinglog }), ['Anna', 'Pia'])
+})

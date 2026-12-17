@@ -307,3 +307,6 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .tint .rg:first-of-type .sub{margin-top:6px}.tint .sub{align-items:center;justify-content:flex-start;gap:8px}.tint .sub svg{color:var(--ico);flex:none}.tint .sub span{margin-left:auto}.rg:first-of-type .sub{border-top:0;padding-top:4px}
 .quickadd.four button:last-child:nth-child(odd){grid-column:1/-1}
 .s-salute{background:light-dark(#d6408c,#ff8fc6)}.s-animali{background:light-dark(#ee7a1f,#ffa860)}.s-persona{background:light-dark(#0e9aa0,#5fdde0)}
+
+.whof{display:grid;gap:8px}.who h3{display:flex;justify-content:space-between;gap:12px;margin:22px 0 2px}.who h3 b,.who .hist b{font-variant-numeric:tabular-nums;white-space:nowrap}.who .hist{margin-bottom:6px}
+.chips+.fig{margin-top:16px}

@@ -141,6 +141,19 @@ export const kindOfEntry = x => KINDS[x.cat] ? x.cat : guessKind(x.name || '')
 const isTool = name => /ripar|aggiust|idraul|elettric|murator|tecnic|caldai|imbian|manodop|fabbro/i.test(name)
 export const entryIcon = (name, cat) => { const k = KINDS[cat] ? cat : guessKind(name); return k !== 'casa' ? KINDS[k][1] : isTool(name) ? 'tool' : /legna|pellet|bombola/i.test(name) ? 'flame' : 'box' }
 export const singles = (log, q = '') => log.filter(l => !l.thing && (!q || `${l.name} ${l.note || ''}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at)
+// ---- Spese mediche: per chi e riepilogo dell'anno ----
+export const sameWho = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase()
+export const peopleOf = s => [...s.members.map(m => m.name), ...s.meds.map(m => m.who), ...s.thinglog.map(l => l.who)].map(n => (n || '').trim()).filter((n, i, a) => n && a.findIndex(x => sameWho(x, n)) === i)
+export function healthYear({ things = [], thinglog }, year) {
+  const byId = new Map(things.map(t => [t.id, t]))
+  const all = thinglog.filter(l => l.price > 0 && kindOfEntry(byId.get(l.thing) || l) === 'salute').map(l => ({ ...l, name: byId.get(l.thing)?.name || l.name }))
+  const list = all.filter(l => l.date.startsWith(year)).sort((a, b) => b.date.localeCompare(a.date)), people = []
+  for (const l of list) { const g = people.find(x => sameWho(x.who, l.who)); if (g) g.list.push(l); else people.push({ who: (l.who || '').trim(), list: [l] }) }
+  for (const g of people) g.sum = r2(g.list.reduce((n, l) => n + l.price, 0))
+  // Chi non ha nome va in fondo: è da sistemare
+  people.sort((a, b) => !a.who - !b.who || b.sum - a.sum)
+  return { people, total: r2(people.reduce((n, g) => n + g.sum, 0)), years: [...new Set(all.map(l => l.date.slice(0, 4)))].sort().reverse() }
+}
 // Parrucchiere, visite: non finiscono, si rifanno
 export const isService = t => ['persona', 'salute'].includes(kindOfEntry(t)) || /veterin|toelett/i.test(t.name)
 export function thingInfo(t, log, today) {

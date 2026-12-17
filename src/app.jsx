@@ -42,7 +42,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, entry: EntrySheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
@@ -269,7 +269,7 @@ const ThingRow = ({ c, t }) => {
     <div class="rb">{x.spent > 0 && <p><b>{L.euro(x.spent)}</b>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</p>}{x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => c.open('entry', { thing: t.id })} aria-label={`Segna: ${t.name}`}><Icon n="plus" s={18} />Segna</button>}</div></li>
 }
 const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><span class="ti"><Icon n={L.entryIcon(l.name, l.cat)} /></span>
-  <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date)}, da {c.by(l.by)}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
+  <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date, l.date.startsWith(c.today.slice(0, 4)) ? undefined : { day: 'numeric', month: 'long', year: 'numeric' })}, {l.who ? `per ${l.who}` : `da ${c.by(l.by)}`}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
 // `only`: categorie da mostrare con il filtro in alto; `q`: ricerca
 function Registro({ c, q, only }) {
   const [all, setAll] = useState({}), year = c.today.slice(0, 4), log = c.s.thinglog, byId = new Map(c.s.things.map(t => [t.id, t])), kind = l => L.kindOfEntry(byId.get(l.thing) || l)
@@ -278,42 +278,62 @@ function Registro({ c, q, only }) {
   if (q && !groups.length) return null
   const total = groups.reduce((n, g) => n + g.sum, 0)
   return <section class="tint"><h2><Icon n="book" />Registro spese{!q && total > 0 && <span class="tot">{L.euro(total)}<small>nel {year}</small></span>}</h2>
-    {groups.map(g => <div class="rg" key={g.k}><h3 class="sub"><Icon n={L.KINDS[g.k][1]} s={19} />{L.KINDS[g.k][0]}{!q && g.sum > 0 && <span>{L.euro(g.sum)}</span>}</h3>
+    {groups.map(g => <div class="rg" key={g.k}><h3 class="sub"><Icon n={L.KINDS[g.k][1]} s={19} />{L.KINDS[g.k][0]}</h3>
       {g.things.length > 0 && <ul class="alerts">{g.things.map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul>}
       {g.one.length > 0 && <ul class="rows">{(all[g.k] || q ? g.one : g.one.slice(0, 3)).map(x => <EntryRow key={x.id} c={c} l={x} />)}</ul>}
-      {g.one.length > 3 && !all[g.k] && !q && <button class="btn plain" onClick={() => setAll({ ...all, [g.k]: true })}>Mostra tutte e {g.one.length}</button>}</div>)}
+      {g.one.length > 3 && !all[g.k] && !q && <button class="btn plain" onClick={() => setAll({ ...all, [g.k]: true })}>Mostra tutte e {g.one.length}</button>}
+      {g.k === 'salute' && !q && L.healthYear(c.s, year).years.length > 0 && <div class="mb"><button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Riepilogo per persona</button></div>}</div>)}
     {!groups.length && <p class="calm">Segna qui ogni altra spesa: bombola, riparazioni, visite mediche, veterinario, parrucchiere.</p>}
     {!q && <div class="mb"><button class="btn" onClick={() => c.open('entry', only ? { cat: only[0] } : undefined)}><Icon n="plus" s={18} />Aggiungi una spesa</button></div>}
   </section>
 }
+// Spese mediche dell'anno divise per persona
+function HealthSheet({ c }) {
+  const now = c.today.slice(0, 4), [y, setY] = useKeep(c.slot + '.anno', now), h = L.healthYear(c.s, y), years = [...new Set([now, ...h.years])].sort().reverse()
+  return <Sheet title="Spese mediche" onClose={c.close}>
+    {years.length > 1 && <Chips label="Anno" value={y} onChange={setY} options={years.map(x => [x, x])} />}
+    <div class="fig"><strong>{L.euro(h.total)}</strong><span>in tutto nel {y}</span></div>
+    {h.people.map(g => <div class="who" key={g.who}><h3>{g.who || 'Senza nome'}<b>{L.euro(g.sum)}</b></h3>
+      {!g.who && <p class="hint">Tocca una spesa per scrivere per chi era.</p>}
+      <ul class="hist">{g.list.map(l => <li key={l.id}><button class="main" onClick={() => c.open('entry', { log: l.id })}><span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date)}{l.note && `, ${l.note}`}</span></span><b>{L.euro(l.price)}</b></button></li>)}</ul></div>)}
+    {!h.people.length && <p class="calm">Nessuna spesa medica con il costo nel {y}.</p>}
+    <p class="hint">Qui c’è tutto quello che avete segnato. Cosa si può detrarre lo dice il CAF o il commercialista: conserva scontrini e fatture.</p>
+  </Sheet>
+}
+const Who = ({ c, value, onChange, ro }) => <div class="whof"><Field label="Per chi">{id => <input id={id} value={value} maxLength={40} readOnly={ro} placeholder="Nome" onInput={e => onChange(e.target.value)} />}</Field>
+  {!ro && <Chips label="Persone" value={L.peopleOf(c.s).find(n => L.sameWho(n, value))} onChange={onChange} options={L.peopleOf(c.s).map(n => [n, n])} />}</div>
 // Una scheda sola per tutto: cosa, data, costo. Se è una cosa che si ricompra, calcola anche quanto dura.
 function EntrySheet({ c, data }) {
-  const log = data?.log && c.s.thinglog.find(l => l.id === data.log), start = data?.thing && c.s.things.find(t => t.id === data.thing)
-  const [v, set] = useKeep(c.slot + '.form', () => log ? { cat: L.kindOfEntry(log), name: log.name, date: log.date, price: log.price == null ? '' : String(log.price).replace('.', ','), note: log.note || '', again: false } : { cat: data?.cat || null, name: start?.name || '', date: c.today, price: '', note: '', again: null })
+  const log = data?.log && c.s.thinglog.find(l => l.id === data.log), start = data?.thing && c.s.things.find(t => t.id === data.thing), own = log?.thing && c.s.things.find(t => t.id === log.thing)
+  const [v, set] = useKeep(c.slot + '.form', () => log ? { cat: L.kindOfEntry(own || log), name: own?.name || log.name, who: log.who || '', date: log.date, price: log.price == null ? '' : String(log.price).replace('.', ','), note: log.note || '', again: false } : { cat: data?.cat || null, name: start?.name || '', date: c.today, price: '', note: '', again: null, who: null })
   const [err, setErr] = useState({}), up = p => { set({ ...v, ...p }); setErr({}) }, gone = data?.log && !log
   useEffect(() => { if (gone) c.close() }, [gone])
   if (gone) return null
   const mine = !log || c.can.edit || log.by === c.uid, name = v.name.trim()
   const match = !log && c.s.things.find(t => L.sameItem(t.name, name)), known = L.THINGS.find(t => L.sameItem(t[0], name)), again = v.again ?? (!!known || /crocchett|antiparass/i.test(name)), cat = match ? L.kindOfEntry(match) : v.cat || L.guessKind(name)
   const last = match && L.thingInfo(match, c.s.thinglog, c.today).all.find(l => l.price != null)
+  const who = v.who ?? (match && L.thingInfo(match, c.s.thinglog, c.today).all.find(l => l.who)?.who) ?? c.me.name
   const ideas = [...new Set([...c.s.things.filter(t => L.kindOfEntry(t) === cat).map(t => t.name), ...L.KINDS[cat][2]])]
   const save = e => {
     e.preventDefault(); const price = L.parseEuro(v.price), bad = {}
     if (!name) bad.name = 'Scrivi che cos’è.'
     if (!v.date || v.date > c.today) bad.date = 'Scegli oggi o un giorno passato.'
     if (Number.isNaN(price)) bad.price = 'Scrivi così: 32,50'
-    const tid = match?.id || (again && c.can.edit && !log ? newId() : null), id = log ? log.id : tid ? `${tid}_${v.date}` : newId(), old = c.s.thinglog.find(l => l.id === id)
+    const tid = match?.id || (again && c.can.edit && !log ? newId() : null), per = cat === 'salute' ? who.trim() : ''
+    const same = tid && c.s.thinglog.find(l => l.thing === tid && l.date === v.date && (cat !== 'salute' || L.sameWho(l.who, per))), key = `${tid}_${v.date}`
+    const id = log ? log.id : same ? same.id : tid && !c.s.thinglog.some(l => l.id === key) ? key : newId(), old = c.s.thinglog.find(l => l.id === id)
     if (!log && old && old.by !== c.uid && !c.can.edit) bad.date = `L’ha già segnata ${c.name(old.by)}.`
     setErr(bad); if (Object.keys(bad).length) return
-    const entry = { thing: log ? null : tid, cat, name, date: v.date, price, note: v.note.trim(), by: log?.by || old?.by || c.uid, at: old?.at || Date.now() }, ops = [{ op: 'set', col: 'thinglog', id, data: entry }]
+    const entry = { thing: log ? log.thing || null : tid, cat, name, who: per, date: v.date, price, note: v.note.trim(), by: log?.by || old?.by || c.uid, at: old?.at || Date.now() }, ops = [{ op: 'set', col: 'thinglog', id, data: entry }]
     if (tid && !match) ops.unshift({ op: 'set', col: 'things', id: tid, data: { name, cat, icon: known?.[1] || L.entryIcon(name, cat), at: Date.now() } })
     const undo = ops.map(o => o.col === 'thinglog' && old ? { ...o, data: old } : { op: 'del', col: o.col, id: o.id })
     c.close(); c.write(ops, log ? 'Spesa aggiornata' : `${name}${price ? `, ${L.euro(price)}` : ''}: segnata`, undo)
   }
   return <Sheet title={log ? (mine ? 'Modifica spesa' : log.name) : 'Segna una spesa'} onClose={c.close}><form onSubmit={save} noValidate>
-    {!start && mine && <fieldset><legend>Categoria</legend><Chips label="Categoria" value={cat} onChange={k => up({ cat: k, ...(!log && L.KINDS[cat][2].includes(v.name) ? { name: '' } : {}) })} options={Object.entries(L.KINDS).map(([k, x]) => [k, x[0]])} /></fieldset>}
-    <Field label="Cosa" error={err.name}>{id => <input id={id} placeholder={L.KINDS[cat][2].slice(-2).join(', ')} value={v.name} maxLength={50} readOnly={!mine} onInput={e => up({ name: e.target.value })} />}</Field>
+    {!start && !own && mine && <fieldset><legend>Categoria</legend><Chips label="Categoria" value={cat} onChange={k => up({ cat: k, ...(!log && L.KINDS[cat][2].includes(v.name) ? { name: '' } : {}) })} options={Object.entries(L.KINDS).map(([k, x]) => [k, x[0]])} /></fieldset>}
+    <Field label="Cosa" error={err.name}>{id => <input id={id} placeholder={L.KINDS[cat][2].slice(-2).join(', ')} value={v.name} maxLength={50} readOnly={!mine || !!own} onInput={e => up({ name: e.target.value })} />}</Field>
     {!log && !start && <Chips label="Idee" value={v.name} onChange={n => up({ name: n })} options={ideas.map(n => [n, n])} />}
+    {cat === 'salute' && <Who c={c} value={who} ro={!mine} onChange={who => up({ who })} />}
     <div class="two"><Field label="Data" error={err.date}>{id => <input id={id} type="date" max={c.today} value={v.date} readOnly={!mine} onInput={e => up({ date: e.target.value })} />}</Field>
       <Field label="Costo in euro" error={err.price} hint={last ? `L’ultima volta ${L.euro(last.price)}` : ''}>{id => <input id={id} data-focus={start ? true : undefined} inputMode="decimal" placeholder="Facoltativo" value={v.price} readOnly={!mine} onInput={e => up({ price: e.target.value })} />}</Field></div>
     <Field label="Nota">{id => <input id={id} placeholder="Negozio, garanzia, chi è venuto" value={v.note} maxLength={200} readOnly={!mine} onInput={e => up({ note: e.target.value })} />}</Field>
@@ -326,7 +346,7 @@ function ThingSheet({ c, data: id }) {
   const t = c.s.things.find(x => x.id === id), [v, set] = useKeep(c.slot + '.form', { date: c.today, price: '' }), [err, setErr] = useState({})
   useEffect(() => { if (!t) c.close() }, [!t])
   if (!t) return null
-  const x = L.thingInfo(t, c.s.thinglog, c.today), dup = x.all.find(l => l.date === v.date)
+  const x = L.thingInfo(t, c.s.thinglog, c.today), med = L.kindOfEntry(t) === 'salute', who = v.who ?? x.all.find(l => l.who)?.who ?? c.me.name, dup = x.all.find(l => l.date === v.date && (!med || L.sameWho(l.who, who)))
   const save = e => {
     e.preventDefault()
     const price = L.parseEuro(v.price), bad = {}
@@ -334,17 +354,17 @@ function ThingSheet({ c, data: id }) {
     if (Number.isNaN(price)) bad.price = 'Scrivi così: 32,50'
     if (dup && dup.by !== c.uid && !c.can.edit) bad.date = `L’ha già segnata ${c.name(dup.by)}.`
     setErr(bad); if (Object.keys(bad).length) return
-    const k = `${id}_${v.date}`
-    c.write([{ op: 'set', col: 'thinglog', id: k, data: { thing: id, date: v.date, price: price ?? dup?.price ?? null, by: dup?.by || c.uid, at: Date.now() } }], dup ? 'Aggiornata' : `Segnata il ${L.fmtDate(v.date)}`, [dup ? { op: 'set', col: 'thinglog', id: k, data: dup } : { op: 'del', col: 'thinglog', id: k }])
+    const k0 = `${id}_${v.date}`, k = dup?.id || (c.s.thinglog.some(l => l.id === k0) ? newId() : k0)
+    c.write([{ op: 'set', col: 'thinglog', id: k, data: { ...(dup ? (({ id: _, ...o }) => o)(dup) : {}), thing: id, who: med ? who.trim() : '', date: v.date, price: price ?? dup?.price ?? null, by: dup?.by || c.uid, at: Date.now() } }], dup ? 'Aggiornata' : `Segnata il ${L.fmtDate(v.date)}`, [dup ? { op: 'set', col: 'thinglog', id: k, data: dup } : { op: 'del', col: 'thinglog', id: k }])
     set({ date: c.today, price: '' })
   }
   return <Sheet title={t.name} onClose={c.close}>
     <div class="facts"><div><strong>{x.avg ? `${x.avg} giorni` : '–'}</strong><span>{x.avg ? (L.isService(t) ? 'ogni quanto, in media' : 'durata media') : 'ogni quanto: servono due date'}</span></div><div><strong>{x.count}</strong><span>quest’anno{x.spent ? `, ${L.euro(x.spent)}` : ''}</span></div></div>
     {x.next && <p class="hint">{x.guess}.</p>}
-    <form onSubmit={save} noValidate class="markit"><div class="two"><Field label="Data" error={err.date}>{f => <input id={f} type="date" max={c.today} value={v.date} onInput={e => set({ ...v, date: e.target.value })} />}</Field>
+    <form onSubmit={save} noValidate class="markit">{med && <Who c={c} value={who} onChange={who => set({ ...v, who })} />}<div class="two"><Field label="Data" error={err.date}>{f => <input id={f} type="date" max={c.today} value={v.date} onInput={e => set({ ...v, date: e.target.value })} />}</Field>
       <Field label="Prezzo" error={err.price}>{f => <input id={f} inputMode="decimal" placeholder="Facoltativo" value={v.price} onInput={e => set({ ...v, price: e.target.value })} />}</Field></div>
       <button class="btn prim wide">{dup ? 'Aggiorna quel giorno' : 'Segna'}</button></form>
-    {x.all.length > 0 && <><h3>Le volte precedenti</h3><ul class="hist">{x.all.slice(0, 24).map((l, i) => <li key={l.id}><span class="tx"><strong>{L.fmtDate(l.date, { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>{[l.price != null && L.euro(l.price), x.all[i + 1] && `dopo ${L.daysBetween(x.all[i + 1].date, l.date)} giorni`, `da ${c.by(l.by)}`].filter(Boolean).join(', ')}</span></span>
+    {x.all.length > 0 && <><h3>Le volte precedenti</h3><ul class="hist">{x.all.slice(0, 24).map((l, i) => <li key={l.id}><span class="tx"><strong>{L.fmtDate(l.date, { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>{[l.price != null && L.euro(l.price), x.all[i + 1] && x.all[i + 1].date !== l.date && `dopo ${L.daysBetween(x.all[i + 1].date, l.date)} giorni`, l.who ? `per ${l.who}` : `da ${c.by(l.by)}`].filter(Boolean).join(', ')}</span></span>
       {(c.can.edit || l.by === c.uid) && <button class="ico" aria-label={`Togli ${L.fmtDate(l.date)}`} onClick={() => c.write([{ op: 'del', col: 'thinglog', id: l.id }], 'Data tolta', [{ op: 'set', col: 'thinglog', id: l.id, data: l }])}><Icon n="bin" s={19} /></button>}</li>)}</ul></>}
     {c.can.edit && <Confirm class="btn danger wide" text="Togli dal registro" sure="Tocca ancora: si perdono le date" onYes={() => { c.close(); c.write([{ op: 'del', col: 'things', id }, ...x.all.map(l => ({ op: 'del', col: 'thinglog', id: l.id }))], `${t.name} tolta dal registro`, [{ op: 'set', col: 'things', id, data: t }, ...x.all.map(l => ({ op: 'set', col: 'thinglog', id: l.id, data: l }))]) }} />}
   </Sheet>
