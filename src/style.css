@@ -265,3 +265,19 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 @keyframes fly{0%{transform:translate(-60px,8px)}50%{transform:translate(46cqw,-4px)}75%,100%{transform:translate(calc(100cqw + 20px),4px)}}@keyframes flap{to{transform:scaleY(.25)}}
 .shell[inert] .sky *{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.smoke circle{opacity:.5}.smoke circle:nth-child(2){transform:translate(8px,-14px) scale(1.2)}.smoke circle:nth-child(3){transform:translate(20px,-26px)}.smoke circle:nth-child(n+4),.birds{display:none}}
+
+/* Il cagnolino: giro di 38 secondi, arriva, saluta per una decina, riparte verso destra */
+.dog{--x:calc(50cqw - 148px);position:absolute;left:0;bottom:29px;width:66px;height:70px;transform:translateX(-90px);animation:dog 38s linear 1.5s infinite}
+@keyframes dog{0%{transform:translateX(-90px)}6%{transform:translateX(var(--x))}33%{transform:translateX(var(--x))}42%,100%{transform:translateX(calc(100cqw + 30px))}}
+.dog svg{position:absolute;bottom:0;left:0;overflow:visible}.d-run{width:70px;animation:d-run 38s step-end 1.5s infinite both}.d-sit{width:60px;opacity:0;animation:d-sit 38s step-end 1.5s infinite both}
+@keyframes d-run{0%{opacity:1}6%{opacity:0}33%,100%{opacity:1}}@keyframes d-sit{0%{opacity:0}6%{opacity:1}33%,100%{opacity:0}}
+.dog :is(.d-hop,.lg,.d-tail,.d-ear,.d-wag,.d-paw,.d-head,.d-eye){transform-box:fill-box}
+.d-hop{animation:hop .19s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-5px) rotate(-3deg)}}.lg{transform-origin:50% 0;animation:leg .19s ease-in-out infinite alternate}.lg.b{animation-direction:alternate-reverse}@keyframes leg{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+.d-ear{transform-origin:80% 10%;animation:ear .19s ease-in-out infinite alternate}@keyframes ear{to{transform:rotate(22deg)}}.d-tail{transform-origin:100% 100%;animation:ear .25s ease-in-out infinite alternate}
+.d-wag{transform-origin:100% 100%;animation:wag .2s ease-in-out infinite alternate}@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(20deg)}}
+.d-paw{transform-origin:8% 92%;animation:paw .34s ease-in-out infinite alternate}@keyframes paw{from{transform:rotate(-34deg)}to{transform:rotate(14deg)}}
+.d-head{transform-origin:50% 90%;animation:head 1.5s ease-in-out infinite alternate}@keyframes head{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}.d-eye{transform-origin:center;animation:blink 3.1s infinite}@keyframes blink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
+.d-say{position:absolute;left:44px;bottom:68px;padding:4px 11px 5px;border-radius:14px 14px 14px 3px;background:#fff;color:#141a33;font-weight:650;font-size:14px;line-height:1.3;white-space:nowrap;opacity:0;transform-origin:0 100%;animation:d-say 38s 1.5s infinite}
+@keyframes d-say{0%,7.5%{opacity:0;transform:scale(.4)}8.6%,31%{opacity:1;transform:none}32.5%,100%{opacity:0;transform:scale(.6)}}
+.tall .dog{bottom:34px}.casa .tall .dog{bottom:48px}.casa .dog svg{scale:1.2;transform-origin:0 100%}.casa .d-say{bottom:84px;left:54px}
+@media(prefers-reduced-motion:reduce){.dog{transform:translateX(var(--x))}.d-run{opacity:0}.d-sit,.d-say{opacity:1}}

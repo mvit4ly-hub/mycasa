@@ -6,7 +6,31 @@ const STARS = [[5, 46], [14, 62], [37, 44], [45, 60], [53, 40], [66, 43], [84, 9
 const Clouds = ({ n }) => [[2, 84, 82, 0], [25, 106, 60, 1], [76, 124, 70, 2]].slice(0, n).map(([x, y, w, i]) =>
   <svg key={i} class={'cl c' + i} style={{ left: x + '%', bottom: y + 'px', width: w + 'px' }} viewBox="0 0 92 46" aria-hidden="true"><path d="M20 44a17 17 0 0 1 1-34A25 25 0 0 1 68 14a15 15 0 0 1 4 30z" fill="#fff" /></svg>)
 
-export function Scene({ hour, children, big, wx }) {
+// Il cagnolino: corre dentro, si siede, saluta e riparte. Due disegni che si alternano.
+const Dog = ({ name }) => <div class="dog" aria-hidden="true">
+  <svg class="d-run" viewBox="0 0 94 60"><g class="d-hop">
+    <path class="d-tail" d="M15 27q-13-4-9-17" fill="none" stroke="#d98f45" stroke-width="7" stroke-linecap="round" />
+    <g stroke="#c97f3a" stroke-width="7" stroke-linecap="round"><path class="lg a" d="M22 38v15" /><path class="lg b" d="M52 38v15" /></g>
+    <rect x="11" y="19" width="54" height="24" rx="12" fill="#e9a55c" /><path d="M22 41a12 5 0 0 0 30 0z" fill="#fff3df" />
+    <g stroke="#e9a55c" stroke-width="7" stroke-linecap="round"><path class="lg b" d="M27 38v16" /><path class="lg a" d="M58 38v16" /></g>
+    <circle cx="68" cy="18" r="14" fill="#e9a55c" /><ellipse cx="80" cy="22" rx="9" ry="6.5" fill="#fff3df" /><circle cx="87" cy="19" r="3.2" fill="#1c2547" /><circle cx="73" cy="14" r="2.4" fill="#1c2547" />
+    <path d="M78 28q1 8 6 5 2-2 0-5z" fill="#f2788a" /><path class="d-ear" d="M62 7q-13 0-12 18 8 3 13-9z" fill="#8a4b2a" /><path d="M57 29q5 5 12 3" fill="none" stroke="#2848c4" stroke-width="5" stroke-linecap="round" />
+  </g></svg>
+  <svg class="d-sit" viewBox="0 0 84 88">
+    <path class="d-wag" d="M26 74q-20 0-18-19" fill="none" stroke="#d98f45" stroke-width="8" stroke-linecap="round" />
+    <path d="M22 84c-5-28 5-42 19-42s24 14 19 42z" fill="#e9a55c" /><ellipse cx="41" cy="61" rx="10" ry="14" fill="#fff3df" />
+    <ellipse cx="25" cy="82" rx="10" ry="5.5" fill="#d98f45" /><ellipse cx="57" cy="82" rx="10" ry="5.5" fill="#d98f45" /><path d="M34 62v18" stroke="#e0984d" stroke-width="9" stroke-linecap="round" /><ellipse cx="33" cy="82" rx="6.5" ry="4.5" fill="#fff3df" />
+    <g class="d-paw"><path d="M52 58L68 44" stroke="#e0984d" stroke-width="9.5" stroke-linecap="round" /><circle cx="69" cy="43" r="6.5" fill="#fff3df" /></g>
+    <g class="d-head"><circle cx="41" cy="24" r="20" fill="#e9a55c" /><path d="M41 4a20 20 0 0 1 20 20c-6 4-14 1-16-5-1-5-3-10-4-15z" fill="#c97f3a" />
+      <path d="M24 10C12 10 10 28 15 37c8 0 11-12 12-22z" fill="#8a4b2a" /><path d="M58 10c12 0 14 18 9 27-8 0-11-12-12-22z" fill="#8a4b2a" />
+      <ellipse cx="41" cy="32" rx="11.5" ry="8.5" fill="#fff3df" /><path d="M37 36q4 10 8 0z" fill="#f2788a" /><path d="M41 30v4q-5 4-8 0M41 34q5 4 8 0" fill="none" stroke="#1c2547" stroke-width="1.8" stroke-linecap="round" /><ellipse cx="41" cy="28" rx="4.5" ry="3.2" fill="#1c2547" />
+      <g class="d-eye" fill="#1c2547"><circle cx="33" cy="20" r="2.9" /><circle cx="49" cy="20" r="2.9" /></g></g>
+    <path d="M28 43q13 8 26 0" fill="none" stroke="#2848c4" stroke-width="5.5" stroke-linecap="round" /><circle cx="41" cy="50" r="4" fill="#ffd62e" />
+  </svg>
+  <span class="d-say">{name ? `Ciao ${name}!` : 'Ciao!'}</span>
+</div>
+
+export function Scene({ hour, children, big, wx, name }) {
   const p = partOf(hour), dark = p === 'sera' || p === 'notte', win = dark ? '#ffdf6b' : '#bfe3ff'
   return <div class={`sky ${p}${big ? ' tall' : ''}${wx ? ' w-' + wx : ''}`}>
     {p === 'notte' && (!wx || wx === 'sole' || wx === 'poco') && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
@@ -28,5 +52,6 @@ export function Scene({ hour, children, big, wx }) {
       <g fill={win} stroke="#fff" stroke-width="4"><rect x="74" y="114" width="22" height="24" rx="5" /><rect x="146" y="114" width="22" height="24" rx="5" /></g>
       <g class="car"><path d="M184 150c0-5 3-7 7-8l7-11a6 6 0 0 1 5-3h15a6 6 0 0 1 5 3l5 10c5 1 8 3 8 8v7h-52z" fill="#ffd62e" /><path d="M197 141l5-8h7v8zM213 133h5l4 8h-9z" fill={win} /><circle cx="196" cy="157" r="7" fill="#1c2547" /><circle cx="224" cy="157" r="7" fill="#1c2547" /><circle cx="196" cy="157" r="2.5" fill="#fff" /><circle cx="224" cy="157" r="2.5" fill="#fff" /></g>
     </svg>
+    <Dog name={name} />
   </div>
 }
