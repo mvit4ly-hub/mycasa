@@ -219,3 +219,6 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 :is(.tab-medicine,.ar,.pharm) .tick[aria-checked=true]{color:#fff!important}:is(.tab-medicine,.ar,.pharm) .tick[aria-checked=true]::before{background:#e2374b!important;border-color:#e2374b!important}
 .tint .mw i{background:linear-gradient(to top,light-dark(#d3263a,#f2566a) calc(var(--p)*100%),var(--t2) 0)}.tint .mw i.no{background:none}
 .tint .stock.low{background:#ffd62e;color:#1c2547}.tint .stock.low svg{color:#1c2547}
+
+/* Registro: testo a tutta larghezza, pulsante in basso a destra */
+.alerts li.reg,.tint .alerts li.reg{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:4px 0 10px}.tint .alerts li.reg:last-child{padding-bottom:2px}.reg .main{width:100%;flex:none}.reg>.read-ok,.reg>.inl{align-self:flex-end;min-height:44px}

@@ -165,7 +165,7 @@ function markThing(c, t) {
 const addThing = (c, name, icon) => c.write([{ op: 'set', col: 'things', id: newId(), data: { name, icon, at: Date.now() } }], `${name} aggiunta al registro`)
 const ThingRow = ({ c, t }) => {
   const x = L.thingInfo(t, c.s.thinglog, c.today)
-  return <li class={x.soon ? 'soon' : ''}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}</span></button>
+  return <li class={'reg' + (x.soon ? ' soon' : '')}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}</span></button>
     {x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => markThing(c, t)} aria-label={`Segna oggi: ${t.name}`}>Presa oggi</button>}</li>
 }
 function Registro({ c }) {
