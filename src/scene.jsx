@@ -7,11 +7,17 @@ const STARS = [[5, 46], [14, 62], [37, 44], [45, 60], [53, 40], [66, 43], [84, 9
 const Clouds = ({ n }) => [[2, 84, 82, 0], [25, 106, 60, 1], [76, 124, 70, 2]].slice(0, n).map(([x, y, w, i]) =>
   <svg key={i} class={'cl c' + i} style={{ left: x + '%', bottom: y + 'px', width: w + 'px' }} viewBox="0 0 92 46" aria-hidden="true"><path d="M20 44a17 17 0 0 1 1-34A25 25 0 0 1 68 14a15 15 0 0 1 4 30z" fill="#fff" /></svg>)
 
-// Il cagnolino: corre dentro, si siede, saluta e riparte. Due disegni che si alternano.
+// Otto, il cagnolino: corre dentro, si siede, saluta e riparte. Due disegni che si alternano.
 // A ogni giro saluta e poi dice un messaggio diverso, partendo dal più importante.
 function Dog({ name, says, onTap }) {
+  // La prima volta su ogni telefono si presenta
+  const [met, setMet] = useState(() => { try { return !!localStorage.getItem('mycasa-otto') } catch { return true } })
   const [n, setN] = useState(0), m = says?.length ? says[n % says.length] : null
-  return <div class={'dog' + (m ? ' talks' : '')} aria-hidden="true" onAnimationIteration={e => e.animationName === 'dog' && setN(n + 1)} onClick={() => m && onTap?.(m[1])}>
+  return <div class={'dog' + (m ? ' talks' : '')} aria-hidden="true" onAnimationIteration={e => {
+    if (e.animationName !== 'dog') return
+    setN(n + 1)
+    if (says && !met) { setMet(true); try { localStorage.setItem('mycasa-otto', '1') } catch {} }
+  }} onClick={() => m && onTap?.(m[1])}>
   <svg class="d-run" viewBox="0 0 94 60"><g class="d-hop">
     <path class="d-tail" d="M15 27q-13-4-9-17" fill="none" stroke="#d98f45" stroke-width="7" stroke-linecap="round" />
     <g stroke="#c97f3a" stroke-width="7" stroke-linecap="round"><path class="lg a" d="M22 38v15" /><path class="lg b" d="M52 38v15" /></g>
@@ -29,9 +35,9 @@ function Dog({ name, says, onTap }) {
       <path d="M24 10C12 10 10 28 15 37c8 0 11-12 12-22z" fill="#8a4b2a" /><path d="M58 10c12 0 14 18 9 27-8 0-11-12-12-22z" fill="#8a4b2a" />
       <ellipse cx="41" cy="32" rx="11.5" ry="8.5" fill="#fff3df" /><path d="M37 36q4 10 8 0z" fill="#f2788a" /><path d="M41 30v4q-5 4-8 0M41 34q5 4 8 0" fill="none" stroke="#1c2547" stroke-width="1.8" stroke-linecap="round" /><ellipse cx="41" cy="28" rx="4.5" ry="3.2" fill="#1c2547" />
       <g class="d-eye" fill="#1c2547"><circle cx="33" cy="20" r="2.9" /><circle cx="49" cy="20" r="2.9" /></g></g>
-    <path d="M28 43q13 8 26 0" fill="none" stroke="#2848c4" stroke-width="5.5" stroke-linecap="round" /><circle cx="41" cy="50" r="4" fill="#ffd62e" />
+    <path d="M28 43q13 8 26 0" fill="none" stroke="#2848c4" stroke-width="5.5" stroke-linecap="round" /><circle cx="41" cy="52" r="6.5" fill="#ffd62e" /><circle cx="41" cy="52" r="3" fill="none" stroke="#1c2547" stroke-width="1.9" />
   </svg>
-  <span class="d-say">{name ? `Ciao ${name}!` : 'Ciao!'}</span>
+  <span class="d-say">{!says ? 'Ciao, sono Otto!' : !met ? (name ? `Ciao ${name}, sono Otto!` : 'Ciao, sono Otto!') : name ? `Ciao ${name}!` : 'Ciao!'}</span>
   {m && <span class="d-say d-two">{m[0]}</span>}
   </div>
 }

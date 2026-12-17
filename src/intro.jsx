@@ -45,7 +45,7 @@ const Famiglia = () => <Art>
 </Art>
 
 const PAGES = [
-  ['casa', 'Benvenuto in MyCasa', 'Bollette, medicine e spesa di tutta la famiglia, in un posto solo.', null],
+  ['casa', 'Benvenuto in MyCasa', 'Bollette, medicine e spesa di tutta la famiglia, in un posto solo. Otto ti ricorda le cose importanti.', null],
   ['blu', 'Le scadenze arrivano prima', 'Inserisci luce, gas, bollo o revisione. MyCasa ti avvisa in anticipo e prepara da sola la scadenza successiva.', Scadenze],
   ['corallo', 'Ogni medicina alla sua ora', 'Scegli orari e giorni. Il telefono avvisa, un tocco conferma che è stata presa.', Medicine],
   ['verde', 'La spesa si fa insieme', 'Chi è a casa scrive cosa manca, chi è al supermercato spunta quello che mette nel carrello.', Spesa],
