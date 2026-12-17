@@ -170,7 +170,7 @@ export function thingInfo(t, log, today) {
 // ---- Auto e carburante ----
 export const FUELS = { benzina: ['Benzina', 'l'], diesel: ['Diesel', 'l'], gpl: ['GPL', 'l'], metano: ['Metano', 'kg'], elettrica: ['Elettrica', 'kWh'] }
 export const unitOf = car => (FUELS[car?.fuel] || FUELS.benzina)[1]
-const monthsBack = (today, n) => [...Array(n)].map((_, i) => { const [y, m] = today.split('-').map(Number), d = new Date(y, m - n + i, 1); return ymd(d).slice(0, 7) })
+export const monthsBack = (today, n) => [...Array(n)].map((_, i) => { const [y, m] = today.split('-').map(Number), d = new Date(y, m - n + i, 1); return ymd(d).slice(0, 7) })
 export function carInfo(car, fuel, today) {
   const all = fuel.filter(f => f.car === car.id).sort((a, b) => b.date.localeCompare(a.date) || (b.km || 0) - (a.km || 0) || b.at - a.at), asc = [...all].reverse()
   // Consumo da pieno a pieno: i litri messi dopo il primo pieno sono quelli bruciati nel tratto.

@@ -90,14 +90,7 @@ function Oggi({ c }) {
       <button class="t-shop" onClick={() => c.go('spesa')}><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
       <button class="t-med" onClick={() => c.go('medicine')}><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
-    {<div class={'quickadd' + (c.can.edit || s.cars.length ? ' four' : '')} role="group" aria-label="Aggiungi">
-      {c.can.edit && <><button onClick={() => c.open('editDeadline')}><i><Icon n="plus" /></i>Scadenza</button>
-      <button onClick={() => c.go('spesa')}><i><Icon n="plus" /></i>Prodotto</button>
-      <button onClick={() => c.open('editMed')}><i><Icon n="plus" /></i>Medicina</button>
-</>}
-      {s.cars.length > 0 && <button onClick={() => c.open('fuel')}><i><Icon n="plus" /></i>Carburante</button>}
-      <button onClick={() => c.open('entry')}><i><Icon n="plus" /></i>Altra spesa</button>
-    </div>}
+    <Totale c={c} />
     <section class="tint az">
       <h2><Icon n="bell" />Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</h2>
       {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={d.due < today ? 'late' : ''}>
@@ -144,6 +137,17 @@ const DeadlineRow = ({ d, c }) => {
     <button class="main" onClick={() => c.open('deadline', d.id)}><span class="ti"><Icon n={L.typeOf(d).icon} /></span>
       <span class="tx"><strong>{d.title}</strong><span>{d.done ? `Fatta il ${L.fmtDate(L.ymd(new Date(d.done)))} da ${c.by(d.doneBy)}` : `${L.whenLabel(d.due, c.today)}, ${L.fmtDate(d.due)}`}</span></span>
       {d.amount != null && <b>{L.euro(d.amount)}</b>}</button></li>
+}
+// Home: totale dell'anno e grafico degli ultimi sei mesi. Toccandolo si apre Conti.
+function Totale({ c }) {
+  const year = c.today.slice(0, 4), tot = L.monthSpend(c.s, year).total, months = L.monthsBack(c.today, 6).map(m => ({ m, sum: L.monthSpend(c.s, m).total })), top = Math.max(...months.map(x => x.sum)), now = months[5], prev = months[4]
+  const mon = (m, month) => L.fmtDate(m + '-01', { month })
+  return <section class="tint az"><h2><Icon n="wallet" />Totale spese{tot > 0 && <span class="tot">{L.euro(tot)}<small>nel {year}</small></span>}</h2>
+    {top > 0 ? <button class="tobar" onClick={() => c.go('scadenze')} aria-label={`Spesa degli ultimi sei mesi: ${months.map(x => `${mon(x.m, 'long')} ${L.euro(x.sum)}`).join(', ')}. Apri Conti`}>
+      <span class="mbars">{months.map(x => <span class={'mb1' + (x === now ? ' cur' : '')} key={x.m}><b>{x.sum ? Math.round(x.sum).toLocaleString('it-IT') + ' €' : ''}</b><i style={{ height: x.sum / top * 84 + 'px' }} /><span>{mon(x.m, 'short')}</span></span>)}</span>
+      <span class="cmp">Questo mese <b>{L.euro(now.sum)}</b>{prev.sum > 0 && <small>{/^[ao]/.test(mon(prev.m, 'long')) ? 'Ad' : 'A'} {mon(prev.m, 'long')} {L.euro(prev.sum)}</small>}</span></button>
+      : <p class="calm box">Quando segni spese e bollette pagate, qui vedi quanto spendete ogni mese.</p>}
+  </section>
 }
 function Speso({ c }) {
   const [back, setBack] = useState(0), [y, m] = c.today.split('-').map(Number)
@@ -437,7 +441,7 @@ function Medicine({ c }) {
   const { s, today } = c, doses = L.dosesFor(s.meds, s.medlog, today)
   const week = [...Array(7)].map((_, i) => L.addDays(today, i - 6))
   return <>
-    <Head k="medicine" title="Medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
+    <Head k="medicine" title="Promemoria medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
     <div class="over">
     {c.notice?.()}
     {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
