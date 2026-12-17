@@ -277,7 +277,7 @@ const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('e
 // `only`: categorie da mostrare con il filtro in alto; `q`: ricerca. Le spese mediche hanno un riquadro loro.
 const Registro = ({ c, q, only }) => { const k = Object.keys(L.KINDS).filter(k => !only || only.includes(k)), rest = k.filter(x => x !== 'salute'); return <>
   {rest.length > 0 && <RegBox c={c} q={q} kinds={rest} title="Registro spese" icon="book" empty="Segna qui ogni altra spesa: bombola, riparazioni, veterinario, parrucchiere." />}
-  {k.includes('salute') && <RegBox c={c} q={q} kinds={['salute']} title="Spese mediche" icon="cross" empty="Segna visite, dentista, farmacia e occhiali: trovi il totale dell’anno per ogni persona." />}</> }
+  {k.includes('salute') && <RegBox c={c} q={q} kinds={['salute']} title="Spese mediche" icon="cross" empty="Visite, dentista, farmacia e occhiali compaiono qui, con il totale dell’anno per ogni persona." />}</> }
 function RegBox({ c, q, kinds, title, icon, empty }) {
   const [all, setAll] = useState({}), year = c.today.slice(0, 4), log = c.s.thinglog, byId = new Map(c.s.things.map(t => [t.id, t])), kind = l => L.kindOfEntry(byId.get(l.thing) || l)
   const tot = a => a.reduce((n, x) => n + (x.date.startsWith(year) && x.price || 0), 0), one = L.singles(log, q)
@@ -290,8 +290,8 @@ function RegBox({ c, q, kinds, title, icon, empty }) {
       {g.one.length > 0 && <ul class="rows">{(all[g.k] || q ? g.one : g.one.slice(0, 3)).map(x => <EntryRow key={x.id} c={c} l={x} />)}</ul>}
       {g.one.length > 3 && !all[g.k] && !q && <button class="btn plain" onClick={() => setAll({ ...all, [g.k]: true })}>Mostra tutte e {g.one.length}</button>}</div>)}
     {!groups.length && <p class="calm">{empty}</p>}
-    {!q && <div class="mb">{med && L.healthYear(c.s, year).years.length > 0 && <button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Per persona</button>}
-      <button class="btn" onClick={() => c.open('entry', kinds.length < 3 ? { cat: kinds[0] } : undefined)} aria-label={med ? 'Aggiungi una spesa medica' : undefined}><Icon n="plus" s={18} />{med ? 'Aggiungi' : 'Aggiungi una spesa'}</button></div>}
+    {!q && (!med || L.healthYear(c.s, year).years.length > 0) && <div class="mb">{med ? <button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Riepilogo per persona</button>
+      : <button class="btn" onClick={() => c.open('entry', kinds.length < 3 ? { cat: kinds[0] } : undefined)}><Icon n="plus" s={18} />Aggiungi una spesa</button>}</div>}
   </section>
 }
 // Spese mediche dell'anno divise per persona
