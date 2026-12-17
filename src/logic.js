@@ -158,6 +158,19 @@ export const sameItem = (a, b) => norm(a) === norm(b)
 // ---- Notifiche sul telefono ----
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h & 0x7fffffff) || 1 }
 export const MED_DAYS = 30
+// Per la sveglia Android che insiste: dosi non confermate, dalle ultime 24 ore ai prossimi 60 giorni
+export function planDoses({ meds, medlog }, uid, now = new Date()) {
+  const today = ymd(now), out = []
+  for (let i = -1; i < 60; i++) {
+    const day = addDays(today, i)
+    for (const x of dosesFor(meds, medlog, day)) {
+      const at = toDate(day, x.time).getTime(), to = x.med.notify
+      if (x.log || now - at > 864e5 || (to?.length && !to.includes(uid))) continue
+      out.push({ id: x.id, med: x.med.id, day, time: x.time, at, title: `${x.med.name}${x.med.dose ? `, ${x.med.dose}` : ''}`, body: `Per ${x.med.who || 'te'}, ore ${x.time}. Suona finché non confermi.` })
+    }
+  }
+  return out.slice(0, 1500)
+}
 export function planNotifications({ deadlines, meds, medlog }, uid, now = new Date()) {
   const today = ymd(now), out = []
   for (const d of deadlines) {

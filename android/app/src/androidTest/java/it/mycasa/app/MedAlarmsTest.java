@@ -1,0 +1,117 @@
+package it.mycasa.app;
+
+import static org.junit.Assert.*;
+
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.service.notification.StatusBarNotification;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+/** Su un telefono virtuale: con 7 secondi al posto dei 5 minuti. */
+@RunWith(AndroidJUnit4.class)
+public class MedAlarmsTest {
+
+    Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
+
+    @Before
+    public void start() {
+        if (Build.VERSION.SDK_INT >= 33) InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(c.getPackageName(), "android.permission.POST_NOTIFICATIONS");
+        MedAlarms.every = 7000;
+        MedAlarms.clear(c);
+    }
+
+    @After
+    public void end() {
+        MedAlarms.clear(c);
+    }
+
+    JSONObject dose(String id, String med, long in) throws Exception {
+        return new JSONObject().put("id", id).put("med", med).put("at", System.currentTimeMillis() + in).put("title", "Pastiglia " + id).put("body", "Prova");
+    }
+
+    StatusBarNotification shown(String id) {
+        for (StatusBarNotification n : ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getActiveNotifications())
+            if (MedAlarms.TAG.equals(n.getTag()) && n.getId() == id.hashCode()) return n;
+        return null;
+    }
+
+    StatusBarNotification waitFor(String id, long after, int seconds) throws Exception {
+        for (int i = 0; i < seconds * 5; i++) {
+            StatusBarNotification n = shown(id);
+            if (n != null && n.getPostTime() > after) return n;
+            Thread.sleep(200);
+        }
+        return null;
+    }
+
+    @Test
+    public void suonaFinoAPresa() throws Exception {
+        MedAlarms.sync(c, new JSONArray().put(dose("a", "m", 3000)));
+        assertNull(shown("a"));
+        StatusBarNotification first = waitFor("a", 0, 30);
+        assertNotNull("non ha suonato", first);
+        StatusBarNotification second = waitFor("a", first.getPostTime(), 40);
+        assertNotNull("non ha risuonato", second);
+        StatusBarNotification third = waitFor("a", second.getPostTime(), 40);
+        assertNotNull("non ha risuonato la terza volta", third);
+        // "Presa" dalla notifica: apre l'app e smette
+        third.getNotification().actions[0].actionIntent.send();
+        for (int i = 0; i < 100 && MedAlarms.taken(c).length() == 0; i++) Thread.sleep(200);
+        assertEquals(1, MedAlarms.taken(c).length());
+        assertEquals("a", MedAlarms.taken(c).getJSONObject(0).getString("id"));
+        Thread.sleep(16000);
+        assertNull("suona ancora dopo la conferma", shown("a"));
+        // Anche se l'app rimanda l'elenco prima di aver salvato
+        MedAlarms.sync(c, new JSONArray().put(dose("a", "m", -20000)));
+        MedAlarms.ring(c);
+        assertNull(shown("a"));
+        MedAlarms.forgetTaken(c, new JSONArray().put("a"));
+        assertEquals(0, MedAlarms.taken(c).length());
+    }
+
+    @Test
+    public void confermaNellAppFermaLaSveglia() throws Exception {
+        MedAlarms.sync(c, new JSONArray().put(dose("b", "m", 2000)));
+        StatusBarNotification n = waitFor("b", 0, 30);
+        assertNotNull(n);
+        MedAlarms.sync(c, new JSONArray());
+        Thread.sleep(12000);
+        assertNull(shown("b"));
+    }
+
+    @Test
+    public void doseVecchiaNonParteDiColpo() throws Exception {
+        MedAlarms.sync(c, new JSONArray().put(dose("c", "m", -60000)));
+        MedAlarms.ring(c);
+        assertNull(shown("c"));
+    }
+
+    @Test
+    public void traUnOra() throws Exception {
+        MedAlarms.sync(c, new JSONArray().put(dose("d", "m", 1000)));
+        StatusBarNotification n = waitFor("d", 0, 30);
+        assertNotNull(n);
+        n.getNotification().actions[1].actionIntent.send();
+        Thread.sleep(12000);
+        assertNull(shown("d"));
+    }
+
+    @Test
+    public void doseSuccessivaSostituisceLaPrecedente() throws Exception {
+        MedAlarms.sync(c, new JSONArray().put(dose("e1", "m", 1000)).put(dose("e2", "m", 12000)));
+        assertNotNull(waitFor("e1", 0, 30));
+        assertNotNull(waitFor("e2", 0, 40));
+        Thread.sleep(12000);
+        assertNull(shown("e1"));
+        assertNotNull(shown("e2"));
+    }
+}

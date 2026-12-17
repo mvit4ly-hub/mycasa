@@ -88,3 +88,10 @@ test('scorta: avvisi solo futuri', () => {
   const n = L.planNotifications({ meds: [{ ...pill, left: 30 }], medlog: [], deadlines: [] }, 'u', new Date(2026, 11, 16, 7)).filter(x => x.kind === 'stock')
   assert.deepEqual(n.map(x => L.ymd(x.at)), ['2026-12-26', '2026-12-30'])
 })
+test('sveglia che insiste: dosi non confermate', () => {
+  const now = new Date(2026, 11, 16, 9), s = { meds: [med], medlog: [{ id: 'm_2026-12-15_2000' }] }
+  const d = L.planDoses(s, 'u', now)
+  assert.equal(d[0].id, 'm_2026-12-16_0800'); assert.equal(d.length, 120)
+  assert.equal(L.planDoses({ ...s, medlog: [{ id: 'm_2026-12-16_0800' }] }, 'u', now)[0].id, 'm_2026-12-15_2000')
+  assert.equal(L.planDoses(s, 'altro', now).length, 0)
+})

@@ -1,0 +1,28 @@
+# Prova le sveglie delle medicine su telefoni Android virtuali.
+name: Sveglie
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/sveglie.yml']
+permissions: { contents: read }
+jobs:
+  telefono:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { api: [29, 34] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run android && chmod +x android/gradlew
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          working-directory: android
+          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon || (cat app/build/outputs/androidTest-results/connected/debug/*.xml; exit 1)

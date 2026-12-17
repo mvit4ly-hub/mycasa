@@ -1,0 +1,215 @@
+package it.mycasa.app;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import androidx.core.app.NotificationCompat;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * Sveglia delle medicine: una notifica per dose, che risuona ogni 5 minuti finché non viene confermata.
+ * C'è sempre una sola sveglia di sistema, la prossima: funziona ad app chiusa, senza rete e dopo un riavvio.
+ */
+public final class MedAlarms {
+
+    static long every = 5 * 60_000L;
+    static final long SNOOZE = 60 * 60_000L;
+    static final long MAX = 24 * 60 * 60_000L; // dopo un giorno smette comunque
+    static final String CHANNEL = "sveglia-medicine";
+    static final String TAG = "medicina";
+
+    private MedAlarms() {}
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences("sveglie", Context.MODE_PRIVATE);
+    }
+
+    private static JSONArray array(Context c, String key) {
+        try {
+            return new JSONArray(prefs(c).getString(key, "[]"));
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
+    /** Sostituisce l'elenco. Una dose già passata resta solo se stava suonando: le vecchie non partono di colpo. */
+    static synchronized void sync(Context c, JSONArray doses) throws JSONException {
+        long now = System.currentTimeMillis();
+        JSONArray old = array(c, "doses"), out = new JSONArray();
+        for (int i = 0; i < doses.length(); i++) {
+            JSONObject d = new JSONObject(doses.getJSONObject(i).toString());
+            JSONObject was = find(old, d.getString("id"));
+            // "era programmata": copre anche la dose scattata mentre l'app si apriva
+            if (d.getLong("at") <= now && was == null) continue;
+            if (isTaken(c, d.getString("id"))) continue;
+            if (was != null && was.optLong("at") == d.getLong("at")) d.put("next", was.optLong("next", d.getLong("at")));
+            else d.put("next", d.getLong("at"));
+            if (d.getLong("at") <= now && now - d.getLong("at") > MAX) continue;
+            out.put(d);
+        }
+        for (int i = 0; i < old.length(); i++) {
+            String id = old.getJSONObject(i).getString("id");
+            if (find(out, id) == null) hide(c, id);
+        }
+        save(c, out);
+        schedule(c);
+    }
+
+    /** Scatta la sveglia: suona ciò che è in attesa e prepara la prossima. */
+    static synchronized void ring(Context c) {
+        long now = System.currentTimeMillis();
+        JSONArray in = array(c, "doses"), out = new JSONArray();
+        for (int i = 0; i < in.length(); i++) {
+            JSONObject d = in.optJSONObject(i);
+            long at = d.optLong("at");
+            if (d.optLong("next") <= now) {
+                if (now - at > MAX || replaced(in, d, now)) {
+                    hide(c, d.optString("id"));
+                    continue;
+                }
+                show(c, d);
+                try {
+                    d.put("next", now + every);
+                } catch (JSONException ignored) {}
+            }
+            out.put(d);
+        }
+        save(c, out);
+        schedule(c);
+    }
+
+    /** È già ora della dose successiva della stessa medicina: suona solo quella. */
+    private static boolean replaced(JSONArray all, JSONObject d, long now) {
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o.optString("med").equals(d.optString("med")) && o.optLong("at") > d.optLong("at") && o.optLong("at") <= now) return true;
+        }
+        return false;
+    }
+
+    /** "Presa" toccato nella notifica: smette subito; l'app salva la conferma appena ha i dati. */
+    static synchronized void take(Context c, String id) {
+        JSONArray in = array(c, "doses"), out = new JSONArray(), taken = array(c, "taken");
+        for (int i = 0; i < in.length(); i++) {
+            JSONObject d = in.optJSONObject(i);
+            if (!d.optString("id").equals(id)) {
+                out.put(d);
+                continue;
+            }
+            if (find(taken, id) != null) continue;
+            try {
+                taken.put(new JSONObject(d.toString()).put("takenAt", System.currentTimeMillis()));
+            } catch (JSONException ignored) {}
+        }
+        prefs(c).edit().putString("taken", taken.toString()).apply();
+        hide(c, id);
+        save(c, out);
+        schedule(c);
+    }
+
+    static synchronized void snooze(Context c, String id) {
+        JSONArray all = array(c, "doses");
+        JSONObject d = find(all, id);
+        if (d == null) return;
+        try {
+            d.put("next", System.currentTimeMillis() + SNOOZE);
+        } catch (JSONException ignored) {}
+        hide(c, id);
+        save(c, all);
+        schedule(c);
+    }
+
+    static JSONArray taken(Context c) {
+        return array(c, "taken");
+    }
+
+    private static boolean isTaken(Context c, String id) {
+        return find(taken(c), id) != null;
+    }
+
+    static synchronized void forgetTaken(Context c, JSONArray ids) {
+        JSONArray in = taken(c), out = new JSONArray();
+        for (int i = 0; i < in.length(); i++) {
+            boolean gone = false;
+            for (int j = 0; j < ids.length(); j++) if (in.optJSONObject(i).optString("id").equals(ids.optString(j))) gone = true;
+            if (!gone) out.put(in.optJSONObject(i));
+        }
+        prefs(c).edit().putString("taken", out.toString()).apply();
+    }
+
+    static synchronized void clear(Context c) {
+        JSONArray all = array(c, "doses");
+        for (int i = 0; i < all.length(); i++) hide(c, all.optJSONObject(i).optString("id"));
+        prefs(c).edit().clear().apply();
+        schedule(c);
+    }
+
+    private static JSONObject find(JSONArray a, String id) {
+        for (int i = 0; i < a.length(); i++) if (a.optJSONObject(i).optString("id").equals(id)) return a.optJSONObject(i);
+        return null;
+    }
+
+    private static void save(Context c, JSONArray doses) {
+        prefs(c).edit().putString("doses", doses.toString()).commit();
+    }
+
+    static void schedule(Context c) {
+        JSONArray all = array(c, "doses");
+        long next = Long.MAX_VALUE;
+        for (int i = 0; i < all.length(); i++) next = Math.min(next, all.optJSONObject(i).optLong("next"));
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 1, new Intent(c, MedReceiver.class).setAction("suona"),
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (next == Long.MAX_VALUE) {
+            am.cancel(pi);
+            return;
+        }
+        next = Math.max(next, System.currentTimeMillis() + 500);
+        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+    }
+
+    private static void hide(Context c, String id) {
+        ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(TAG, id.hashCode());
+    }
+
+    private static void show(Context c, JSONObject d) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Medicine, finché non confermi", NotificationManager.IMPORTANCE_HIGH);
+            ch.enableVibration(true);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+            nm.createNotificationChannel(ch);
+        }
+        String id = d.optString("id");
+        int n = id.hashCode(), flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent presa = new Intent(open).setAction("presa").putExtra("dose", id);
+        Intent dopo = new Intent(c, MedReceiver.class).setAction("dopo").putExtra("dose", id);
+        Notification x = new NotificationCompat.Builder(c, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_mycasa)
+            .setColor(0xFFCF4A34)
+            .setContentTitle(d.optString("title"))
+            .setContentText(d.optString("body"))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setWhen(d.optLong("at"))
+            .setShowWhen(true)
+            .setContentIntent(PendingIntent.getActivity(c, n, open.setAction("apri"), flags))
+            .addAction(0, "Presa", PendingIntent.getActivity(c, n, presa, flags))
+            .addAction(0, "Tra 1 ora", PendingIntent.getBroadcast(c, n, dopo, flags))
+            .build();
+        // Tolta e rimessa: così torna in primo piano e suona di nuovo, senza accumularsi
+        nm.cancel(TAG, n);
+        nm.notify(TAG, n, x);
+    }
+}
