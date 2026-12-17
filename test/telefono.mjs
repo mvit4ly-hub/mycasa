@@ -25,7 +25,7 @@ await page.getByRole('button', { name: 'Salta' }).click()
 await page.getByLabel('Il tuo nome').fill('Anna'); await page.getByLabel('Nome della famiglia').fill('Casa'); await page.getByRole('button', { name: 'Inizia' }).click()
 if (api >= 33) ok(await page.getByText('I promemoria sono spenti').count() || (await wait(2), await page.getByText('I promemoria sono spenti').count()), 'senza permesso compare l’avviso')
 await page.locator('nav button').nth(4).click(); await page.getByRole('button', { name: 'Aggiungi numero' }).click(); await page.getByLabel('Di chi è').fill('Medico'); await page.getByLabel('Telefono').fill('06 000 0001'); await page.getByRole('button', { name: 'Salva' }).click()
-await page.getByRole('link', { name: 'Chiama Medico' }).click(); await wait(4)
+await page.getByRole('link', { name: 'Chiama Medico' }).click({ timeout: 6000 }).catch(() => {}); await wait(3) // l'app va sotto: la pagina non naviga
 const top = () => sh('dumpsys activity activities | grep -E "ResumedActivity" | head -3')
 ok(/dialer|telecom|contacts|resolver/i.test(top()), 'il tasto Chiama apre il tastierino del telefono: ' + top().split('\n')[0].trim()); ok(/mCallState=0/.test(sh('dumpsys telephony.registry | grep mCallState | head -1')), 'nessuna chiamata parte da sola')
 for (let i = 0; i < 4 && !top().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1.5) }
