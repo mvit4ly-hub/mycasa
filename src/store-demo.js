@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS } from './logic.js'
-const KEY = 'dicasa-demo-5'
+const KEY = 'dicasa-demo-6'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -34,7 +34,7 @@ export function seed() {
       sp('Caffè', '', 4, 'dispensa', 'marta'), sp('Yogurt', '', 2, 'dispensa', 'luca'), sp('Pasta', '', 4, 'dispensa', 'marta'), sp('Acqua', '', 6, 'dispensa', 'marta'),
     ],
     things: [{ id: 'gas', name: 'Bombola del gas', icon: 'flame' }],
-    thinglog: [[-57, 'nonna'], [-118, 'marta'], [-176, 'nonna']].map(([n, by]) => ({ id: 'gas_' + D(n), thing: 'gas', date: D(n), price: 32, by, at: now })),
+    thinglog: [...[[-8, 'Lavandino del bagno', 129.9, 'marta', ''], [-15, 'Riparazione lavatrice', 75, 'luca', 'Cambiata la pompa']].map(([n, name, price, by, note]) => ({ id: 'e' + -n, thing: null, name, date: D(n), price, note, by, at: now + n })), ...[[-57, 'nonna'], [-118, 'marta'], [-176, 'nonna']].map(([n, by]) => ({ id: 'gas_' + D(n), thing: 'gas', date: D(n), price: 32, by, at: now }))],
     cars: [{ id: 'panda', name: 'Panda', plate: 'AB 123 CD', fuel: 'benzina' }],
     fuel: [[-6, 48, 27.4, 41230, 'luca'], [-27, 45, 25.6, 40790, 'marta'], [-49, 50, 28.1, 40365, 'luca'], [-74, 42, 23.5, 39905, 'luca'], [-102, 47, 26.2, 39520, 'marta'], [-131, 44, 24.3, 39090, 'luca']].map(([n, euro, liters, km, by]) => ({ id: 'f' + -n, car: 'panda', date: D(n), euro, liters, km, full: true, by, at: now + n })),
     shopper: { by: 'luca', at: now },

@@ -121,7 +121,10 @@ export function stockInfo(m, log, today) {
 }
 
 // ---- Registro: cose che si ricomprano ogni tanto (bombola del gas, pellet…) ----
-export const THINGS = [['Bombola del gas', 'flame'], ['Pellet', 'flame'], ['Filtro dell’acqua', 'drop'], ['Toner', 'doc']]
+export const THINGS = [['Bombola del gas', 'flame'], ['Pellet', 'flame'], ['Legna', 'flame'], ['Filtro dell’acqua', 'drop'], ['Toner', 'doc']]
+// Spese singole nel registro: stessa raccolta, senza voce ricorrente
+export const entryIcon = name => /ripar|aggiust|idraul|elettric|murator|tecnic|caldai|imbian|manodop|fabbro/i.test(name) ? 'tool' : /legna|pellet|bombola/i.test(name) ? 'flame' : 'box'
+export const singles = (log, q = '') => log.filter(l => !l.thing && (!q || `${l.name} ${l.note || ''}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at)
 export function thingInfo(t, log, today) {
   const all = log.filter(l => l.thing === t.id).sort((a, b) => b.date.localeCompare(a.date)), last = all[0]
   const ds = all.slice(0, 7).map(l => l.date), gaps = ds.slice(1).map((d, i) => daysBetween(d, ds[i])).filter(n => n > 0)

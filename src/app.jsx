@@ -42,7 +42,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, newThing: NewThing, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, entry: EntrySheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
@@ -173,10 +173,10 @@ function Scadenze({ c }) {
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {!f && g === 'tutte' && <Speso c={c} />}
     {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
-    {!open.length && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
+    {!open.length && !(f && L.singles(c.s.thinglog, f).length) && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
       : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}
     {!f && (g === 'tutte' || g === 'auto') && <Autos c={c} />}
-    {!f && (g === 'tutte' || g === 'casa') && <Registro c={c} />}
+    {(g === 'tutte' || g === 'casa') && <Registro c={c} q={f} />}
     {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
       {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}
     </div>
@@ -261,32 +261,58 @@ function CarSheet({ c, data: id }) {
 }
 
 // ---------- Registro (bombola del gas…) ----------
-function markThing(c, t) {
-  const id = `${t.id}_${c.today}`
-  c.write([{ op: 'set', col: 'thinglog', id, data: { thing: t.id, date: c.today, price: null, by: c.uid, at: Date.now() } }], `${t.name}: segnata oggi`, [{ op: 'del', col: 'thinglog', id }])
-}
-const addThing = (c, name, icon) => c.write([{ op: 'set', col: 'things', id: newId(), data: { name, icon, at: Date.now() } }], `${name} aggiunta al registro`)
 const ThingRow = ({ c, t }) => {
   const x = L.thingInfo(t, c.s.thinglog, c.today)
   return <li class={'reg' + (x.soon ? ' soon' : '')}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}</span></button>
-    {x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => markThing(c, t)} aria-label={`Segna oggi: ${t.name}`}>Presa oggi</button>}</li>
+    {x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => c.open('entry', { thing: t.id })} aria-label={`Segna: ${t.name}`}><Icon n="plus" s={18} />Segna</button>}</li>
 }
-function Registro({ c }) {
-  const l = [...c.s.things].sort((a, b) => a.name.localeCompare(b.name))
-  if (!l.length && !c.can.edit) return null
+const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><span class="ti"><Icon n={L.entryIcon(l.name)} /></span>
+  <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date)}, da {c.by(l.by)}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
+function Registro({ c, q }) {
+  const [all, setAll] = useState(false), l = q ? [] : [...c.s.things].sort((a, b) => a.name.localeCompare(b.name)), one = L.singles(c.s.thinglog, q)
+  if (q && !one.length) return null
   return <section class="tint"><h2><Icon n="book" />Registro di casa</h2>
-    {l.length > 0 ? <ul class="alerts">{l.map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul> : <p class="calm">Segna quando prendi la bombola del gas o altre cose: l’app calcola quanto durano.</p>}
-    {c.can.edit && <div class="mb">{!l.length && <button class="btn" onClick={() => addThing(c, 'Bombola del gas', 'flame')}><Icon n="flame" s={18} />Bombola</button>}<button class="btn" onClick={() => c.open('newThing')}><Icon n="plus" s={18} />{l.length ? 'Aggiungi una voce' : 'Altro'}</button></div>}
+    {l.length > 0 && <ul class="alerts">{l.map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul>}
+    {one.length > 0 && <>{l.length > 0 && <h3 class="sub">Altre spese</h3>}<ul class="rows">{(all || q ? one : one.slice(0, 5)).map(x => <EntryRow key={x.id} c={c} l={x} />)}</ul>
+      {one.length > 5 && !all && !q && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {one.length}</button>}</>}
+    {!l.length && !one.length && <p class="calm">Segna qui la bombola, la legna, un lavandino nuovo o una riparazione: cosa, quando e quanto è costato.</p>}
+    {!q && <div class="mb"><button class="btn" onClick={() => c.open('entry')}><Icon n="plus" s={18} />Aggiungi una spesa</button></div>}
   </section>
 }
-function NewThing({ c }) {
-  const [n, set] = useKeep(c.slot + '.form', ''), name = n.trim()
-  const have = x => c.s.things.some(t => L.sameItem(t.name, x))
-  const save = e => { e.preventDefault(); if (!name) return; if (have(name)) return c.say(`${name} c’è già nel registro.`); addThing(c, name, L.THINGS.find(t => t[0] === name)?.[1] || 'box'); c.close() }
-  return <Sheet title="Nuova voce del registro" onClose={c.close}><form onSubmit={save}>
-    <Field label="Cosa vuoi segnare" hint="Qualcosa che ricompri ogni tanto e di cui vuoi sapere quanto dura.">{id => <input id={id} value={n} maxLength={40} onInput={e => set(e.target.value)} />}</Field>
-    <Chips label="Idee" value={n} onChange={set} options={L.THINGS.filter(t => !have(t[0])).map(t => [t[0], t[0]])} />
-    <button class="btn prim wide" disabled={!name}>Aggiungi al registro</button></form></Sheet>
+// Una scheda sola per tutto: cosa, data, costo. Se è una cosa che si ricompra, calcola anche quanto dura.
+function EntrySheet({ c, data }) {
+  const log = data?.log && c.s.thinglog.find(l => l.id === data.log), start = data?.thing && c.s.things.find(t => t.id === data.thing)
+  const [v, set] = useKeep(c.slot + '.form', () => log ? { name: log.name, date: log.date, price: log.price == null ? '' : String(log.price).replace('.', ','), note: log.note || '', again: false } : { name: start?.name || '', date: c.today, price: '', note: '', again: null })
+  const [err, setErr] = useState({}), up = p => { set({ ...v, ...p }); setErr({}) }, gone = data?.log && !log
+  useEffect(() => { if (gone) c.close() }, [gone])
+  if (gone) return null
+  const mine = !log || c.can.edit || log.by === c.uid, name = v.name.trim()
+  const match = !log && c.s.things.find(t => L.sameItem(t.name, name)), known = L.THINGS.find(t => L.sameItem(t[0], name)), again = v.again ?? !!known
+  const last = match && L.thingInfo(match, c.s.thinglog, c.today).all.find(l => l.price != null)
+  const ideas = [...new Set([...c.s.things.map(t => t.name), ...L.THINGS.slice(0, 3).map(t => t[0]), 'Riparazione', 'Acquisto per casa'])]
+  const save = e => {
+    e.preventDefault(); const price = L.parseEuro(v.price), bad = {}
+    if (!name) bad.name = 'Scrivi che cos’è.'
+    if (!v.date || v.date > c.today) bad.date = 'Scegli oggi o un giorno passato.'
+    if (Number.isNaN(price)) bad.price = 'Scrivi così: 32,50'
+    const tid = match?.id || (again && c.can.edit && !log ? newId() : null), id = log ? log.id : tid ? `${tid}_${v.date}` : newId(), old = c.s.thinglog.find(l => l.id === id)
+    if (!log && old && old.by !== c.uid && !c.can.edit) bad.date = `L’ha già segnata ${c.name(old.by)}.`
+    setErr(bad); if (Object.keys(bad).length) return
+    const entry = { thing: log ? null : tid, name, date: v.date, price, note: v.note.trim(), by: log?.by || old?.by || c.uid, at: old?.at || Date.now() }, ops = [{ op: 'set', col: 'thinglog', id, data: entry }]
+    if (tid && !match) ops.unshift({ op: 'set', col: 'things', id: tid, data: { name, icon: known?.[1] || L.entryIcon(name), at: Date.now() } })
+    const undo = ops.map(o => o.col === 'thinglog' && old ? { ...o, data: old } : { op: 'del', col: o.col, id: o.id })
+    c.close(); c.write(ops, log ? 'Spesa aggiornata' : `${name}${price ? `, ${L.euro(price)}` : ''}: segnata`, undo)
+  }
+  return <Sheet title={log ? (mine ? 'Modifica spesa' : log.name) : 'Segna una spesa'} onClose={c.close}><form onSubmit={save} noValidate>
+    <Field label="Cosa" error={err.name}>{id => <input id={id} data-focus={start || log ? undefined : true} placeholder="Bombola, lavandino, idraulico" value={v.name} maxLength={50} readOnly={!mine} onInput={e => up({ name: e.target.value })} />}</Field>
+    {!log && !start && <Chips label="Idee" value={v.name} onChange={n => up({ name: n })} options={ideas.map(n => [n, n])} />}
+    <div class="two"><Field label="Data" error={err.date}>{id => <input id={id} type="date" max={c.today} value={v.date} readOnly={!mine} onInput={e => up({ date: e.target.value })} />}</Field>
+      <Field label="Costo in euro" error={err.price} hint={last ? `L’ultima volta ${L.euro(last.price)}` : ''}>{id => <input id={id} data-focus={start ? true : undefined} inputMode="decimal" placeholder="Facoltativo" value={v.price} readOnly={!mine} onInput={e => up({ price: e.target.value })} />}</Field></div>
+    <Field label="Nota">{id => <input id={id} placeholder="Negozio, garanzia, chi è venuto" value={v.note} maxLength={200} readOnly={!mine} onInput={e => up({ note: e.target.value })} />}</Field>
+    {!log && !match && c.can.edit && <label class="sw"><input type="checkbox" checked={again} onChange={e => up({ again: e.target.checked })} /><span>La ricompro ogni tanto<small class="hint">Così l’app calcola quanto dura e avvisa.</small></span></label>}
+    {mine && <button class="btn prim wide">{log ? 'Salva modifiche' : 'Segna'}</button>}
+    {log && mine && <Confirm class="btn danger wide" text="Elimina" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'thinglog', id: log.id }], `${log.name} eliminata`, [{ op: 'set', col: 'thinglog', id: log.id, data: log }]) }} />}
+  </form></Sheet>
 }
 function ThingSheet({ c, data: id }) {
   const t = c.s.things.find(x => x.id === id), [v, set] = useKeep(c.slot + '.form', { date: c.today, price: '' }), [err, setErr] = useState({})

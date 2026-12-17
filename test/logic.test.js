@@ -134,3 +134,9 @@ test('speso nel mese', () => {
   const m = L.monthSpend(s, '2026-12'); assert.deepEqual(m.parts.map(p => [p.k, p.sum]), [['bollette', 80.1], ['auto', 100], ['fuel', 40.2], ['casa', 32]]); assert.equal(m.total, 252.3)
   assert.equal(L.monthSpend(s, '2026-11').total, 39); assert.equal(L.monthSpend(s, '2026-10').total, 0)
 })
+test('registro: spese singole', () => {
+  const l = [{ thing: 'g', date: '2026-12-01', price: 30 }, { thing: null, name: 'Lavandino', note: 'bagno', date: '2026-12-02', price: 120, at: 1 }, { thing: null, name: 'Idraulico', date: '2026-12-09', price: 60, at: 2 }]
+  assert.deepEqual(L.singles(l).map(x => x.name), ['Idraulico', 'Lavandino']); assert.deepEqual(L.singles(l, 'bagno').map(x => x.name), ['Lavandino'])
+  assert.equal(L.entryIcon('Riparazione tetto'), 'tool'); assert.equal(L.monthSpend({ deadlines: [], fuel: [], thinglog: l }, '2026-12').total, 210)
+  assert.equal(L.thingInfo({ id: 'g' }, l, '2026-12-17').count, 1)
+})
