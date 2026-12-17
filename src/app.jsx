@@ -164,10 +164,10 @@ function Scadenze({ c }) {
   const groups = [['Scadute', d => d < 0], ['Entro 30 giorni', d => d >= 0 && d <= 30], ['Più avanti', d => d > 30]]
     .map(([t, fn]) => [t, open.filter(d => fn(L.daysBetween(today, d.due)))]).filter(x => x[1].length)
   const every = c.s.deadlines.filter(d => !d.done), late = every.filter(d => d.due < today).length
-  const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'scadenza aperta' : 'scadenze aperte'}${late ? `, ${late} in ritardo` : ''}`
+  const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
   const year = today.slice(0, 4), spent = done.filter(d => L.ymd(new Date(d.done)).startsWith(year)).reduce((t, d) => t + (d.amount || 0), 0)
   return <>
-    <Head k="scadenze" title="Conti" sub={sub} action={c.can.edit && ['Aggiungi', () => c.open('editDeadline')]} />
+    <Head k="scadenze" title="Conti e scadenze" sub={sub} action={c.can.edit && ['Aggiungi', () => c.open('editDeadline')]} />
     <div class="over">
     <div class="tools"><input type="search" placeholder="Cerca bolletta, targa, nota" aria-label="Cerca nelle scadenze" value={q} onInput={e => setQ(e.target.value)} />
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
