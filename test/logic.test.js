@@ -128,3 +128,9 @@ test('carburante: consumo da pieno a pieno', () => {
   const d = [{ type: 'bollo', title: 'Bollo', ref: 'ab123cd', due: '2027-01-31' }, { type: 'revisione', title: 'Revisione panda', due: '2026-12-29' }, { type: 'luce', title: 'Panda', due: T }, { type: 'bollo', title: 'Bollo Golf', due: T }]
   assert.deepEqual(L.carDeadlines(car, d).map(x => x.type), ['revisione', 'bollo'])
 })
+test('speso nel mese', () => {
+  const done = new Date(2026, 11, 5).getTime(), s = { deadlines: [{ type: 'luce', amount: 80.1, done }, { type: 'bollo', amount: 100, done }, { type: 'gas', amount: 50, done: null }, { type: 'luce', amount: 9, done: new Date(2026, 10, 30, 23).getTime() }, { type: 'documento', amount: null, done }],
+    fuel: [{ date: '2026-12-01', euro: 40.2 }, { date: '2026-11-30', euro: 30 }], thinglog: [{ date: '2026-12-09', price: 32 }, { date: '2026-12-10', price: null }] }
+  const m = L.monthSpend(s, '2026-12'); assert.deepEqual(m.parts.map(p => [p.k, p.sum]), [['bollette', 80.1], ['auto', 100], ['fuel', 40.2], ['casa', 32]]); assert.equal(m.total, 252.3)
+  assert.equal(L.monthSpend(s, '2026-11').total, 39); assert.equal(L.monthSpend(s, '2026-10').total, 0)
+})

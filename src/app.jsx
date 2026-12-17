@@ -6,7 +6,7 @@ import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
 
-const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Scadenze', 'cal'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
+const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Conti', 'wallet'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
 
 export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, slot = 'app' }) {
@@ -144,6 +144,18 @@ const DeadlineRow = ({ d, c }) => {
       <span class="tx"><strong>{d.title}</strong><span>{d.done ? `Fatta il ${L.fmtDate(L.ymd(new Date(d.done)))} da ${c.by(d.doneBy)}` : `${L.whenLabel(d.due, c.today)}, ${L.fmtDate(d.due)}`}</span></span>
       {d.amount != null && <b>{L.euro(d.amount)}</b>}</button></li>
 }
+function Speso({ c }) {
+  const [back, setBack] = useState(0), [y, m] = c.today.split('-').map(Number)
+  const key = n => L.ymd(new Date(y, m - 1 - n, 1)).slice(0, 7), x = L.monthSpend(c.s, key(back)), prev = L.monthSpend(c.s, key(back + 1)).total
+  const name = L.fmtDate(key(back) + '-01', { month: 'long', ...(key(back).slice(0, 4) !== c.today.slice(0, 4) ? { year: 'numeric' } : {}) })
+  return <section class="tint speso"><div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => setBack(back + 1)}><Icon n="prev" /></button>
+    <h2 aria-live="polite">Speso {/^[ao]/.test(name) ? 'ad' : 'a'} {name}</h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => setBack(back - 1)}><Icon n="next" /></button></div>
+    <strong class="spt">{L.euro(x.total)}</strong>
+    {x.total > 0 ? <><div class="spb" aria-hidden="true">{x.parts.map(p => <i key={p.k} class={'s-' + p.k} style={{ flexGrow: p.sum }} />)}</div>
+      <ul class="spl">{x.parts.map(p => <li key={p.k}><i class={'s-' + p.k} />{p.label}<b>{L.euro(p.sum)}</b></li>)}</ul></> : <p class="calm">Niente di segnato in questo mese.</p>}
+    {prev > 0 && <p class="hint">Il mese prima: {L.euro(prev)}</p>}
+  </section>
+}
 function Scadenze({ c }) {
   const [g, setG] = useState('tutte'), [q, setQ] = useState(''), [all, setAll] = useState(false)
   const { today } = c, f = q.trim().toLowerCase()
@@ -152,13 +164,14 @@ function Scadenze({ c }) {
   const groups = [['Scadute', d => d < 0], ['Entro 30 giorni', d => d >= 0 && d <= 30], ['Più avanti', d => d > 30]]
     .map(([t, fn]) => [t, open.filter(d => fn(L.daysBetween(today, d.due)))]).filter(x => x[1].length)
   const every = c.s.deadlines.filter(d => !d.done), late = every.filter(d => d.due < today).length
-  const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
+  const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'scadenza aperta' : 'scadenze aperte'}${late ? `, ${late} in ritardo` : ''}`
   const year = today.slice(0, 4), spent = done.filter(d => L.ymd(new Date(d.done)).startsWith(year)).reduce((t, d) => t + (d.amount || 0), 0)
   return <>
-    <Head k="scadenze" title="Scadenze" sub={sub} action={c.can.edit && ['Aggiungi', () => c.open('editDeadline')]} />
+    <Head k="scadenze" title="Conti" sub={sub} action={c.can.edit && ['Aggiungi', () => c.open('editDeadline')]} />
     <div class="over">
     <div class="tools"><input type="search" placeholder="Cerca bolletta, targa, nota" aria-label="Cerca nelle scadenze" value={q} onInput={e => setQ(e.target.value)} />
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
+    {!f && g === 'tutte' && <Speso c={c} />}
     {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
     {!open.length && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
       : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}

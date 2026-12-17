@@ -290,3 +290,8 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 /* Auto e carburante */
 .quickadd.four{display:grid;grid-template-columns:1fr 1fr}.facts strong{overflow-wrap:anywhere}.facts+h3,.mbars+h3,.hist+h3{margin-top:20px}.plate{margin:-4px 0 12px}.hist .main{min-height:54px}
 .mbars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:136px;margin-top:8px}.mbars li{display:grid;justify-items:center;align-content:end;gap:4px;height:100%;font-size:13px;color:var(--mut)}.mbars b{font-weight:600;color:var(--ink);white-space:nowrap;font-size:13px}.mbars i{width:100%;max-width:38px;min-height:3px;border-radius:7px 7px 3px 3px;background:light-dark(#2848c4,#8ea5ff)}
+
+/* Conti: speso nel mese */
+.over .speso{margin-top:18px}.sph{display:flex;align-items:center;margin:-8px -8px 0}.sph h2{flex:1;text-align:center;font-size:18px}.sph .ico:disabled{opacity:.25}.spt{display:block;text-align:center;font:700 38px/1.1 Familjen,sans-serif;font-variant-numeric:tabular-nums}
+.spb{display:flex;gap:3px;height:14px;margin:14px 0 10px}.spb i{border-radius:5px;min-width:6px}.spl li{display:flex;align-items:center;gap:9px;min-height:32px;font-size:15px}.spl i{width:12px;height:12px;border-radius:4px;flex:none}.spl b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}.speso .calm{text-align:center}.speso .hint{margin-top:6px;text-align:center}
+.s-bollette{background:light-dark(#2848c4,#8ea5ff)}.s-auto{background:light-dark(#e0a800,#ffd62e)}.s-fuel{background:light-dark(#d3263a,#ff7a88)}.s-casa{background:light-dark(#17845a,#4fcf98)}.s-altro{background:light-dark(#7a5ad6,#c3aeff)}

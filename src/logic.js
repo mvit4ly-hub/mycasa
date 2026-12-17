@@ -156,6 +156,17 @@ export function carInfo(car, fuel, today) {
 const plain = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 export const carDeadlines = (car, deadlines) => deadlines.filter(d => !d.done && typeOf(d).g === 'auto' && [car.plate, car.name].some(x => plain(x).length > 2 && plain(d.title + ' ' + d.ref).includes(plain(x)))).sort((a, b) => a.due.localeCompare(b.due))
 
+// ---- Quanto si è speso in un mese: pagamenti fatti, carburante, registro ----
+export const SPEND = { bollette: 'Bollette', auto: 'Bollo e auto', fuel: 'Carburante', casa: 'Casa', altro: 'Altro' }
+export function monthSpend({ deadlines, fuel, thinglog }, month) {
+  const t = { bollette: 0, auto: 0, fuel: 0, casa: 0, altro: 0 }
+  for (const d of deadlines) if (d.done && d.amount && ymd(new Date(d.done)).startsWith(month)) t[typeOf(d).g] += d.amount
+  for (const f of fuel) if (f.date.startsWith(month)) t.fuel += f.euro
+  for (const l of thinglog) if (l.price && l.date.startsWith(month)) t.casa += l.price
+  const parts = Object.entries(t).filter(([, n]) => n > 0).map(([k, n]) => ({ k, label: SPEND[k], sum: r2(n) }))
+  return { parts, total: r2(parts.reduce((a, p) => a + p.sum, 0)) }
+}
+
 // ---- Cosa dice il cagnolino ---- dal più importante; [testo, sezione da aprire]
 export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me }) {
   const out = [], short = s => s.length > 22 ? s.slice(0, 21).trim() + '…' : s
