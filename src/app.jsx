@@ -171,8 +171,8 @@ function Monti({ parts, sel, onPick }) {
   </svg>
 }
 // Speso nel mese: il totale, le montagne e una tessera per categoria. Toccando una cima o una tessera si vede la sua parte.
-function Speso({ c }) {
-  const [back, setBack] = useState(0), [pick, setPick] = useState(null), [y, m] = c.today.split('-').map(Number)
+function Speso({ c, back, setBack }) {
+  const [pick, setPick] = useState(null), [y, m] = c.today.split('-').map(Number)
   const key = n => L.ymd(new Date(y, m - 1 - n, 1)).slice(0, 7), x = L.monthSpend(c.s, key(back)), prev = L.monthSpend(c.s, key(back + 1)).total
   const mon = n => L.fmtDate(key(n) + '-01', { month: 'long' }), name = L.fmtDate(key(back) + '-01', { month: 'long', ...(key(back).slice(0, 4) !== c.today.slice(0, 4) ? { year: 'numeric' } : {}) })
   const parts = [...x.parts].sort((a, b) => b.sum - a.sum), sel = parts.find(p => p.k === pick), diff = Math.round((x.total - prev) * 100) / 100
@@ -187,7 +187,7 @@ function Speso({ c }) {
   </section>
 }
 function Scadenze({ c }) {
-  const [g, setG] = useState('tutte'), [q, setQ] = useState(''), [all, setAll] = useState(false)
+  const [g, setG] = useState('tutte'), [q, setQ] = useState(''), [all, setAll] = useState(false), [back, setBack] = useState(0)
   const { today } = c, f = q.trim().toLowerCase()
   const list = c.s.deadlines.filter(d => (g === 'tutte' || L.typeOf(d).g === g) && (!f || `${d.title} ${d.ref} ${d.note} ${L.typeOf(d).label}`.toLowerCase().includes(f)))
   const open = list.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)), done = list.filter(d => d.done).sort((a, b) => b.done - a.done)
@@ -201,16 +201,33 @@ function Scadenze({ c }) {
     <div class="over">
     <div class="tools"><div class="quick"><input type="search" placeholder="Cerca" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi scadenze</button>}</div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
-    {!f && g === 'tutte' && <Speso c={c} />}
+    {!f && (g === 'tutte' || back > 0) && <Speso c={c} back={back} setBack={setBack} />}
+    {back > 0 && !f ? <Mese c={c} back={back} g={g} onBack={() => setBack(0)} /> : <>
     {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
     {!open.length && !(f && L.singles(c.s.thinglog, f).length) && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
       : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}
     {!f && (g === 'tutte' || g === 'auto') && <Autos c={c} />}
     {['tutte', 'casa', 'altro'].includes(g) && <Registro key={g} c={c} q={f} only={g === 'casa' ? ['casa', 'spesa'] : g === 'altro' ? ['salute', 'animali', 'persona', 'extra'] : null} />}
     {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
-      {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}
+      {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}</>}
     </div>
   </>
+}
+// Un mese passato: solo quello che è stato speso, pagato o lasciato in sospeso in quel mese
+function Mese({ c, back, g, onBack }) {
+  const [y, m] = c.today.split('-').map(Number), key = L.ymd(new Date(y, m - 1 - back, 1)).slice(0, 7), x = L.monthList(c.s, key, g), mon = t => L.fmtDate(t + '-01', { month: 'long' })
+  const sum = (l, k) => l.reduce((n, e) => n + (e[k] || 0), 0), Tot = ({ n }) => n > 0 && <span class="tot">{L.euro(n)}<small>{/^[ao]/.test(mon(key)) ? 'ad' : 'a'} {mon(key)}</small></span>
+  const none = !x.open.length && !x.paid.length && !x.fuel.length && !x.health.length && !x.reg.length
+  return <>
+    {x.open.length > 0 && <section class="tint hot"><h2><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></h2><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
+    {x.paid.length > 0 && <section class="tint"><h2><Icon n="check" />Pagate<Tot n={sum(x.paid, 'amount')} /></h2><ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
+    {x.fuel.length > 0 && <section class="tint"><h2><Icon n="pump" />Carburante<Tot n={sum(x.fuel, 'euro')} /></h2><ul class="rows">{x.fuel.map(e => { const a = c.s.cars.find(k => k.id === e.car); return <li key={e.id}><button class="main" disabled={!a} onClick={() => c.open('car', a.id)}><Ti n="car" />
+      <span class="tx"><strong>{a?.name || 'Auto tolta'}</strong><span>{L.fmtDate(e.date)}{e.liters ? `, ${L.num(e.liters)} ${L.unitOf(a)}` : ''}, da {c.by(e.by)}</span></span><b>{L.euro(e.euro)}</b></button></li> })}</ul></section>}
+    {x.health.length > 0 && <section class="tint"><h2><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></h2><ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
+    {x.reg.length > 0 && <section class="tint"><h2><Icon n="book" />Registro spese<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></h2>
+      {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}</section>}
+    {none && g !== 'tutte' && <p class="calm">{L.GROUPS[g]}: niente in questo mese.</p>}
+    <div class="torna"><button class="btn" onClick={onBack}>Torna {/^[ao]/.test(mon(c.today.slice(0, 7))) ? 'ad' : 'a'} {mon(c.today.slice(0, 7))}</button></div></>
 }
 // ---------- Auto e carburante ----------
 const kml = (x, u) => `${x.toLocaleString('it-IT', { maximumFractionDigits: 1 })} km/${u}`

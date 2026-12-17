@@ -171,3 +171,10 @@ test('icone delle spese mediche', () => {
   for (const [n, i] of Object.entries({ 'Visita medica': 'steth', Dentista: 'tooth', 'Visita oculista': 'glasses', Farmacia: 'pill', Analisi: 'tube' })) assert.equal(L.entryIcon(n, 'salute'), i, n)
   assert.equal(L.entryIcon('Occhiali'), 'glasses'); assert.equal(L.KINDS.salute[1], 'cross')
 })
+test('elenco di un mese: stesse voci del totale', () => {
+  const s = { things: [{ id: 'p', name: 'Parrucchiere', cat: 'persona' }], deadlines: [{ id: 1, type: 'luce', title: 'Luce', amount: 80, due: '2026-11-02', done: new Date(2026, 10, 5).getTime() }, { id: 2, type: 'bollo', title: 'Bollo', amount: 99, due: '2026-11-20', done: null }, { id: 3, type: 'gas', title: 'Gas', amount: 5, due: '2026-11-20', done: new Date(2026, 11, 1).getTime() }],
+    fuel: [{ id: 'f', car: 'a', date: '2026-11-03', euro: 50 }, { id: 'g', car: 'a', date: '2026-12-03', euro: 40 }], thinglog: [{ id: 'a', thing: 'p', date: '2026-11-10', price: 30 }, { id: 'b', name: 'Dentista', date: '2026-11-11', price: 100 }, { id: 'c', name: 'Dentista', date: '2026-12-11', price: 7 }] }
+  const x = L.monthList(s, '2026-11'), sum = x.paid.reduce((n, d) => n + d.amount, 0) + x.fuel.reduce((n, f) => n + f.euro, 0) + [...x.health, ...x.reg.flatMap(r => r.list)].reduce((n, l) => n + l.price, 0)
+  assert.equal(sum, L.monthSpend(s, '2026-11').total); assert.deepEqual(x.open.map(d => d.id), [2]); assert.equal(x.reg[0].list[0].name, 'Parrucchiere')
+  const a = L.monthList(s, '2026-11', 'auto'); assert.deepEqual([a.paid.length, a.open.length, a.fuel.length, a.health.length, a.reg.length], [0, 1, 1, 0, 0]); assert.equal(L.monthList(s, '2026-11', 'altro').health.length, 1)
+})

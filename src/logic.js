@@ -205,6 +205,20 @@ export function monthSpend({ deadlines, fuel, thinglog, things = [] }, month) {
   return { parts, total: r2(parts.reduce((a, p) => a + p.sum, 0)) }
 }
 
+// Tutte le voci di un mese, le stesse contate in monthSpend (più quelle senza cifra). `g`: filtro per gruppo
+export function monthList({ deadlines, fuel, thinglog, things = [] }, month, g = 'tutte') {
+  const byId = new Map(things.map(t => [t.id, t])), mine = d => g === 'tutte' || typeOf(d).g === g
+  const kinds = Object.keys(KINDS).filter(k => g === 'tutte' || (g === 'casa' ? ['casa', 'spesa'].includes(k) : g === 'altro' && !['casa', 'spesa'].includes(k)))
+  const log = thinglog.filter(l => l.date.startsWith(month)).map(l => ({ ...l, name: byId.get(l.thing)?.name || l.name || 'Spesa', cat: kindOfEntry(byId.get(l.thing) || l) })).sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0))
+  const groups = kinds.map(k => ({ k, list: log.filter(l => l.cat === k) })).filter(x => x.list.length)
+  return {
+    open: deadlines.filter(d => !d.done && d.due.startsWith(month) && mine(d)).sort((a, b) => a.due.localeCompare(b.due)),
+    paid: deadlines.filter(d => d.done && ymd(new Date(d.done)).startsWith(month) && mine(d)).sort((a, b) => b.done - a.done),
+    fuel: g === 'tutte' || g === 'auto' ? fuel.filter(f => f.date.startsWith(month)).sort((a, b) => b.date.localeCompare(a.date)) : [],
+    health: groups.find(x => x.k === 'salute')?.list || [], reg: groups.filter(x => x.k !== 'salute'),
+  }
+}
+
 // ---- Cosa dice il cagnolino ---- dal più importante; [testo, sezione da aprire]
 export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me }) {
   const out = []
