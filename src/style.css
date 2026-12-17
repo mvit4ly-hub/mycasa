@@ -383,3 +383,4 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 .t-med .seg{padding:5px 0 2px}.t-med .seg i{height:10px}
 @container (max-width:335px){.t-art.pay{width:54px;right:12px}.t-art:not(.pay){width:38px}}
 .t-med .seg{width:calc(100% - 50px);gap:3px}.t-shop .t-art{top:13px}
+.pagina h1{padding-bottom:.14em;margin-bottom:-.14em}
