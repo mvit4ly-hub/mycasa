@@ -407,8 +407,6 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 .over .shut>h2{margin-bottom:0!important}.over .shut{padding-bottom:16px!important}
 .over .incart.shut .btn.prim{margin-top:14px}
 .sph.solo{min-height:36px}
-/* Titoli con la maiuscola in ogni parola; cifre e mesi accanto al titolo restano come sono */
-.hi h1,.nm,.over section h2,.over section h3,.tk,.sheet header h2,.sheet h3,.simple h2,.empty h3{text-transform:capitalize}.over section h2 :is(span,em),.over section h3 b,.sheet h3 b{text-transform:none}
 .over section>h2>.tot{flex:none;text-align:right}
 
 /* Tabelle che si spostano tenendo premuto il titolo. In colonna, così l'ordine si può cambiare. */
