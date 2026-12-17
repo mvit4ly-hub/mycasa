@@ -22,12 +22,12 @@ export function setFold(id, open) {
   try { localStorage.setItem(OPEN, JSON.stringify([...opened])) } catch {}
   folds.forEach(f => f())
 }
-export function useFold(id) {
+function useFold(id) {
   const [, draw] = useState(0), shut = !opened.has(id)
   useEffect(() => { const f = () => draw(n => n + 1); folds.add(f); return () => folds.delete(f) }, [])
   return [shut, () => setFold(id, shut)]
 }
-export const FoldBtn = ({ shut, onClick }) => <button class="foldb" aria-expanded={!shut} aria-label={shut ? 'Mostra' : 'Nascondi'} onClick={onClick}><Icon n="down" s={20} /></button>
+const FoldBtn = ({ shut, onClick }) => <button class="foldb" aria-expanded={!shut} aria-label={shut ? 'Mostra' : 'Nascondi'} onClick={onClick}><Icon n="down" s={20} /></button>
 // `force`: sempre aperta, per esempio mentre si cerca; `foot`: resta visibile anche da chiusa
 export function Fold({ id, class: k, head, force, foot, children }) {
   const [was, flip] = useFold(id), shut = was && !force

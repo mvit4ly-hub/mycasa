@@ -406,5 +406,5 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 
 /* Tabelle che si aprono e si chiudono: il pulsante copre tutto il titolo */
 .fold{position:relative}.over section>h2.fold{padding-right:30px}.foldb{position:absolute;inset:-8px -6px -6px -6px;z-index:1;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;border-radius:16px;color:var(--mut)}.foldb svg{flex:none;transition:transform .2s}.foldb[aria-expanded=true] svg{transform:rotate(180deg)}
-.over .shut>h2{margin-bottom:0!important}.over .shut{padding-bottom:16px!important}.sph .fold{padding:0}.sph .fold .foldb{position:static;display:inline-flex;vertical-align:middle;padding:0;margin:-12px 0 -10px 4px;min-width:44px;height:44px;justify-content:center;border-radius:22px;background:none}.sph .foldb svg{box-sizing:content-box;padding:3px;border-radius:50%;background:light-dark(#fff,var(--t2))}.speso.shut .mid{margin-bottom:0}
+.over .shut>h2{margin-bottom:0!important}.over .shut{padding-bottom:16px!important}
 .over .incart.shut .btn.prim{margin-top:14px}
