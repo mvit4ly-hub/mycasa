@@ -40,14 +40,14 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
     by: id => id === uid ? 'te' : c.name(id),
     name: id => id === uid ? 'Tu' : s.members.find(m => m.id === id)?.name || 'Ex familiare',
   }
-  const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
+  const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
   const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
       <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTap(true); setTab(id) }}>
-        <span class="ni"><Icon n={icon} />{todo[id] > 0 && <b class={id === 'oggi' ? 'hot' : ''} aria-label={id === 'oggi' ? `${todo[id]} avvisi da confermare` : `${todo[id]} da comprare`}>{todo[id]}</b>}</span>{label}
+        <span class="ni"><Icon n={icon} />{todo[id] > 0 && <b class={id === 'oggi' ? 'hot' : ''} aria-label={`${todo[id]} ${{ oggi: 'avvisi da confermare', spesa: 'da comprare', medicine: 'da prendere oggi' }[id]}`}>{todo[id]}</b>}</span>{label}
       </button>)}</nav>
   </div>
     {S && <S key={sheet.kind} c={c} data={sheet.data} />}
