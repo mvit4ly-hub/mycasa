@@ -24,11 +24,12 @@ console.log('Android', api, 'pagina', page.url())
 await page.getByRole('button', { name: 'Salta' }).click()
 await page.getByLabel('Il tuo nome').fill('Anna'); await page.getByLabel('Nome della famiglia').fill('Casa'); await page.getByRole('button', { name: 'Inizia' }).click()
 if (api >= 33) ok(await page.getByText('I promemoria sono spenti').count() || (await wait(2), await page.getByText('I promemoria sono spenti').count()), 'senza permesso compare l’avviso')
-await page.locator('nav button').nth(4).click(); await page.getByRole('button', { name: 'Aggiungi numero' }).click(); await page.getByLabel('Di chi è').fill('Medico'); await page.getByLabel('Telefono').fill('06 000 0001'); await page.getByRole('button', { name: 'Salva' }).click()
+// Le tabelle partono chiuse
+const apri = async pg => { const b = pg.locator('.foldb[aria-expanded=false]'); await pg.locator('.foldb').first().waitFor(); while (await b.count()) await b.first().click() }
+await page.locator('nav button').nth(4).click(); await apri(page); await page.getByRole('button', { name: 'Aggiungi numero' }).click(); await page.getByLabel('Di chi è').fill('Medico'); await page.getByLabel('Telefono').fill('06 000 0001'); await page.getByRole('button', { name: 'Salva' }).click()
 const top = () => sh('dumpsys activity activities | grep -E "ResumedActivity" | head -3'), state = () => (sh('dumpsys telephony.registry').match(/mCallState=(\d)/) || [])[1]
 // Numero finto: sul telefono virtuale la chiamata è simulata e non esce
-const apri = async pg => { for (const b of await pg.locator('.foldb[aria-expanded=false]').all()) await b.click() }
-await apri(page); await page.getByRole('link', { name: 'Chiama Medico' }).click(); ok(await tap(/permission_allow_button"/), 'la prima volta Android chiede il permesso per le chiamate')
+await page.getByRole('link', { name: 'Chiama Medico' }).click(); ok(await tap(/permission_allow_button"/), 'la prima volta Android chiede il permesso per le chiamate')
 for (let i = 0; i < 12 && state() === '0'; i++) await wait(1)
 ok(state() === '2', 'la chiamata parte da sola, stato ' + state()); sh('input keyevent KEYCODE_ENDCALL'); await wait(3); ok(state() === '0', 'chiamata chiusa')
 for (let i = 0; i < 4 && !top().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1.5) }
@@ -59,6 +60,6 @@ sh('dumpsys deviceidle unforce')
 sh('cmd statusbar expand-notifications'); await wait(2)
 let done = await tap(/text="presa"/i); ok(done, 'toccato Presa')
 await wait(12); ok(shown() === 0, 'notifica sparita')
-const p2 = await (await device.webView({ pkg: PKG })).page(); await p2.locator('nav button').nth(2).click(); for (const b of await p2.locator('.foldb[aria-expanded=false]').all()) await b.click(); await wait(2)
+const p2 = await (await device.webView({ pkg: PKG })).page(); await p2.locator('nav button').nth(2).click(); await apri(p2); await wait(2)
 ok(await p2.getByRole('checkbox', { name: /Pastiglia di prova/ }).getAttribute('aria-checked') === 'true', 'segnata come presa nell’app')
 await device.close(); process.exit()
