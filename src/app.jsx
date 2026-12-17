@@ -171,9 +171,9 @@ function Scadenze({ c }) {
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
   const year = today.slice(0, 4), spent = done.filter(d => L.ymd(new Date(d.done)).startsWith(year)).reduce((t, d) => t + (d.amount || 0), 0)
   return <>
-    <Head k="scadenze" title="Conti e scadenze" sub={sub} action={c.can.edit && ['Aggiungi', () => c.open('editDeadline')]} />
+    <Head k="scadenze" title="Conti e scadenze" sub={sub} />
     <div class="over">
-    <div class="tools"><input type="search" placeholder="Cerca bolletta, targa, nota" aria-label="Cerca nelle scadenze" value={q} onInput={e => setQ(e.target.value)} />
+    <div class="tools"><div class="quick"><input type="search" placeholder="Cerca bolletta" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi</button>}</div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {!f && g === 'tutte' && <Speso c={c} />}
     {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
@@ -437,15 +437,17 @@ function buyMed(c, m) {
 const inList = (c, m) => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, m.name))
 const daysText = m => !m.days?.length || m.days.length === 7 ? 'ogni giorno' : [1, 2, 3, 4, 5, 6, 0].filter(d => m.days.includes(d)).map(d => L.DAYS[d].toLowerCase()).join(', ')
 function Medicine({ c }) {
-  const { s, today } = c, doses = L.dosesFor(s.meds, s.medlog, today)
+  const { s, today } = c, doses = L.dosesFor(s.meds, s.medlog, today), [q, setQ] = useKeep(c.slot + '.cerca', ''), f = q.trim().toLowerCase()
+  const found = s.meds.filter(m => !f || `${m.name} ${m.who || ''} ${m.note || ''}`.toLowerCase().includes(f))
   const week = [...Array(7)].map((_, i) => L.addDays(today, i - 6))
   return <>
-    <Head k="medicine" title="Promemoria medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
+    <Head k="medicine" title="Promemoria medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
+    {(c.can.edit || s.meds.length > 0) && <div class="quick">{s.meds.length > 0 && <input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} onInput={e => setQ(e.target.value)} />}{c.can.edit && <button class="btn prim" onClick={() => c.open('editMed')}><Icon n="plus" s={20} />{s.meds.length ? 'Aggiungi' : 'Aggiungi una medicina'}</button>}</div>}
     {c.notice?.()}
     {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
-      <section class="tint"><h2><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>
-      <section class="tint"><h2><Icon n="pill" />Tutte le medicine<span>{s.meds.length}</span></h2><ul class="meds">{s.meds.map(m => {
+      {!f && <section class="tint"><h2><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>}
+      <section class="tint"><h2><Icon n="pill" />{f ? 'Medicine trovate' : 'Tutte le medicine'}<span>{found.length}</span></h2>{!found.length && <p class="calm">Nessuna medicina con questo nome.</p>}<ul class="meds">{found.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
           <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
