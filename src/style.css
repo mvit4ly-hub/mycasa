@@ -279,7 +279,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 /* Dopo il saluto, il messaggio */
 .talks{z-index:2;cursor:pointer}.talks .d-say:not(.d-two){animation-name:d-hi}@keyframes d-hi{0%,7.5%{opacity:0;transform:scale(.4)}8.6%,13.5%{opacity:1;transform:none}14.5%,100%{opacity:0;transform:scale(.6)}}
-.d-two{width:max-content;max-width:min(172px,48cqw);white-space:normal;text-wrap:balance;line-height:1.22;padding:7px 12px 8px;animation-name:d-msg}@keyframes d-msg{0%,14.8%{opacity:0;transform:scale(.4)}16%,31.5%{opacity:1;transform:none}32.7%,100%{opacity:0;transform:scale(.6)}}
+.d-two{width:max-content;max-width:min(330px,50cqw + 92px);white-space:normal;text-wrap:pretty;line-height:1.22;padding:7px 12px 8px;animation-name:d-msg}@keyframes d-msg{0%,14.8%{opacity:0;transform:scale(.4)}16%,31.5%{opacity:1;transform:none}32.7%,100%{opacity:0;transform:scale(.6)}}
 @media(prefers-reduced-motion:reduce){.talks .d-say:not(.d-two){opacity:0}}
 
 /* Auto e carburante */
@@ -332,4 +332,4 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .hi>.add{margin-top:12px}
 /* Otto in giro per le pagine: si siede e dà subito il consiglio */
 .giro .d-two{animation-name:d-giro}@keyframes d-giro{0%,7%{opacity:0;transform:scale(.4)}8.4%,31.5%{opacity:1;transform:none}32.7%,100%{opacity:0;transform:scale(.6)}}
-.tab-spesa .giro .d-two{left:62px;bottom:30px}
+.tab-spesa .giro .d-two{left:62px;bottom:34px;max-width:min(330px,50cqw + 74px)}
