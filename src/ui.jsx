@@ -9,7 +9,10 @@ const P = {
   wallet: 'M4 7a2 2 0 0 1 2-2h11v3M4 7v10a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-1zM16 13.5h.01', prev: 'M15 5l-7 7 7 7', cross: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z', paw: 'M12 12.5c-3 0-5.5 2.6-5.5 5 0 1.7 1.3 2.5 2.8 2.5 1.2 0 1.7-.5 2.7-.5s1.5.5 2.7.5c1.5 0 2.8-.8 2.8-2.5 0-2.4-2.5-5-5.5-5zM5 10.5v1.5M9 5.5V7.5M15 5.5V7.5M19 10.5v1.5', cut: 'M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8.5 8L20 18M8.5 16L20 6', star: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z', tool: 'M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5L15 12l-3-3z', pump: 'M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3 20h13M7 8h5v4H7zM14 12h2a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 3 0V9l-3-3', book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2', store: 'M5 10v10h14V10M3 9l2-5h14l2 5c0 3-4.5 3-4.5 0 0 3-4.5 3-4.5 0 0 3-4.5 3-4.5 0 0 3-4.5 3-4.5 0zM10 20v-5h4v5', mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
   box: 'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9M8 6l8 4', doc: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6', bell: 'M6 17v-6a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10.5 21h3', edit: 'M4 20l1-4L16 5l3 3L8 19z', bag: 'M6 8h12l1 12H5zM9 8a3 3 0 0 1 6 0',
 }
-export const Icon = ({ n, s = 22 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
+export const Icon = ({ n, s = 22 }) => <svg class={'i-' + n} width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
+
+// Riquadrino con l'icona: il colore dipende dal disegno, uguale in tutta l'app
+export const Ti = ({ n }) => <span class={'ti i-' + n}><Icon n={n} /></span>
 
 const TINT = ['#ffd62e', '#ffb3a1', '#9fe0bf', '#a9c1ff', '#d3c2ff', '#ffc36b']
 export const Avatar = ({ m }) => <span class="av" title={m?.name} style={{ '--h': TINT[[...(m?.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % TINT.length] }}>{(m?.name || '?').slice(0, 1).toUpperCase()}</span>
