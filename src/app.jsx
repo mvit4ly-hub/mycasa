@@ -204,7 +204,8 @@ function Scadenze({ c }) {
   return <>
     <Head c={c} k="scadenze" title="Conti e scadenze" sub={sub} />
     <div class="over">
-    <div class="tools"><div class="quick"><input type="search" placeholder="Cerca" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi scadenze</button>}</div>
+    <div class="tools"><input type="search" placeholder="Cerca bolletta, spesa, targa" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />
+      <div class="quick due">{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={19} />Aggiungi scadenze</button>}<button class="btn prim" onClick={() => c.open('entry')}><Icon n="plus" s={19} />Aggiungi spesa</button></div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {!f && (g === 'tutte' || back > 0) && <Speso c={c} back={back} setBack={setBack} />}
     {(back === 0 || f) && groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
@@ -230,8 +231,7 @@ function Mese({ c, back, g, onBack }) {
       {med && <div class="mb"><button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Riepilogo per persona</button></div>}</section>}
     {(x.reg.length > 0 || reg) && <section class="tint"><h2><Icon n="book" />Registro spese<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></h2>
       {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}
-      {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}. Aggiungi bombola, riparazioni, veterinario, parrucchiere.</p>}
-      {reg && <div class="mb"><button class="btn" onClick={() => c.open('entry')}><Icon n="plus" s={18} />Aggiungi una spesa</button></div>}</section>}
+      {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}. Aggiungi bombola, riparazioni, veterinario, parrucchiere.</p>}</section>}
     {none && !all && !now && <p class="calm">{L.GROUPS[g]}: niente in questo mese.</p>}
     {!now && <div class="torna"><button class="btn" onClick={onBack}>Torna {a(c.today.slice(0, 7))}</button></div>}</>
 }

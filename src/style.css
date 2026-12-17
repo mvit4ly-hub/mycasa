@@ -402,3 +402,4 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 .tels li,.fam li{display:flex;align-items:center}.tels .main,.fam .main{flex:1;min-width:0}a.ico{color:inherit}
 .sheet form+.sw{margin-top:18px}.sheet .sw+.rs{margin-top:20px}.s-exit{text-align:center}
 .simple .notice{margin-bottom:14px}
+.over .tools .quick.due .btn{flex:1 1 auto;padding:0 10px 0 7px;gap:4px;font-size:clamp(13px,4.1cqw,16px);white-space:nowrap}
