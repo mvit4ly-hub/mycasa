@@ -94,6 +94,15 @@ public class MedAlarmsTest {
         assertNotNull("non ha risuonato", second);
         StatusBarNotification third = waitFor("a", second.getPostTime(), 40);
         assertNotNull("non ha risuonato la terza volta", third);
+        if (Build.VERSION.SDK_INT >= 26) {
+            android.app.NotificationChannel ch = ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).getNotificationChannel(MedAlarms.CHANNEL);
+            assertTrue(ch.getSound().toString().endsWith("/raw/suoneria"));
+            assertEquals(android.media.AudioAttributes.USAGE_ALARM, ch.getAudioAttributes().getUsage());
+            android.media.MediaPlayer mp = android.media.MediaPlayer.create(c, ch.getSound());
+            assertNotNull("suoneria illeggibile", mp);
+            assertTrue(mp.getDuration() > 15000);
+            mp.release();
+        }
         // "Presa" dalla notifica: apre l'app e smette
         tap("Presa");
         for (int i = 0; i < 100 && MedAlarms.taken(c).length() == 0; i++) Thread.sleep(200);

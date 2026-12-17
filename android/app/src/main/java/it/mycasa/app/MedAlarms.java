@@ -8,6 +8,9 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import org.json.JSONArray;
@@ -23,7 +26,7 @@ public final class MedAlarms {
     static long every = 5 * 60_000L;
     static final long SNOOZE = 60 * 60_000L;
     static final long MAX = 24 * 60 * 60_000L; // dopo un giorno smette comunque
-    static final String CHANNEL = "sveglia-medicine";
+    static final String CHANNEL = "suoneria-medicine";
     static final String TAG = "medicina";
 
     private MedAlarms() {}
@@ -189,10 +192,20 @@ public final class MedAlarms {
         return next == Long.MAX_VALUE ? 0 : next;
     }
 
-    private static void channel(NotificationManager nm) {
+    private static final long[] BUZZ = { 0, 600, 400, 600, 400, 600, 1200, 600, 400, 600, 400, 600 };
+
+    private static Uri sound(Context c) {
+        return Uri.parse("android.resource://" + c.getPackageName() + "/raw/suoneria");
+    }
+
+    private static void channel(Context c, NotificationManager nm) {
         if (Build.VERSION.SDK_INT < 26) return;
+        nm.deleteNotificationChannel("sveglia-medicine"); // quello senza suoneria
         NotificationChannel ch = new NotificationChannel(CHANNEL, "Medicine, finché non confermi", NotificationManager.IMPORTANCE_HIGH);
+        // Suona col volume della sveglia: si sente anche se il telefono è in silenzioso
+        ch.setSound(sound(c), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
         ch.enableVibration(true);
+        ch.setVibrationPattern(BUZZ);
         ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
         nm.createNotificationChannel(ch);
     }
@@ -201,7 +214,7 @@ public final class MedAlarms {
     static boolean muted(Context c) {
         if (Build.VERSION.SDK_INT < 26) return false;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        channel(nm);
+        channel(c, nm);
         return nm.getNotificationChannel(CHANNEL).getImportance() == NotificationManager.IMPORTANCE_NONE;
     }
 
@@ -211,7 +224,7 @@ public final class MedAlarms {
 
     private static void show(Context c, JSONObject d) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        channel(nm);
+        channel(c, nm);
         String id = d.optString("id");
         int n = id.hashCode(), flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -222,9 +235,10 @@ public final class MedAlarms {
             .setColor(0xFFCF4A34)
             .setContentTitle(d.optString("title"))
             .setContentText(d.optString("body"))
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setSound(sound(c), AudioManager.STREAM_ALARM)
+            .setVibrate(BUZZ)
             .setWhen(d.optLong("at"))
             .setShowWhen(true)
             .setContentIntent(PendingIntent.getActivity(c, n, open.setAction("apri"), flags))

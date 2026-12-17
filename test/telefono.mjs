@@ -15,6 +15,8 @@ const tap = async re => { // tocca un pulsante di Android leggendo lo schermo
 const ok = (c, t) => { console.log(c ? 'OK  ' : 'ERR ', t); if (!c) { console.log(sh(`dumpsys alarm | grep -A4 ${PKG} | head -40`)); process.exitCode = 1; throw new Error(t) } }
 
 const api = +sh('getprop ro.build.version.sdk')
+if (api < 31) { console.log('Android', api, ': qui si provano solo le sveglie'); process.exit() }
+setTimeout(() => { console.log('ERR  tempo scaduto'); process.exit(1) }, 15 * 60000).unref()
 sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`)
 const [device] = await _android.devices(); device.setDefaultTimeout(90000)
 const page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
@@ -36,6 +38,7 @@ ok(!pid, 'app chiusa del tutto'); ok(shown() === 0, 'nessuna notifica prima dell
 let t; for (t = 0; t < 200 && !shown(); t++) await wait(1)
 ok(shown() === 1, `notifica arrivata ad app chiusa (attesi ${t} s)`)
 const when = () => sh('dumpsys notification --noredact').match(/tag=medicina[\s\S]*?mUpdateTimeMs=(\d+)/)?.[1]
+ok(/uid[^\n]*it.mycasa.app|USAGE_ALARM/.test(sh('dumpsys audio')), 'il telefono sta usando il volume della sveglia')
 const first = when(); sh('dumpsys deviceidle force-idle'); console.log('telefono in risparmio energetico profondo')
 for (t = 0; t < 340 && when() === first; t++) await wait(1)
 ok(when() !== first && shown() === 1, `ha risuonato dopo ${t} s, sempre una sola notifica`)

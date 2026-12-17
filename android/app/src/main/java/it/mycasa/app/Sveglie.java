@@ -52,6 +52,7 @@ public class Sveglie extends Plugin {
             .put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled() && !MedAlarms.muted(c))
             .put("exact", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
             .put("battery", pm.isIgnoringBatteryOptimizations(c.getPackageName()))
+            .put("ringtone", true)
             .put("maker", Build.MANUFACTURER)
             .put("next", MedAlarms.next(c)));
     }
@@ -64,6 +65,7 @@ public class Sveglie extends Plugin {
         Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri);
         if (what.equals("battery")) i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, uri);
         if (what.equals("exact") && Build.VERSION.SDK_INT >= 31) i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, uri);
+        if (what.equals("sound") && Build.VERSION.SDK_INT >= 26) i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg).putExtra(Settings.EXTRA_CHANNEL_ID, MedAlarms.CHANNEL);
         if (what.equals("notifications") && Build.VERSION.SDK_INT >= 26) i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg);
         try {
             getActivity().startActivity(i);

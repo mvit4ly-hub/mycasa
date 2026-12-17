@@ -97,7 +97,7 @@ async function check() {
   const granted = (await LN.checkPermissions()).display === 'granted'
   let st = null
   if (insists) try { st = await Sveglie.status() } catch {} // APK precedente: manca il controllo
-  return { granted, old: !st, ...st }
+  return { granted, old: !st?.ringtone, ...st }
 }
 const ask = async say => {
   const p = await LN.requestPermissions()
@@ -119,7 +119,7 @@ function useCheck() {
 }
 const problem = st => !st ? null
   : !st.granted || (!st.old && !st.notifications) ? ['off', 'I promemoria sono spenti', 'Senza il permesso di Android le medicine e le scadenze non suonano.', 'Attiva']
-  : st.old ? ['old', 'Aggiorna l’app', 'Con il nuovo APK le medicine suonano in modo affidabile, ogni 5 minuti finché non confermi. I dati restano.', 'Scarica']
+  : st.old ? ['old', 'Aggiorna l’app', 'Con il nuovo APK le medicine hanno una vera suoneria, ogni 5 minuti finché non confermi. I dati restano.', 'Scarica']
   : !st.exact ? ['exact', 'Sveglie non puntuali', 'Permetti a MyCasa di usare le sveglie.', 'Permetti']
   : !st.battery ? ['battery', 'Il telefono può bloccare le sveglie', 'Togli MyCasa dal risparmio batteria, così suona anche ad app chiusa.', 'Permetti'] : null
 
@@ -137,5 +137,6 @@ export function Settings({ say }) {
   const p = problem(st), next = st.next ? new Date(st.next).toLocaleString('it-IT', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) : 'nessuna'
   return <>{p && <Notice say={say} />}
     {st.granted && !st.old && <div class="upd"><p><strong>Sveglie delle medicine</strong>Prossima: {next}.</p>
-      <button class="btn" onClick={() => { dispatchEvent(new Event('mycasa-test')); say('Chiudi l’app: tra un minuto deve suonare') }}>Prova: suona tra 1 minuto</button></div>}</>
+      <button class="btn" onClick={() => { dispatchEvent(new Event('mycasa-test')); say('Chiudi l’app: tra un minuto deve suonare') }}>Prova: suona tra 1 minuto</button>
+      <button class="btn" onClick={() => Sveglie.fix({ what: 'sound' }).catch(console.error)}>Cambia suoneria</button><p class="hint">Usa il volume della sveglia: si sente anche con il telefono in silenzioso.</p></div>}</>
 }

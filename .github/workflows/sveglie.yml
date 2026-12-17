@@ -9,6 +9,7 @@ permissions: { contents: read }
 jobs:
   telefono:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy: { fail-fast: false, matrix: { api: [29, 34] } }
     steps:
       - uses: actions/checkout@v4
