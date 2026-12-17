@@ -245,3 +245,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 /* Testata: prima il saluto, poi la data */
 .hd{align-items:flex-start}.hi h1{flex:1;font-size:clamp(25px,7.9cqw,33px);line-height:1.12;margin:0}.hi h1 span{display:block}.hi .wx{margin-top:-2px}.hi>p{margin-top:5px}
+
+/* Il meteo sta sulla riga del nome */
+.hi h1,.nm{font:700 clamp(27px,8.8cqw,34px)/1.1 Familjen,Figtree,sans-serif}.hd{align-items:center;min-height:42px;margin-top:0}.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hi .wx{margin:0;min-height:42px}.hi>p{margin-top:0}
+.sky:not(.tall){height:calc(292px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}

@@ -77,7 +77,7 @@ function Oggi({ c }) {
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
-    <Scene hour={hour} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><h1>{greet(hour)}, <span>{c.me.name}</span></h1>
+    <Scene hour={hour} wx={w && !w.down && kindOf(w.code)}><header class="hi"><h1 aria-label={`${greet(hour)}, ${c.me.name}`}>{greet(hour)},</h1><div class="hd"><span class="nm" aria-hidden="true">{c.me.name}</span>
       {w?.down ? <button class="wx" onClick={() => c.open('weather')} aria-label="Meteo non disponibile"><Wx code={3} /><b>–</b></button> : w ? <button class="wx" onClick={() => c.open('weather')} aria-label={`Meteo: ${wordOf(w.code)}, ${w.temp} gradi. Apri le previsioni`}><Wx code={w.code} night={hour < 6 || hour >= 19} /><b>{w.temp}°</b></button>
         : c.canWx && c.can.edit && s.family.lat == null && <button class="wx add" onClick={() => c.open('place')}><Icon n="plus" s={17} />Meteo</button>}</div><p>{day[0].toUpperCase() + day.slice(1)}</p></header></Scene>
     <div class="over">
