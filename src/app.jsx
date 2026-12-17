@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'preact/hooks'
-import { Icon, Ti, Fold, setFold, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
+import { Icon, Ti,  Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
 import { PageScene } from './heads.jsx'
 import { Simple } from './simple.jsx'
 import { callNow } from './calls.js'
+import { Fold, setFold } from './fold.jsx'
 import { PayArt, ShopArt, MedArt } from './cards.jsx'
 import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
@@ -77,8 +78,6 @@ function Oggi({ c }) {
   const day = L.fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
   const hour = +c.hm.slice(0, 2), next = open[0], taken = doses.filter(x => x.log).length
   const w = c.weather
-  // Nella home, più in alto se qualcosa sta per finire
-  const soon = s.things.some(t => L.thingInfo(t, s.thinglog, today).soon)
   const reg = s.things.length > 0 && <Fold class="tint az" id="registro-casa" head={<><Icon n="book" />Spese generali</>}><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></Fold>
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const rainy = w && !w.down ? w.days.find(d => d.date === today)?.rain ?? 0 : 0
@@ -104,14 +103,13 @@ function Oggi({ c }) {
       </li>)}</ul> : <p class="calm box">Tutto letto. I prossimi avvisi compaiono qui.</p>}
     </Fold>
     {seen.length > 0 && <Fold class="tint az" id="arrivo" head={<><Icon n="cal" />In arrivo<span>{L.euro(seen.reduce((t, d) => t + (d.amount || 0), 0))}</span></>}><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
-    {soon && reg}
     {lows.length > 0 && <Fold class="tint ar" id="scorte" head={<><Icon n="box" />Scorte in esaurimento</>}><ul class="alerts lows">{lows.map(([m, st]) => <li key={m.id} class={'s-salute' + (st.days < 1 ? ' late' : '')}>
       <button class="main" onClick={() => c.go('medicine')}><Ti n="box" /><span class="tx"><strong>{m.name}</strong><span>{st.text}</span></span></button>
       {inList(c, m) ? <span class="inl"><Icon n="check" s={18} />In lista</span> : c.can.edit && <button class="read-ok" onClick={() => buyMed(c, m)}><Icon n="cart" s={18} />Alla spesa</button>}</li>)}</ul></Fold>}
     <Fold class="tint ar" id="oggi-medicine" head={<><Icon n="pill" />Medicine di oggi{doses.length > 0 && <span>{taken} di {doses.length}</span>}</>}>
       {doses.length ? <Doses c={c} doses={doses} /> : <p class="calm box">Nessuna medicina prevista per oggi.</p>}
     </Fold>
-    {!soon && reg}
+    {reg}
     </div>
   </>
 }
@@ -214,7 +212,7 @@ function Mese({ c, back, g, onBack }) {
   const all = g === 'tutte', day = dayIn(c, back)
   return <>
     {!now && x.open.length > 0 && <Fold class="tint hot" id="sospeso" head={<><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></>}><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
-    <Fold class="tint" id="pagate" head={<><Icon n="check" />Pagate<Tot n={sum(x.paid, 'amount')} /></>}>{x.paid.length ? <ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul> : <p class="calm">Niente di pagato {a(key)}.</p>}</Fold>
+    <Fold class="tint" id="pagate" head={<><Icon n="check" />Scadenze pagate<Tot n={sum(x.paid, 'amount')} /></>}>{x.paid.length ? <ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul> : <p class="calm">Niente di pagato {a(key)}.</p>}</Fold>
     {['tutte', 'casa', 'altro'].includes(g) && <Fold class="tint" id="registro" head={<><Icon n="book" />Spese generali<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
       {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}
       {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}.</p>}</Fold>}

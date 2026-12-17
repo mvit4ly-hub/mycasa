@@ -410,3 +410,9 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 /* Titoli con la maiuscola in ogni parola; cifre e mesi accanto al titolo restano come sono */
 .hi h1,.nm,.over section h2,.over section h3,.tk,.sheet header h2,.sheet h3,.simple h2,.empty h3{text-transform:capitalize}.over section h2 :is(span,em),.over section h3 b,.sheet h3 b{text-transform:none}
 .over section>h2>.tot{flex:none;text-align:right}
+
+/* Tabelle che si spostano tenendo premuto il titolo. In colonna, così l'ordine si può cambiare. */
+.over{display:flex;flex-direction:column}.over>*{flex:none}.over>[data-fold]{margin-top:16px!important}.over>:is(.torna,.acts){order:99}.tab-famiglia .over{padding-top:4px}
+.foldb{touch-action:pan-y;-webkit-touch-callout:none}.fold{user-select:none;-webkit-user-select:none}
+.sorting [data-fold]>:not(h2){display:none}.sorting [data-fold]{padding-bottom:16px!important}.sorting [data-fold]>h2{margin-bottom:0!important}
+.over>.moving{position:relative;z-index:6;box-shadow:0 14px 34px rgb(10 16 50/.32);outline:2px solid light-dark(#2848c4,#8ea5ff)}

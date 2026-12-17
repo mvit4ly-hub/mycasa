@@ -192,3 +192,9 @@ test('versione semplice: suonano solo le proprie medicine', () => {
   assert.deepEqual([...new Set(L.planDoses(s, 'p', now).map(x => x.med))], ['sua']); assert.deepEqual([...new Set(L.planNotifications(s, 'p', now).map(n => n.kind))], ['med'])
   assert.ok(L.planDoses(s, 'l', now).some(x => x.med === 'altra')); assert.ok(L.planNotifications(s, 'l', now).some(n => n.kind === 'deadline'))
 })
+test('ordine delle tabelle', async () => {
+  const src = (await import('node:fs')).readFileSync('src/fold.jsx', 'utf8'), cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b)).replace(/export /g, '')
+  const { mergeOrder, applyOrder } = new Function(cut('export function mergeOrder', '// `shown`').replace('first = FIRST', 'first') + cut('export const applyOrder', 'let order') + 'return { mergeOrder, applyOrder }')()
+  assert.deepEqual(mergeOrder(['c', 'a', 'zz', 'a'], ['a', 'b', 'c', 'd']), ['c', 'd', 'a', 'b']); assert.deepEqual(mergeOrder([], ['a', 'b']), ['a', 'b'])
+  assert.deepEqual(applyOrder(['a', 'b', 'c', 'd'], ['d', 'b']), ['a', 'd', 'c', 'b'])
+})
