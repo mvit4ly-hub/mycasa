@@ -164,17 +164,16 @@ function Monti({ parts, sel, onPick }) {
 // Senza `setBack` (nella home) mostra solo il mese corrente
 function Speso({ c, back = 0, setBack }) {
   const [pick, setPick] = useState(null), [y, m] = c.today.split('-').map(Number)
-  const key = n => L.ymd(new Date(y, m - 1 - n, 1)).slice(0, 7), x = L.monthSpend(c.s, key(back)), prev = L.monthSpend(c.s, key(back + 1)).total
-  const mon = n => L.fmtDate(key(n) + '-01', { month: 'long' }), name = L.fmtDate(key(back) + '-01', { month: 'long', ...(key(back).slice(0, 4) !== c.today.slice(0, 4) ? { year: 'numeric' } : {}) })
-  const parts = [...x.parts].sort((a, b) => b.sum - a.sum), sel = parts.find(p => p.k === pick), diff = Math.round((x.total - prev) * 100) / 100
+  const key = n => L.ymd(new Date(y, m - 1 - n, 1)).slice(0, 7), x = L.monthSpend(c.s, key(back))
+  const name = L.fmtDate(key(back) + '-01', { month: 'long', ...(key(back).slice(0, 4) !== c.today.slice(0, 4) ? { year: 'numeric' } : {}) })
+  const parts = [...x.parts].sort((a, b) => b.sum - a.sum), sel = parts.find(p => p.k === pick)
   const move = n => { setBack(back + n); setPick(null) }, pct = n => { const v = n / x.total * 100; return v < 1 ? 'meno dell’1%' : Math.round(v) + '%' }
   return <section class="tint az speso">{!setBack ? <div class="sph solo"><h2>Mese corrente</h2></div> : <div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => move(1)}><Icon n="prev" /></button>
-    <h2 aria-live="polite">Speso {/^[ao]/.test(name) ? 'ad' : 'a'} {name}</h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => move(-1)}><Icon n="next" /></button></div>}
+    <h2 aria-live="polite">{name}</h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => move(-1)}><Icon n="next" /></button></div>}
     <div class="mid">{sel ? <><span>{sel.label}</span><strong>{L.euro(sel.sum)}</strong><span>{pct(sel.sum)} del mese</span></> : <><span>In tutto</span><strong>{L.euro(x.total)}</strong><span>{parts.length > 1 ? `La cima più alta: ${parts[0].label}` : '\u00a0'}</span></>}</div>
     <Monti key={back} parts={parts} sel={sel} onPick={k => setPick(pick === k ? null : k)} />
     {x.total > 0 ? <div class="cats">{parts.map(p => <button key={p.k} class={`s-${p.k}`} aria-pressed={sel === p} onClick={() => setPick(sel === p ? null : p.k)}><i><Icon n={SPI[p.k]} s={21} /></i><span>{p.label}<b>{L.euro(p.sum)}</b></span></button>)}</div>
       : <p class="calm">Niente di segnato in questo mese.</p>}
-    {prev > 0 && x.total > 0 && <p class="diff">{diff === 0 ? `Come ${mon(back + 1)}` : <><b>{L.euro(Math.abs(diff))}</b> {diff > 0 ? 'in più' : 'in meno'} di {mon(back + 1)}</>}</p>}
   </section>
 }
 function Scadenze({ c }) {
