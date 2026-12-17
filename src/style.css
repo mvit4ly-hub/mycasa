@@ -200,3 +200,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .over .pharm .shopl b{background:light-dark(#fff,var(--t2))}.pharm>h2 svg,.over .ar .ti{color:light-dark(#cf4a34,#ff9d8c)!important}
 :is(.tab-medicine,.ar) .tick[aria-checked=true]{color:#fff}:is(.tab-medicine,.ar) .tick[aria-checked=true]::before{background:light-dark(#cf4a34,#e0604a);border-color:light-dark(#cf4a34,#e0604a)}
 .tint .mw i{background:linear-gradient(to top,light-dark(#cf4a34,#ec7560) calc(var(--p)*100%),var(--t2) 0)}.tint .stock.low{background:light-dark(#c9412a,#cf4a34)}
+
+/* Icona accanto al titolo di ogni riquadro */
+.over :is(.tint,.incart)>h2{justify-content:flex-start;align-items:center;gap:8px}.over :is(.tint,.incart)>h2 svg{flex:none;color:var(--ico)}.over :is(.tint,.incart)>h2>span{margin-left:auto;white-space:nowrap}
+.incart{--ico:light-dark(#17845a,#63cf9f)}.tab-scadenze,.over .az{--ico:light-dark(#2848c4,#9db2ff)}.tab-famiglia{--ico:light-dark(#5540b0,#bfaeff)}:is(.tab-medicine,.over .ar,.over .pharm,.over .hot){--ico:light-dark(#cf4a34,#ff9d8c)}
