@@ -387,7 +387,7 @@ function Spesa({ c }) {
     miss.length ? `Spesa chiusa. ${miss.length === 1 ? 'Resta 1 cosa' : `Restano ${miss.length} cose`} in lista.` : 'Spesa chiusa, preso tutto.',
     [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), { op: 'set', col: 'shopper', data: s.shopper }])
   const tick = i => patch(i, { status: i.status === 'manca' ? 'carrello' : 'manca', at: Date.now(), ...(i.status === 'manca' ? { took: uid } : {}) })
-  const Row = i => <li key={i.id} class={i.status === 'carrello' ? 'in' : ''}>
+  const Row = i => <li key={i.id} class={(i.status === 'carrello' ? 'in' : '') + (i.cat === 'Farmacia' ? ' ph' : '')}>
     <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} onClick={() => tick(i)}><Icon n="check" /></button>
     <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : <><span>{i.cat === 'Farmacia' ? `Aggiunto da ${c.by(i.by)}` : i.cat}</span>{i.note && <span class="nt">{i.note}</span>}</>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
   return <>
