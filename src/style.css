@@ -180,3 +180,6 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .tab-medicine .tick[aria-checked=true]{color:#fff}.tab-medicine .tick[aria-checked=true]::before{background:#cf4a34;border-color:#cf4a34}
 .over .tint .meds{gap:0}.over .tint .meds>li{background:none;border-radius:0;padding:12px 0 14px}.over .tint .meds>li:last-child{padding-bottom:2px}.tint .mw i{background:linear-gradient(to top,light-dark(#cf4a34,#f08a75) calc(var(--p)*100%),var(--t2) 0)}.tint .mw i.no{background:none;border-color:var(--t2)}
 .tint .stock{background:light-dark(#fff,var(--t2))}.tint .stock svg{color:light-dark(#cf4a34,#ffb3a1)}.tint .stock.low{background:#b93a25;color:#fff}.tint .stock.low svg{color:#ffd62e}.over .tint .btn{background:light-dark(#fff,var(--t2));border-color:transparent}
+
+/* Medicine nella lista della spesa: riquadro a parte */
+.over .pharm{background:light-dark(#fdebe6,#38201d)}.pharm>h2{justify-content:flex-start!important;gap:8px!important;align-items:center!important}.pharm>h2 svg{color:light-dark(#cf4a34,#f08a75)}.over .pharm li+li{border-color:light-dark(#f5cfc5,#5c352f)}.over .pharm .shopl b{background:light-dark(#fff,#5c352f)}.over .pharm .tx strong{font-weight:650}

@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS } from './logic.js'
-const KEY = 'dicasa-demo-2'
+const KEY = 'dicasa-demo-3'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -30,7 +30,7 @@ export function seed() {
     shopping: [
       sp('Mele', '1 kg', 0, 'manca', 'marta'), sp('Insalata', '', 0, 'manca', 'luca'), sp('Pane', '', 1, 'carrello', 'marta'),
       sp('Latte', '2', 2, 'carrello', 'marta'), sp('Uova', '6', 2, 'manca', 'luca'), sp('Petto di pollo', '500 g', 3, 'manca', 'marta', 'Se c’è, quello a fette'),
-      sp('Passata', '3', 4, 'manca', 'marta'), sp('Detersivo piatti', '', 7, 'manca', 'luca'),
+      sp('Passata', '3', 4, 'manca', 'marta'), sp('Detersivo piatti', '', 7, 'manca', 'luca'), sp('Cerotti', '1 scatola', 9, 'manca', 'marta'),
       sp('Caffè', '', 4, 'dispensa', 'marta'), sp('Yogurt', '', 2, 'dispensa', 'luca'), sp('Pasta', '', 4, 'dispensa', 'marta'), sp('Acqua', '', 6, 'dispensa', 'marta'),
     ],
     shopper: { by: 'luca', at: now },
