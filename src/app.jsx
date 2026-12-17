@@ -226,7 +226,7 @@ function Autos({ c, month, at, day }) {
   const l = [...c.s.cars].sort((a, b) => a.name.localeCompare(b.name))
   if (!l.length && !c.can.edit) return null
   const cars = new Set(l.map(a => a.id)), mine = c.s.fuel.filter(f => f.date.startsWith(month)), total = mine.reduce((n, f) => n + (cars.has(f.car) ? f.euro : 0), 0)
-  return <Fold class="tint" id="auto" head={<><Icon n="pump" />Spese carburante{total > 0 && <span class="tot">{L.euro(total)}<small>{at}</small></span>}</>}>
+  return <Fold class="tint" id="auto" head={<><Icon n="pump" />Costi carburante{total > 0 && <span class="tot">{L.euro(total)}<small>{at}</small></span>}</>}>
     {l.length > 0 ? <ul class="alerts">{l.map(a => {
       const x = L.carInfo(a, c.s.fuel, c.today), own = mine.filter(f => f.car === a.id), n = own.length, sum = own.reduce((t, f) => t + f.euro, 0), last = x.all.find(f => f.date.startsWith(month))
       return <li key={a.id} class="reg"><button class="main" onClick={() => c.open('car', a.id)}><Ti n="car" /><span class="tx"><strong>{a.name}</strong>
