@@ -10,7 +10,7 @@ import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
 
-const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Conti', 'wallet'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
+const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Uscite', 'wallet'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
 
 export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, slot = 'app' }) {
@@ -187,7 +187,7 @@ function Scadenze({ c }) {
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
   const found = f ? L.monthList(c.s, '').entries.filter(l => `${l.name} ${l.note || ''} ${l.who || ''}`.toLowerCase().includes(f)) : []
   return <>
-    <Head c={c} k="scadenze" title="Conti e scadenze" sub={sub} />
+    <Head c={c} k="scadenze" title="Uscite e scadenze" sub={sub} />
     <div class="over">
     <div class="tools"><input type="search" placeholder="Cerca bolletta, spesa, targa" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />
       <div class="quick due">{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={19} />Aggiungi scadenze</button>}<button class="btn prim" onClick={() => c.open('entry', back ? { date: dayIn(c, back) } : undefined)}><Icon n="plus" s={19} />Aggiungi spesa</button></div></div>
@@ -640,7 +640,7 @@ function CloseSheet({ c }) {
     const sum = paid.reduce((n, o) => n + o.data.price, 0), rest = left ? ` ${left === 1 ? 'Resta 1 cosa' : `Restano ${left} cose`} in lista.` : ''
     c.close()
     c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: now } })), { op: 'set', col: 'shopper', data: null }, ...paid],
-      (sum ? `Spesa chiusa: ${L.euro(sum)} nei Conti.` : left ? 'Spesa chiusa.' : 'Spesa chiusa, preso tutto.') + rest,
+      (sum ? `Spesa chiusa: ${L.euro(sum)} nelle Uscite.` : left ? 'Spesa chiusa.' : 'Spesa chiusa, preso tutto.') + rest,
       [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), { op: 'set', col: 'shopper', data: s.shopper }, ...paid.map(o => ({ op: 'del', col: 'thinglog', id: o.id }))])
   }
   const money = (k, label) => <Field label={label} error={err[k]}>{id => <input id={id} data-focus={k === 'food' || !food ? true : undefined} inputMode="decimal" placeholder="0,00" value={v[k]} maxLength={10} onInput={e => { set({ ...v, [k]: e.target.value }); setErr({}) }} />}</Field>
