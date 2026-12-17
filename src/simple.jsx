@@ -1,0 +1,38 @@
+// Versione semplice, per chi vuole poche cose e grandi: medicine di oggi, numeri di casa e soccorso.
+import { useState, useRef, useEffect } from 'preact/hooks'
+import { Icon, Avatar, Confirm } from './ui.jsx'
+import * as L from './logic.js'
+
+const at = ms => new Date(ms).toTimeString().slice(0, 5)
+function Dose({ c, x, toggle }) {
+  const st = L.doseState(x, c.hm)
+  return <li class={'sd ' + st}>
+    <div class="sd-t"><Icon n={st === 'ok' ? 'check' : 'pill'} s={34} /><b>{x.time}</b></div>
+    <strong>{x.med.name}</strong>{x.med.dose && <span class="sd-d">{x.med.dose}</span>}{x.med.note && <span class="sd-n">{x.med.note}</span>}
+    {st === 'ok' ? <><p class="sd-ok">Presa alle {at(x.log.at)}</p><Confirm class="s-no" text="Ho sbagliato, non l’ho presa" sure="Tocca ancora per confermare" onYes={() => toggle(x)} /></>
+      : st === 'dopo' ? <p class="sd-w">È per più tardi</p>
+      : <>{st === 'late' && <p class="sd-l">Era alle {x.time} e non è segnata. Se non ricordi se l’hai presa, chiama un familiare prima di prenderla.</p>}<button class="s-go" onClick={() => toggle(x)}><Icon n="check" s={34} />L’ho presa</button></>}
+  </li>
+}
+// Si esce tenendo premuto, così non capita per sbaglio
+function Exit({ onExit }) {
+  const [on, set] = useState(false), t = useRef()
+  const stop = () => { clearTimeout(t.current); set(false) }, start = () => { set(true); t.current = setTimeout(() => { set(false); onExit() }, 3000) }
+  useEffect(() => stop, [])
+  return <button class={'s-exit' + (on ? ' on' : '')} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e => e.preventDefault()} onKeyDown={e => e.key === 'Enter' && !e.repeat && !on && start()} onKeyUp={stop}><i />Versione completa: tieni premuto 3 secondi</button>
+}
+export function Simple({ c, toggle }) {
+  const doses = L.myDoses(L.dosesFor(c.s.meds, c.s.medlog, c.today), c.s.members, c.me), left = doses.filter(x => !x.log).length
+  const people = c.s.members.filter(m => m.id !== c.uid && m.phone), nums = c.s.family.numbers || [], day = L.fmtDate(c.today, { weekday: 'long', day: 'numeric', month: 'long' })
+  const Call = ({ m }) => <a class="s-call" href={L.tel(m.phone)} aria-label={`Chiama ${m.name}`}><Avatar m={m} /><span>{m.name}</span><Icon n="phone" s={30} /></a>
+  return <main class="simple">
+    <header class="s-head"><b>{c.hm}</b><span>{day[0].toUpperCase() + day.slice(1)}</span></header>
+    {c.notice?.()}
+    <section><h2>Le mie medicine</h2>
+      <p class="s-sum">{!doses.length ? 'Oggi niente medicine.' : !left ? 'Per oggi le hai prese tutte.' : left === 1 ? 'Oggi te ne manca 1.' : `Oggi te ne mancano ${left}.`}</p>
+      {doses.length > 0 && <ul>{[...doses].sort((a, b) => !!a.log - !!b.log || a.time.localeCompare(b.time)).map(x => <Dose key={x.id} c={c} x={x} toggle={toggle} />)}</ul>}</section>
+    <section><h2>Chiama</h2>{people.length + nums.length ? <div class="s-calls">{people.map(m => <Call key={m.id} m={m} />)}{nums.map(m => <Call key={m.id} m={m} />)}</div> : <p class="s-sum">Qui compaiono i numeri dei familiari. Si scrivono nella versione completa, pagina Famiglia.</p>}</section>
+    <section class="s-sos"><h2>Soccorso</h2><a href="tel:112"><b>112</b><span>Emergenza</span><Icon n="phone" s={34} /></a><a href="tel:118"><b>118</b><span>Ambulanza</span><Icon n="phone" s={34} /></a></section>
+    <Exit onExit={() => c.write([{ op: 'patch', col: 'members', id: c.uid, data: { simple: false } }], 'Versione completa')} />
+  </main>
+}

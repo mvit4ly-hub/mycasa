@@ -178,3 +178,16 @@ test('elenco di un mese: stesse voci del totale', () => {
   assert.equal(sum, L.monthSpend(s, '2026-11').total); assert.deepEqual(x.open.map(d => d.id), [2]); assert.equal(x.reg[0].list[0].name, 'Parrucchiere')
   const a = L.monthList(s, '2026-11', 'auto'); assert.deepEqual([a.paid.length, a.open.length, a.fuel.length, a.health.length, a.reg.length], [0, 1, 1, 0, 0]); assert.equal(L.monthList(s, '2026-11', 'altro').health.length, 1)
 })
+test('versione semplice: dosi e numeri', () => {
+  const mem = [{ id: 'p', name: 'Nonna Pia' }, { id: 'l', name: 'Luca' }], d = who => ({ med: { who } })
+  assert.deepEqual(L.myDoses([d('nonna pia'), d('Luca'), d(''), d('Nonna')], mem, mem[0]).map(x => x.med.who), ['nonna pia', '', 'Nonna'])
+  const st = (hm, log) => L.doseState({ time: '08:00', log }, hm)
+  assert.deepEqual([st('06:59'), st('07:00'), st('08:00'), st('09:00'), st('09:01'), st('12:00', {})], ['dopo', 'ora', 'ora', 'ora', 'late', 'ok'])
+  assert.equal(L.tel('+39 333-12 34'), 'tel:+393331234'); assert.equal(L.cleanPhone('casa'), ''); assert.equal(L.cleanPhone('06 12'), '0612')
+})
+test('versione semplice: suonano solo le proprie medicine', () => {
+  const med = (id, who, notify = []) => ({ id, name: id, who, times: ['20:00'], from: '2026-12-01', notify, left: 1, per: 1, low: 5 }), now = new Date(2026, 11, 17, 12)
+  const s = { members: [{ id: 'p', name: 'Pia', simple: true }, { id: 'l', name: 'Luca' }], medlog: [], meds: [med('sua', 'Pia', ['l']), med('altra', 'Luca')], deadlines: [{ id: 'd', type: 'gas', title: 'Gas', due: '2026-12-20', done: null }] }
+  assert.deepEqual([...new Set(L.planDoses(s, 'p', now).map(x => x.med))], ['sua']); assert.deepEqual([...new Set(L.planNotifications(s, 'p', now).map(n => n.kind))], ['med'])
+  assert.ok(L.planDoses(s, 'l', now).some(x => x.med === 'altra')); assert.ok(L.planNotifications(s, 'l', now).some(n => n.kind === 'deadline'))
+})

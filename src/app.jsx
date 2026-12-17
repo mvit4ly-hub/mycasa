@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'preact/hooks'
 import { Icon, Ti, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
 import { PageScene } from './heads.jsx'
+import { Simple } from './simple.jsx'
 import { PayArt, ShopArt, MedArt, Mesi } from './cards.jsx'
 import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
@@ -43,7 +44,9 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
+  if (me.simple) return <div class="app is-simple"><div class="shell"><Simple c={c} toggle={x => toggleDose(c, x)} /></div>
+    <div class="toasts" role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div></div>
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
@@ -114,13 +117,14 @@ function Oggi({ c }) {
   </>
 }
 
+const toggleDose = (c, x) => {
+  const take = L.takeOps(x.med, { id: x.id, day: c.today, time: x.time }, c.uid)
+  if (!x.log) c.write(take, `${x.med.name}: presa`, L.untakeOps(x.med, { id: x.id, ...take[0].data }))
+  else if (c.can.edit || x.log.by === c.uid) { const { id, ...data } = x.log; c.write(L.untakeOps(x.med, x.log), 'Segnata come non presa', [{ op: 'set', col: 'medlog', id, data }, ...(data.q && L.hasStock(x.med) ? [{ op: 'inc', col: 'meds', id: x.med.id, field: 'left', by: -data.q }] : [])]) }
+  else c.say(`Confermata da ${c.by(x.log.by)}: può toglierla solo chi l’ha messa o chi ha accesso completo.`)
+}
 function Doses({ c, doses }) {
-  const toggle = x => {
-    const take = L.takeOps(x.med, { id: x.id, day: c.today, time: x.time }, c.uid)
-    if (!x.log) c.write(take, `${x.med.name}: presa`, L.untakeOps(x.med, { id: x.id, ...take[0].data }))
-    else if (c.can.edit || x.log.by === c.uid) { const { id, ...data } = x.log; c.write(L.untakeOps(x.med, x.log), 'Segnata come non presa', [{ op: 'set', col: 'medlog', id, data }, ...(data.q && L.hasStock(x.med) ? [{ op: 'inc', col: 'meds', id: x.med.id, field: 'left', by: -data.q }] : [])]) }
-    else c.say(`Confermata da ${c.by(x.log.by)}: può toglierla solo chi l’ha messa o chi ha accesso completo.`)
-  }
+  const toggle = x => toggleDose(c, x)
   return <ul class="doses">{doses.map(x => {
     const late = !x.log && x.time < c.hm
     return <li key={x.id} class={x.log ? 'ok' : late ? 'late' : ''}>
@@ -659,29 +663,50 @@ function ItemSheet({ c, data: id }) {
 // ---------- Famiglia ----------
 const admins = c => c.s.members.filter(m => m.role === 'completo').length
 function Famiglia({ c }) {
-  const inv = c.s.family.invites || []
+  const inv = c.s.family.invites || [], nums = c.s.family.numbers || []
   return <>
     <Head c={c} k="famiglia" title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} />
     <div class="over">
-    <section class="tint"><h2><Icon n="users" />Chi c’è<span>{c.s.members.length}</span></h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.roleOf(m.role)].label}</span></span></button></li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</section>
+    <section class="tint"><h2><Icon n="users" />Chi c’è<span>{c.s.members.length}</span></h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.roleOf(m.role)].label}{m.simple ? ', versione semplice' : ''}</span></span></button>{m.phone && m.id !== c.uid && <a class="ico" href={L.tel(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a>}</li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</section>
     {c.can.edit && inv.length > 0 && <section class="tint"><h2><Icon n="mail" />Inviti aperti<span>{inv.length}</span></h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.roleOf(i.role)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}
+    {(c.can.edit || nums.length > 0) && <section class="tint"><h2><Icon n="phone" />Numeri utili</h2>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}
+      {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</section>}
     <section class="tint"><h2><Icon n="shield" />Cosa può fare ognuno</h2><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></section>
     <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
     </div>
   </>
 }
 function MemberSheet({ c, data: id }) {
-  const m = c.s.members.find(x => x.id === id), [name, setName] = useState(m?.name || '')
+  const m = c.s.members.find(x => x.id === id), [name, setName] = useState(m?.name || ''), [phone, setPhone] = useState(m?.phone || ''), [err, setErr] = useState('')
   useEffect(() => { if (!m) c.close() }, [!m])
   if (!m) return null
   const last = m.role === 'completo' && admins(c) === 1, self = id === c.uid
   const patch = (data, msg) => c.write([{ op: 'patch', col: 'members', id, data }], msg)
   return <Sheet title={m.name} onClose={c.close}>
-    <form onSubmit={e => { e.preventDefault(); if (name.trim()) { patch({ name: name.trim() }, 'Nome aggiornato'); c.close() } }}><Field label="Nome">{f => <input id={f} value={name} maxLength={40} onInput={e => setName(e.target.value)} />}</Field>{name.trim() && name.trim() !== m.name && <button class="btn prim wide">Salva nome</button>}</form>
+    <form noValidate onSubmit={e => { e.preventDefault(); const p = L.cleanPhone(phone); if (phone.trim() && !p) return setErr('Scrivi solo il numero, per esempio 333 1234567.'); if (name.trim()) { patch({ name: name.trim(), phone: p ? phone.trim() : '' }, 'Salvato'); c.close() } }}><Field label="Nome">{f => <input id={f} value={name} maxLength={40} onInput={e => setName(e.target.value)} />}</Field>
+      <Field label="Telefono" error={err}>{f => <input id={f} type="tel" inputMode="tel" placeholder="Facoltativo" value={phone} maxLength={20} onInput={e => { setPhone(e.target.value); setErr('') }} />}</Field>{name.trim() && (name.trim() !== m.name || phone.trim() !== (m.phone || '')) && <button class="btn prim wide">Salva</button>}</form>
+    {(c.can.edit || self) && <label class="sw"><input type="checkbox" checked={!!m.simple} onChange={e => { const on = e.target.checked; if (self) c.close(); patch({ simple: on }, on ? (self ? 'Per tornare indietro, tieni premuto il pulsante in fondo' : `${m.name} vede la versione semplice`) : `${m.name} vede la versione completa`) }} /><span>Versione semplice<small class="hint">Scritte grandi: solo le sue medicine, i numeri di casa e i soccorsi.</small></span></label>}
     {c.can.edit && <fieldset class="rs"><legend>Accesso</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'role' + c.uid} checked={L.roleOf(m.role) === k} disabled={last && k !== 'completo'} onChange={() => patch({ role: k }, `${m.name}: accesso ${r.label.toLowerCase()}`)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}
       {last && <p class="hint">È l’unica persona con accesso completo: prima danne uno a qualcun altro.</p>}</fieldset>}
     {!last && (c.can.edit || self) && <Confirm class="btn danger wide" text={self && !c.store.local ? 'Esci dalla famiglia' : 'Rimuovi dalla famiglia'} sure="Tocca ancora per confermare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'members', id }], self ? '' : `${m.name} non vede più i dati di casa`) }} />}
   </Sheet>
+}
+function NumberSheet({ c, data: old }) {
+  const [v, set] = useKeep(c.slot + '.form', { name: old?.name || '', phone: old?.phone || '' }), [err, setErr] = useState({}), nums = c.s.family.numbers || []
+  const put = (numbers, msg) => { c.close(); c.write([{ op: 'patch', col: 'family', data: { numbers } }], msg, [{ op: 'patch', col: 'family', data: { numbers: nums } }]) }
+  const save = e => {
+    e.preventDefault(); const bad = {}, name = v.name.trim()
+    if (!name) bad.name = 'Scrivi di chi è il numero.'
+    if (!L.cleanPhone(v.phone)) bad.phone = 'Scrivi solo il numero, per esempio 06 1234567.'
+    setErr(bad); if (Object.keys(bad).length) return
+    const n = { id: old?.id || newId(), name, phone: v.phone.trim() }
+    put(old ? nums.map(x => x.id === old.id ? n : x) : [...nums, n], `${name}: numero salvato`)
+  }
+  return <Sheet title={old ? 'Modifica numero' : 'Nuovo numero'} onClose={c.close}><form onSubmit={save} noValidate>
+    <Field label="Di chi è" error={err.name}>{f => <input id={f} placeholder="Medico, farmacia, vicina" value={v.name} maxLength={30} onInput={e => set({ ...v, name: e.target.value })} />}</Field>
+    <Field label="Telefono" error={err.phone}>{f => <input id={f} type="tel" inputMode="tel" value={v.phone} maxLength={20} onInput={e => set({ ...v, phone: e.target.value })} />}</Field>
+    <button class="btn prim wide">Salva</button>
+    {old && <Confirm class="btn danger wide" text="Elimina" sure="Tocca ancora per eliminare" onYes={() => put(nums.filter(x => x.id !== old.id), `${old.name} eliminato`)} />}</form></Sheet>
 }
 function InviteSheet({ c }) {
   const [role, setRole] = useState('lettura'), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [name, setName] = useState('')

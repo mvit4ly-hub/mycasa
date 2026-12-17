@@ -29,7 +29,7 @@ service cloud.firestore {
     match /families/{fid} {
       allow get: if isMember(fid);
       allow create: if signedIn() && request.resource.data.owner == me();
-      allow update: if full(fid) && changed().hasOnly(['name', 'place', 'lat', 'lon']);
+      allow update: if full(fid) && changed().hasOnly(['name', 'place', 'lat', 'lon', 'numbers']);
 
       match /members/{uid} {
         allow get: if signedIn() && (me() == uid || isMember(fid));
@@ -42,9 +42,9 @@ service cloud.firestore {
             && get(inv(request.resource.data.code)).data.role == request.resource.data.role
             && get(inv(request.resource.data.code)).data.expires > request.time.toMillis()
             && !existsAfter(inv(request.resource.data.code))));
-        allow update: if (full(fid) && changed().hasOnly(['role', 'name'])
+        allow update: if (full(fid) && changed().hasOnly(['role', 'name', 'phone', 'simple'])
             && request.resource.data.role in ['completo', 'lettura'])
-          || (signedIn() && me() == uid && changed().hasOnly(['name']));
+          || (signedIn() && me() == uid && changed().hasOnly(['name', 'phone', 'simple']));
         allow delete: if full(fid) || (signedIn() && me() == uid);
       }
 

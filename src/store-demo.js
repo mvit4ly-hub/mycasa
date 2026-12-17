@@ -1,14 +1,14 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS } from './logic.js'
-const KEY = 'dicasa-demo-9'
+const KEY = 'dicasa-demo-10'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
   const dl = (id, type, title, n, amount, o = {}) => ({ id, type, title, due: D(n), amount, repeat: 0, remind: 7, ref: '', note: '', acks: {}, done: null, createdAt: now, ...o })
   const sp = (name, qty, cat, status, by, note = '') => ({ id: name.toLowerCase().replace(/\W/g, ''), name, qty, cat: CATS[cat], status, by, note, at: now })
   return {
-    family: { name: 'Famiglia di prova', invites: [] },
-    members: [{ id: 'marta', name: 'Marta', role: 'completo' }, { id: 'luca', name: 'Luca', role: 'lettura' }, { id: 'nonna', name: 'Nonna Pia', role: 'lettura' }],
+    family: { name: 'Famiglia di prova', invites: [], numbers: [{ id: 'med', name: 'Medico', phone: '06 000 0001' }] },
+    members: [{ id: 'marta', name: 'Marta', role: 'completo', phone: '333 000 0001' }, { id: 'luca', name: 'Luca', role: 'lettura', phone: '333 000 0002' }, { id: 'nonna', name: 'Nonna Pia', role: 'lettura', phone: '333 000 0003', simple: true }],
     deadlines: [
       dl('gas', 'gas', 'Gas', -1, 112.4, { repeat: 2, ref: 'Cliente 0042 118', acks: { luca: now - 9e6 } }),
       dl('luce', 'luce', 'Luce', 4, 84.3, { repeat: 2, acks: { marta: now - 8e6 } }),

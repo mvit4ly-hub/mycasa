@@ -96,6 +96,19 @@ export const dosesFor = (meds, log, day) => {
     .sort((a, b) => a.time.localeCompare(b.time) || a.med.name.localeCompare(b.med.name))
 }
 
+// Versione semplice: solo le proprie dosi. Restano fuori quelle che sono per certo di un altro familiare.
+const isMine = (med, members, me) => !med.who || sameWho(med.who, me.name) || !members.some(m => m.id !== me.id && sameWho(m.name, med.who))
+export const myDoses = (doses, members, me) => doses.filter(x => isMine(x.med, members, me))
+// Sul telefono con la versione semplice suonano tutte e solo le proprie medicine: niente scadenze, scorte o dosi degli altri
+export const alertsFor = (state, uid) => {
+  const me = state.members?.find(m => m.id === uid)
+  return !me?.simple ? state : { ...state, deadlines: [], things: [], meds: state.meds.filter(m => isMine(m, state.members, me)).map(({ left, ...m }) => ({ ...m, notify: [] })) }
+}
+// ok: presa; late: passata da un'ora; ora: da un'ora prima; dopo: più tardi
+export const doseState = (x, hm) => { const min = t => t.slice(0, 2) * 60 + +t.slice(3), d = min(hm) - min(x.time); return x.log ? 'ok' : d > 60 ? 'late' : d >= -60 ? 'ora' : 'dopo' }
+export const cleanPhone = t => { const n = String(t || '').replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); return n.replace('+', '').length >= 3 ? n : '' }
+export const tel = p => 'tel:' + cleanPhone(p)
+
 // Scorta: `left` è quanto resta (assente = non si conta), `per` la quantità per dose, `low` i giorni di anticipo
 const r2 = n => Math.round(n * 100) / 100
 export const num = n => r2(n).toLocaleString('it-IT')
@@ -273,7 +286,8 @@ export const sameItem = (a, b) => norm(a) === norm(b)
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h & 0x7fffffff) || 1 }
 export const MED_DAYS = 30
 // Per la sveglia Android che insiste: dosi non confermate, dalle ultime 24 ore ai prossimi 60 giorni
-export function planDoses({ meds, medlog }, uid, now = new Date()) {
+export function planDoses(state, uid, now = new Date()) {
+  const { meds, medlog } = alertsFor(state, uid)
   const today = ymd(now), out = []
   for (let i = -1; i < 60; i++) {
     const day = addDays(today, i)
@@ -285,7 +299,8 @@ export function planDoses({ meds, medlog }, uid, now = new Date()) {
   }
   return out.slice(0, 1500)
 }
-export function planNotifications({ deadlines, meds, medlog, things = [], thinglog = [] }, uid, now = new Date()) {
+export function planNotifications(state, uid, now = new Date()) {
+  const { deadlines, meds, medlog, things = [], thinglog = [] } = alertsFor(state, uid)
   const today = ymd(now), out = []
   for (const t of things) {
     const { next } = thingInfo(t, thinglog, today)
