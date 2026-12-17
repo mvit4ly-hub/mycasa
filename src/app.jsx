@@ -294,7 +294,7 @@ function CarSheet({ c, data: id }) {
 // ---------- Registro (bombola del gas…) ----------
 const ThingRow = ({ c, t }) => {
   const x = L.thingInfo(t, c.s.thinglog, c.today)
-  return <li class={`reg s-${L.kindOfEntry(t) === 'extra' ? 'altro' : L.kindOfEntry(t)}${x.soon ? ' soon' : ''}`}><button class="main" onClick={() => c.open('thing', t.id)}><Ti n={t.icon || 'box'} /><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}{x.count > 0 && <span>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</span>}</span>{x.spent > 0 && <b>{L.euro(x.spent)}</b>}</button></li>
+  return <li class={`reg s-${L.kindOfEntry(t) === 'extra' ? 'altro' : L.kindOfEntry(t)}${x.soon ? ' soon' : ''}`}><button class="main" onClick={() => c.open('thing', t.id)}><Ti n={L.kindOfEntry(t) === 'salute' ? L.entryIcon(t.name, 'salute') : t.icon || 'box'} /><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}{x.count > 0 && <span>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</span>}</span>{x.spent > 0 && <b>{L.euro(x.spent)}</b>}</button></li>
 }
 const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><Ti n={L.entryIcon(l.name, l.cat)} />
   <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date, l.date.startsWith(c.today.slice(0, 4)) ? undefined : { day: 'numeric', month: 'long', year: 'numeric' })}, {l.who ? `per ${l.who}` : `da ${c.by(l.by)}`}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>

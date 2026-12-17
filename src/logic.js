@@ -141,7 +141,9 @@ const KIND_WORDS = [
 export const guessKind = name => KIND_WORDS.find(([, re]) => re.test(name))?.[0] || 'casa'
 export const kindOfEntry = x => KINDS[x.cat] ? x.cat : guessKind(x.name || '')
 const isTool = name => /ripar|aggiust|idraul|elettric|murator|tecnic|caldai|imbian|manodop|fabbro/i.test(name)
-export const entryIcon = (name, cat) => { const k = KINDS[cat] ? cat : guessKind(name); return k !== 'casa' ? KINDS[k][1] : isTool(name) ? 'tool' : /legna|pellet|bombola/i.test(name) ? 'flame' : 'box' }
+// Spese mediche: un disegno per tipo, diverso dalla croce che indica tutta la categoria
+const medIcon = name => /dent|ortodon|apparecchio/i.test(name) ? 'tooth' : /occhial|lenti\b|ottic|oculist/i.test(name) ? 'glasses' : /farmac|medicin|integrator/i.test(name) ? 'pill' : /analisi|sangue|esam[ei]|vaccin|tampon/i.test(name) ? 'tube' : 'steth'
+export const entryIcon = (name, cat) => { const k = KINDS[cat] ? cat : guessKind(name); return k === 'salute' ? medIcon(name) : k !== 'casa' ? KINDS[k][1] : isTool(name) ? 'tool' : /legna|pellet|bombola/i.test(name) ? 'flame' : 'box' }
 export const singles = (log, q = '') => log.filter(l => !l.thing && (!q || `${l.name} ${l.note || ''}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at)
 // ---- Spese mediche: per chi e riepilogo dell'anno ----
 export const sameWho = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase()

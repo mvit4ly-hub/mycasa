@@ -167,3 +167,7 @@ test('Otto: consigli per pagina', () => {
   assert.equal(t('spesa')[0], 'Manca solo: Pane'); assert.ok(t('spesa').some(x => /Da pagare: Gas/.test(x))); assert.equal(t('famiglia')[0], 'Pia deve leggere un avviso')
   const none = { deadlines: [], meds: [], shopping: [], members: [s.members[0]] }; for (const p of ['scadenze', 'medicine', 'spesa', 'famiglia']) assert.equal(say(p, none).length, 1, p)
 })
+test('icone delle spese mediche', () => {
+  for (const [n, i] of Object.entries({ 'Visita medica': 'steth', Dentista: 'tooth', 'Visita oculista': 'glasses', Farmacia: 'pill', Analisi: 'tube' })) assert.equal(L.entryIcon(n, 'salute'), i, n)
+  assert.equal(L.entryIcon('Occhiali'), 'glasses'); assert.equal(L.KINDS.salute[1], 'cross')
+})
