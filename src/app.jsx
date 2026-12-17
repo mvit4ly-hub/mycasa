@@ -67,7 +67,7 @@ const Head = ({ c, k, title, sub, action, children }) => <PageScene k={k} says={
 
 // ---------- Oggi ----------
 function Oggi({ c }) {
-  const { s, uid, today } = c, [back, setBack] = useState(0)
+  const { s, uid, today } = c
   const open = s.deadlines.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due))
   const alerts = open.filter(d => L.needsAck(d, uid, today))
   const seen = open.filter(d => !L.needsAck(d, uid, today) && L.daysBetween(today, d.due) <= 7)
@@ -96,7 +96,7 @@ function Oggi({ c }) {
       <button class="t-shop" onClick={() => c.go('spesa')}><ShopArt /><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
       <button class="t-med" onClick={() => c.go('medicine')}><MedArt /><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
-    <Speso c={c} back={back} setBack={setBack} />
+    <Speso c={c} />
     <Fold class="tint az" id="confermare" head={<><Icon n="bell" />Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</>}>
       {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={`s-${L.typeOf(d).g}${d.due < today ? ' late' : ''}`}>
         <button class="main" onClick={() => c.open('deadline', d.id)}><Ti n={L.typeOf(d).icon} /><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, today)}{d.amount != null && <>, <b>{L.euro(d.amount)}</b></>}</span></span></button>
@@ -163,14 +163,15 @@ function Monti({ parts, sel, onPick }) {
   </svg>
 }
 // Speso nel mese: il totale, le montagne e una tessera per categoria. Toccando una cima o una tessera si vede la sua parte.
-function Speso({ c, back, setBack }) {
+// Senza `setBack` (nella home) mostra solo il mese corrente
+function Speso({ c, back = 0, setBack }) {
   const [pick, setPick] = useState(null), [y, m] = c.today.split('-').map(Number)
   const key = n => L.ymd(new Date(y, m - 1 - n, 1)).slice(0, 7), x = L.monthSpend(c.s, key(back)), prev = L.monthSpend(c.s, key(back + 1)).total
   const mon = n => L.fmtDate(key(n) + '-01', { month: 'long' }), name = L.fmtDate(key(back) + '-01', { month: 'long', ...(key(back).slice(0, 4) !== c.today.slice(0, 4) ? { year: 'numeric' } : {}) })
   const parts = [...x.parts].sort((a, b) => b.sum - a.sum), sel = parts.find(p => p.k === pick), diff = Math.round((x.total - prev) * 100) / 100
   const move = n => { setBack(back + n); setPick(null) }, pct = n => { const v = n / x.total * 100; return v < 1 ? 'meno dell’1%' : Math.round(v) + '%' }
-  return <section class="tint az speso"><div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => move(1)}><Icon n="prev" /></button>
-    <h2 aria-live="polite">Speso {/^[ao]/.test(name) ? 'ad' : 'a'} {name}</h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => move(-1)}><Icon n="next" /></button></div>
+  return <section class="tint az speso">{!setBack ? <div class="sph solo"><h2>Mese corrente</h2></div> : <div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => move(1)}><Icon n="prev" /></button>
+    <h2 aria-live="polite">Speso {/^[ao]/.test(name) ? 'ad' : 'a'} {name}</h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => move(-1)}><Icon n="next" /></button></div>}
     <div class="mid">{sel ? <><span>{sel.label}</span><strong>{L.euro(sel.sum)}</strong><span>{pct(sel.sum)} del mese</span></> : <><span>In tutto</span><strong>{L.euro(x.total)}</strong><span>{parts.length > 1 ? `La cima più alta: ${parts[0].label}` : '\u00a0'}</span></>}</div>
     <Monti key={back} parts={parts} sel={sel} onPick={k => setPick(pick === k ? null : k)} />
     {x.total > 0 ? <div class="cats">{parts.map(p => <button key={p.k} class={`s-${p.k}`} aria-pressed={sel === p} onClick={() => setPick(sel === p ? null : p.k)}><i><Icon n={SPI[p.k]} s={21} /></i><span>{p.label}<b>{L.euro(p.sum)}</b></span></button>)}</div>

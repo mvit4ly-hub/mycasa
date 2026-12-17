@@ -406,3 +406,4 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 .fold{position:relative}.over section>h2.fold{padding-right:30px}.foldb{position:absolute;inset:-8px -6px -6px -6px;z-index:1;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;border-radius:16px;color:var(--mut)}.foldb svg{flex:none;transition:transform .2s}.foldb[aria-expanded=true] svg{transform:rotate(180deg)}
 .over .shut>h2{margin-bottom:0!important}.over .shut{padding-bottom:16px!important}
 .over .incart.shut .btn.prim{margin-top:14px}
+.sph.solo{min-height:36px}
