@@ -401,3 +401,4 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 .is-simple .toasts{inset:auto 12px 16px}.is-simple .toast{font-size:20px;min-height:64px}.is-simple .toast button{font-size:20px;min-height:52px}
 .tels li,.fam li{display:flex;align-items:center}.tels .main,.fam .main{flex:1;min-width:0}a.ico{color:inherit}
 .sheet form+.sw{margin-top:18px}.sheet .sw+.rs{margin-top:20px}.s-exit{text-align:center}
+.simple .notice{margin-bottom:14px}

@@ -25,9 +25,11 @@ await page.getByRole('button', { name: 'Salta' }).click()
 await page.getByLabel('Il tuo nome').fill('Anna'); await page.getByLabel('Nome della famiglia').fill('Casa'); await page.getByRole('button', { name: 'Inizia' }).click()
 if (api >= 33) ok(await page.getByText('I promemoria sono spenti').count() || (await wait(2), await page.getByText('I promemoria sono spenti').count()), 'senza permesso compare l’avviso')
 await page.locator('nav button').nth(4).click(); await page.getByRole('button', { name: 'Aggiungi numero' }).click(); await page.getByLabel('Di chi è').fill('Medico'); await page.getByLabel('Telefono').fill('06 000 0001'); await page.getByRole('button', { name: 'Salva' }).click()
-await page.getByRole('link', { name: 'Chiama Medico' }).click({ timeout: 6000 }).catch(() => {}); await wait(3) // l'app va sotto: la pagina non naviga
-const top = () => sh('dumpsys activity activities | grep -E "ResumedActivity" | head -3')
-ok(/dialer|telecom|contacts|resolver/i.test(top()), 'il tasto Chiama apre il tastierino del telefono: ' + top().split('\n')[0].trim()); ok(/mCallState=0/.test(sh('dumpsys telephony.registry | grep mCallState | head -1')), 'nessuna chiamata parte da sola')
+const top = () => sh('dumpsys activity activities | grep -E "ResumedActivity" | head -3'), state = () => (sh('dumpsys telephony.registry').match(/mCallState=(\d)/) || [])[1]
+// Numero finto: sul telefono virtuale la chiamata è simulata e non esce
+await page.getByRole('link', { name: 'Chiama Medico' }).click(); ok(await tap(/permission_allow_button"/), 'la prima volta Android chiede il permesso per le chiamate')
+for (let i = 0; i < 12 && state() === '0'; i++) await wait(1)
+ok(state() === '2', 'la chiamata parte da sola, stato ' + state()); sh('input keyevent KEYCODE_ENDCALL'); await wait(3); ok(state() === '0', 'chiamata chiusa')
 for (let i = 0; i < 4 && !top().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1.5) }
 ok(top().includes(PKG), 'dopo la telefonata si torna nell’app')
 const shot = (await device.screenshot()).length; ok(shot > 40000, `la pagina è ancora lì, non vuota (${shot} byte)`)
