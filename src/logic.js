@@ -306,3 +306,52 @@ export function planNotifications({ deadlines, meds, medlog, things = [], thingl
   // Android accetta al massimo 500 sveglie per app
   return [...dl.filter(n => n.at > now), ...ml.filter(n => n.at > now).slice(0, 350)].map(n => ({ ...n, id: hash(n.key) }))
 }
+
+// ---- Otto nelle altre pagine ---- consigli su quello che si sta guardando: [testo, scheda o pagina, dato della scheda]
+export function pageSays(page, { s, uid, me, today, hm, edit }) {
+  const out = [], short = t => t.length > 22 ? t.slice(0, 21).trim() + '…' : t, add = (t, to, data) => out.push([t, to, data])
+  const inDays = n => n === 0 ? 'oggi' : n === 1 ? 'domani' : `tra ${n} giorni`, cost = d => d.amount ? `, ${euro(d.amount)}` : ''
+  const open = s.deadlines.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)), over = open.filter(d => d.due < today), next = open.filter(d => d.due >= today)
+  const doses = dosesFor(s.meds, s.medlog, today), todo = doses.filter(x => !x.log), late = todo.filter(x => x.time < hm), coming = todo.filter(x => x.time >= hm)
+  const whose = m => m.who && !sameItem(m.who, me) ? ` per ${short(m.who)}` : ''
+  const low = s.meds.map(m => [m, stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
+  const miss = s.shopping.filter(i => i.status === 'manca'), cart = s.shopping.filter(i => i.status === 'carrello'), pharm = miss.filter(i => i.cat === 'Farmacia')
+  const listed = m => s.shopping.some(i => i.status !== 'dispensa' && sameItem(i.name, m.name))
+  if (page === 'scadenze') {
+    if (over.length) add(over.length === 1 ? `Da pagare: ${short(over[0].title)}${cost(over[0])}. È in ritardo!` : `${over.length} cose in ritardo, la prima è ${short(over[0].title)}`, 'deadline', over[0].id)
+    for (const d of next.filter(d => daysBetween(today, d.due) <= 14).slice(0, 2)) add(`${short(d.title)} scade ${inDays(daysBetween(today, d.due))}${cost(d)}`, 'deadline', d.id)
+    for (const t of s.things.filter(t => thingInfo(t, s.thinglog, today).soon).slice(0, 1)) add(isService(t) ? `È quasi ora: ${short(t.name)}` : `Sta per finire: ${short(t.name)}?`, 'thing', t.id)
+    const sum = r2(next.filter(d => daysBetween(today, d.due) <= 30).reduce((n, d) => n + (d.amount || 0), 0)), spent = monthSpend(s, today.slice(0, 7)).total
+    if (sum) add(`Tieni da parte ${euro(sum)} per i prossimi 30 giorni`)
+    if (spent) add(`Questo mese avete speso ${euro(spent)}`)
+    if (!open.length) add(edit ? 'Nessuna scadenza: aggiungi la prima bolletta!' : 'Niente da pagare, bau!', edit ? 'editDeadline' : null)
+  }
+  if (page === 'medicine') {
+    for (const x of late.slice(0, 2)) add(`${short(x.med.name)} delle ${x.time}${whose(x.med)}: non è segnata`)
+    if (coming.length) add(`Prossima alle ${coming[0].time}: ${short(coming[0].med.name)}${whose(coming[0].med)}`)
+    for (const [m, st] of low.slice(0, 2)) add(st.left ? `${short(m.name)}: ne restano ${num(st.left)}${listed(m) ? ', è già in lista' : ', ricordati di comprarla'}` : `${short(m.name)}: è finita${listed(m) ? ', è già in lista' : '!'}`, edit ? 'refill' : null, m.id)
+    if (doses.length && !todo.length) add('Per oggi tutte prese, bravi!')
+    if (!doses.length) add(s.meds.length ? 'Oggi niente medicine, bau!' : edit ? 'Aggiungi una medicina: ci penso io a ricordarla' : 'Nessuna medicina, bau!', !s.meds.length && edit ? 'editMed' : null)
+  }
+  if (page === 'spesa') {
+    const who = s.shopper && s.shopper.by !== uid && s.members.find(m => m.id === s.shopper.by)?.name
+    if (cart.length && !miss.length) add('Preso tutto? Chiudi la spesa!', 'close')
+    if (who && miss.length) add(`${short(who)} fa la spesa: manca qualcosa?`)
+    if (pharm.length) add(pharm.length === 1 ? `In farmacia: ${short(pharm[0].name)}` : `In farmacia ci sono ${pharm.length} cose da prendere`)
+    if (miss.length) add(miss.length === 1 ? `Manca solo: ${short(miss[0].name)}` : `Mancano ${miss.length} cose da comprare`)
+    for (const [m] of low.filter(([m]) => !listed(m)).slice(0, 1)) add(`Sta finendo ${short(m.name)}${edit ? ': mettila in lista!' : ''}`, 'medicine')
+    if (!miss.length && !cart.length) add('Lista vuota. E i miei croccantini?')
+  }
+  if (page === 'famiglia') {
+    for (const m of s.members) {
+      const n = open.filter(d => needsAck(d, m.id, today)).length
+      if (n) add(m.id === uid ? `Hai ${n === 1 ? 'un avviso' : n + ' avvisi'} da leggere` : `${short(m.name)} deve leggere ${n === 1 ? 'un avviso' : n + ' avvisi'}`, m.id === uid ? 'oggi' : null)
+    }
+    if (s.members.length === 1) add(edit ? 'Aggiungi chi vive con te!' : 'Siamo in due: tu e io!', edit ? 'invite' : null)
+    else add(`Siete in ${s.members.length}, più io che faccio la guardia!`)
+  }
+  // In fondo, la cosa urgente di un'altra pagina
+  if (page !== 'medicine' && late.length) add(late.length === 1 ? `Non è segnata: ${short(late[0].med.name)} delle ${late[0].time}` : `${late.length} medicine di oggi non sono segnate`, 'medicine')
+  if (page !== 'scadenze' && over.length) add(`Da pagare: ${short(over[0].title)}, è in ritardo`, 'scadenze')
+  return out
+}

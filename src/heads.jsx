@@ -41,7 +41,7 @@ const Famiglia = <>
 </>
 const ART = { scadenze: Conti, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }
 // `action`: [testo, cosa fa, icona, etichetta per chi usa la lettura schermo]
-export const PageScene = ({ k, name, children }) => <div class="sky pagina"><Clouds n={3} />{children}
+export const PageScene = ({ k, says, onTap, children }) => <div class="sky pagina"><Clouds n={3} />{children}
   <svg class="hill far" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C70 10 130 20 200 46S340 70 400 22V90H0z" /></svg>
   <svg class="hill near" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C90 4 180 20 250 28S360 30 400 14V70H0z" /></svg>
-  <svg class="house" viewBox="-5 -2 245 172" aria-hidden="true">{ART[k]}</svg>{k === 'famiglia' && <Dog name={name} />}</div>
+  <svg class="house" viewBox="-5 -2 245 172" aria-hidden="true">{ART[k]}</svg><Dog page={k} says={says} onTap={onTap} /></div>

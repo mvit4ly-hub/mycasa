@@ -9,15 +9,17 @@ export const Clouds = ({ n }) => [[2, 84, 82, 0], [25, 106, 60, 1], [76, 124, 70
 
 // Otto, il cagnolino: corre dentro, si siede, saluta e riparte. Due disegni che si alternano.
 // A ogni giro saluta e poi dice un messaggio diverso, partendo dal più importante.
-export function Dog({ name, says, onTap }) {
+const turn = {} // a che punto è il giro dei messaggi in ogni pagina
+export function Dog({ name, says, onTap, page }) {
   // La prima volta su ogni telefono si presenta
   const [met, setMet] = useState(() => { try { return !!localStorage.getItem('mycasa-otto') } catch { return true } })
-  const [n, setN] = useState(0), m = says?.length ? says[n % says.length] : null
-  return <div class={'dog' + (m ? ' talks' : '')} aria-hidden="true" onAnimationIteration={e => {
+  const [n, setN] = useState(() => page ? turn[page] || 0 : 0), m = says?.length ? says[n % says.length] : null
+  if (page) turn[page] = n + 1 // tornando qui, il consiglio dopo
+  return <div class={'dog' + (m ? ' talks' : '') + (page ? ' giro' : '')} aria-hidden="true" onAnimationIteration={e => {
     if (e.animationName !== 'dog') return
     setN(n + 1)
     if (says && !met) { setMet(true); try { localStorage.setItem('mycasa-otto', '1') } catch {} }
-  }} onClick={() => m && onTap?.(m[1])}>
+  }} onClick={() => m && onTap?.(m[1], m[2])}>
   <svg class="d-run" viewBox="0 0 94 60"><g class="d-hop">
     <path class="d-tail" d="M15 27q-13-4-9-17" fill="none" stroke="#d98f45" stroke-width="7" stroke-linecap="round" />
     <g stroke="#c97f3a" stroke-width="7" stroke-linecap="round"><path class="lg a" d="M22 38v15" /><path class="lg b" d="M52 38v15" /></g>
@@ -37,7 +39,7 @@ export function Dog({ name, says, onTap }) {
       <g class="d-eye" fill="#1c2547"><circle cx="33" cy="20" r="2.9" /><circle cx="49" cy="20" r="2.9" /></g></g>
     <path d="M28 43q13 8 26 0" fill="none" stroke="#2848c4" stroke-width="5.5" stroke-linecap="round" /><circle cx="41" cy="52" r="6.5" fill="#ffd62e" /><circle cx="41" cy="52" r="3" fill="none" stroke="#1c2547" stroke-width="1.9" />
   </svg>
-  <span class="d-say">{!says ? 'Ciao, sono Otto!' : !met ? (name ? `Ciao ${name}, sono Otto!` : 'Ciao, sono Otto!') : name ? `Ciao ${name}!` : 'Ciao!'}</span>
+  {!page && <span class="d-say">{!says ? 'Ciao, sono Otto!' : !met ? (name ? `Ciao ${name}, sono Otto!` : 'Ciao, sono Otto!') : name ? `Ciao ${name}!` : 'Ciao!'}</span>}
   {m && <span class="d-say d-two">{m[0]}</span>}
   </div>
 }

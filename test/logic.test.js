@@ -157,3 +157,13 @@ test('supermercato nel registro e nei totali', () => {
   assert.equal(L.guessKind('Supermercato'), 'spesa'); assert.equal(L.entryIcon('Macelleria'), 'cart')
   assert.deepEqual(L.monthSpend({ deadlines: [], fuel: [], thinglog: [{ cat: 'spesa', name: 'Supermercato', date: '2026-12-01', price: 50 }] }, '2026-12').parts.map(p => [p.k, p.sum]), [['spesa', 50]])
 })
+test('Otto: consigli per pagina', () => {
+  const s = { members: [{ id: 'a', name: 'Anna' }, { id: 'p', name: 'Pia' }], things: [], thinglog: [], fuel: [], cars: [], shopper: null, medlog: [],
+    deadlines: [{ id: 'g', type: 'gas', title: 'Gas', amount: 50, due: '2026-12-15', done: null, acks: { a: 1 } }, { id: 'l', type: 'luce', title: 'Luce', amount: 30, due: '2026-12-18', done: null, acks: { a: 1, p: 1 } }],
+    meds: [{ id: 'm', name: 'Vitamina', who: 'Pia', times: ['08:00', '20:00'], from: '2026-12-01', left: 2, per: 1, low: 5 }], shopping: [{ name: 'Pane', status: 'manca', cat: 'Forno' }] }
+  const say = (p, x = {}) => L.pageSays(p, { s: { ...s, ...x }, uid: 'a', me: 'Anna', today: '2026-12-17', hm: '13:00', edit: true }), t = p => say(p).map(m => m[0])
+  assert.match(t('scadenze')[0], /Gas, 50,00\s€\. È in ritardo/); assert.match(t('scadenze')[1], /Luce scade domani/); assert.deepEqual(say('scadenze')[0].slice(1), ['deadline', 'g'])
+  assert.equal(t('medicine')[0], 'Vitamina delle 08:00 per Pia: non è segnata'); assert.match(t('medicine')[1], /alle 20:00/); assert.match(t('medicine')[2], /ne restano 2, ricordati/)
+  assert.equal(t('spesa')[0], 'Manca solo: Pane'); assert.ok(t('spesa').some(x => /Da pagare: Gas/.test(x))); assert.equal(t('famiglia')[0], 'Pia deve leggere un avviso')
+  const none = { deadlines: [], meds: [], shopping: [], members: [s.members[0]] }; for (const p of ['scadenze', 'medicine', 'spesa', 'famiglia']) assert.equal(say(p, none).length, 1, p)
+})

@@ -55,7 +55,9 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   </div>
 }
 
-const Head = ({ k, title, sub, action, name, children }) => <PageScene k={k} name={name}><header class="hi"><div class="hd"><h1>{title}</h1>
+// Otto: toccandolo si apre la cosa di cui parla
+const Head = ({ c, k, title, sub, action, children }) => <PageScene k={k} says={L.pageSays(k, { s: c.s, uid: c.uid, me: c.me.name, today: c.today, hm: c.hm, edit: c.can.edit })}
+  onTap={(to, data) => to && (TABS.some(t => t[0] === to) ? c.go(to) : c.open(to, data))}><header class="hi"><div class="hd"><h1>{title}</h1>
   {action && <button class="add" aria-label={action[3]} onClick={action[1]}><Icon n={action[2] || 'plus'} s={20} />{action[0]}</button>}</div>{sub && <p>{sub}</p>}{children}</header></PageScene>
 
 // ---------- Oggi ----------
@@ -171,7 +173,7 @@ function Scadenze({ c }) {
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
   const year = today.slice(0, 4), spent = done.filter(d => L.ymd(new Date(d.done)).startsWith(year)).reduce((t, d) => t + (d.amount || 0), 0)
   return <>
-    <Head k="scadenze" title="Conti e scadenze" sub={sub} />
+    <Head c={c} k="scadenze" title="Conti e scadenze" sub={sub} />
     <div class="over">
     <div class="tools"><div class="quick"><input type="search" placeholder="Cerca bolletta" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi</button>}</div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
@@ -441,7 +443,7 @@ function Medicine({ c }) {
   const found = s.meds.filter(m => !f || `${m.name} ${m.who || ''} ${m.note || ''}`.toLowerCase().includes(f))
   const week = [...Array(7)].map((_, i) => L.addDays(today, i - 6))
   return <>
-    <Head k="medicine" title="Promemoria medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
+    <Head c={c} k="medicine" title="Promemoria medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
     {(c.can.edit || s.meds.length > 0) && <div class="quick">{s.meds.length > 0 && <input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} onInput={e => setQ(e.target.value)} />}{c.can.edit && <button class="btn prim" onClick={() => c.open('editMed')}><Icon n="plus" s={20} />{s.meds.length ? 'Aggiungi' : 'Aggiungi una medicina'}</button>}</div>}
     {c.notice?.()}
@@ -553,7 +555,7 @@ function Spesa({ c }) {
     <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} onClick={() => tick(i)}><Icon n="check" /></button>
     <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : <><span>{i.cat === 'Farmacia' ? `Aggiunto da ${c.by(i.by)}` : i.cat}</span>{i.note && <span class="nt">{i.note}</span>}</>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
   return <>
-    <Head k="spesa" title="Lista della spesa" sub={!total ? 'Lista vuota' : `${!fresh ? 'Nel carrello' : fresh.by === uid ? 'Stai facendo la spesa:' : `${c.name(fresh.by)} fa la spesa:`} ${cart.length} di ${total}`}>
+    <Head c={c} k="spesa" title="Lista della spesa" sub={!total ? 'Lista vuota' : `${!fresh ? 'Nel carrello' : fresh.by === uid ? 'Stai facendo la spesa:' : `${c.name(fresh.by)} fa la spesa:`} ${cart.length} di ${total}`}>
       {total > 0 && <div class="bar"><i style={{ width: `${cart.length / total * 100}%` }} /></div>}
       {fresh?.by === uid ? <button class="add" onClick={() => c.write([{ op: 'set', col: 'shopper', data: null }])}><Icon n="x" s={20} />Smetti</button>
         : !fresh && total > 0 && <button class="add" aria-label="Vado io a fare la spesa" onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" s={20} />Vado io</button>}
@@ -617,7 +619,7 @@ const admins = c => c.s.members.filter(m => m.role === 'completo').length
 function Famiglia({ c }) {
   const inv = c.s.family.invites || []
   return <>
-    <Head k="famiglia" name={c.me.name.length < 10 ? c.me.name : ''} title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
+    <Head c={c} k="famiglia" title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
     <div class="over">
     <section class="tint"><h2><Icon n="users" />Chi c’è<span>{c.s.members.length}</span></h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.roleOf(m.role)].label}</span></span></button></li>)}</ul></section>
     {c.can.edit && inv.length > 0 && <section class="tint"><h2><Icon n="mail" />Inviti aperti<span>{inv.length}</span></h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.roleOf(i.role)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}

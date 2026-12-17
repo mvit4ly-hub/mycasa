@@ -330,3 +330,6 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .toast{max-width:100%;box-sizing:border-box}.toast span{flex:1;min-width:0}.toast button{flex:none;margin-right:0}.rg .alerts+.rows{border-radius:0!important}
 .tools .quick{padding:0}.quick input{min-width:0;flex:1}.quick .btn:only-child{flex:1}
 .hi>.add{margin-top:12px}
+/* Otto in giro per le pagine: si siede e dà subito il consiglio */
+.giro .d-two{animation-name:d-giro}@keyframes d-giro{0%,7%{opacity:0;transform:scale(.4)}8.4%,31.5%{opacity:1;transform:none}32.7%,100%{opacity:0;transform:scale(.6)}}
+.tab-spesa .giro .d-two{left:62px;bottom:30px}
