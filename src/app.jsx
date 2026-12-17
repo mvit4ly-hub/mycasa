@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'preact/hooks'
 import { Icon, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
 import { ART } from './heads.jsx'
+import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
 
@@ -20,6 +21,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }, [])
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), toast.undo ? 7000 : 4000); return () => clearTimeout(t) } }, [toast])
   useEffect(() => { main.current?.scrollTo(0, 0) }, [tab])
+  const weather = useWeather(s?.family, !!store.sample)
   // Tasto indietro di Android
   if (back) back.current = () => sheet ? (setSheet(null), true) : tab !== 'oggi' ? (setTab('oggi'), true) : false
 
@@ -32,14 +34,15 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
     if (text) say(text, undo && (() => { write(undo); setToast(null) }))
   }
   const c = {
-    s, me, uid, slot, notice: Notice && (() => <Notice say={say} />), can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
+    // Dentro Claude la pagina non può chiamare altri siti: lì il meteo c'è solo di esempio
+    s, me, uid, slot, weather, canWx: !window.claude && !store.sample, notice: Notice && (() => <Notice say={say} />), can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
     write, say, go: setTab, open: (kind, data) => setSheet({ kind, data }), close: () => setSheet(null),
     by: id => id === uid ? 'te' : c.name(id),
     name: id => id === uid ? 'Tu' : s.members.find(m => m.id === id)?.name || 'Ex familiare',
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, newThing: NewThing }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, newThing: NewThing, weather: WeatherSheet, place: PlaceSheet }[sheet.kind]
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
@@ -67,13 +70,16 @@ function Oggi({ c }) {
   const miss = s.shopping.filter(i => i.status === 'manca').length
   const day = L.fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
   const hour = +c.hm.slice(0, 2), next = open[0], taken = doses.filter(x => x.log).length
+  const w = c.weather
   // Nella home, più in alto se qualcosa sta per finire
   const soon = s.things.some(t => L.thingInfo(t, s.thinglog, today).soon)
   const reg = s.things.length > 0 && <section class="tint az"><h2><Icon n="book" />Registro di casa</h2><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></section>
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
-    <Scene hour={hour}><header class="hi"><p>{day[0].toUpperCase() + day.slice(1)}</p><h1>{greet(hour)}, {c.me.name}</h1></header></Scene>
+    <Scene hour={hour} wx={w && kindOf(w.code)}><header class="hi"><div class="hd"><p>{day[0].toUpperCase() + day.slice(1)}</p>
+      {w ? <button class="wx" onClick={() => c.open('weather')} aria-label={`Meteo: ${wordOf(w.code)}, ${w.temp} gradi. Apri le previsioni`}><Wx code={w.code} night={hour < 6 || hour >= 19} /><b>{w.temp}°</b></button>
+        : c.canWx && c.can.edit && s.family.lat == null && <button class="wx add" onClick={() => c.open('place')}><Icon n="plus" s={17} />Meteo</button>}</div><h1>{greet(hour)}, {c.me.name}</h1></header></Scene>
     <div class="over">
     {c.notice?.()}
     <div class="tiles">
@@ -465,6 +471,36 @@ function InviteSheet({ c }) {
     <button class="btn prim wide">Aggiungi familiare</button></form></Sheet>
   return <Sheet title="Invita un familiare" onClose={c.close}>{code ? <div class="made"><p>Manda questo codice a chi vuoi invitare. Lo scrive nell’app dopo aver creato il suo accesso.</p><output class="code">{code}</output><p class="hint">Vale una volta sola, per 7 giorni.</p><button class="btn prim wide" onClick={copy}>Copia codice</button></div>
     : <><fieldset class="rs"><legend>Che accesso gli dai?</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'inv' + c.uid} checked={role === k} onChange={() => setRole(k)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}</fieldset><button class="btn prim wide" disabled={busy} onClick={make}>Crea codice di invito</button></>}</Sheet>
+}
+const wday = (d, today) => d === today ? 'Oggi' : d === L.addDays(today, 1) ? 'Domani' : L.fmtDate(d, { weekday: 'long' }).replace(/^./, x => x.toUpperCase())
+function WeatherSheet({ c }) {
+  const w = c.weather, f = c.s.family
+  useEffect(() => { if (!w) c.close() }, [!w])
+  if (!w) return null
+  const days = w.days.filter(d => d.date >= c.today), t = days[0]
+  return <Sheet title={w.sample ? 'Meteo di esempio' : f.place} onClose={c.close}>
+    <div class="now"><Wx code={w.code} s={74} /><div><strong>{w.temp}°</strong><span>{wordOf(w.code)}{t && `, da ${t.min}° a ${t.max}°`}</span></div></div>
+    {t?.rain >= 40 && <p class="umb">Oggi può piovere: probabilità {t.rain}%.</p>}
+    <ul class="fore">{days.map(d => <li key={d.date}><span>{wday(d.date, c.today)}</span><Wx code={d.code} s={34} /><small>{d.rain >= 20 ? d.rain + '%' : ''}</small><span class="mm">{d.min}° <b>{d.max}°</b></span></li>)}</ul>
+    <p class="hint">Dati <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a>. La percentuale è la probabilità di pioggia.</p>
+    {c.can.edit && !w.sample && <button class="btn wide" onClick={() => c.open('place')}>Cambia comune</button>}
+  </Sheet>
+}
+function PlaceSheet({ c }) {
+  const [q, setQ] = useState(''), [list, setList] = useState(null), [msg, setMsg] = useState('')
+  const find = async e => {
+    e.preventDefault(); if (q.trim().length < 2) return
+    setMsg('Cerco…'); setList(null)
+    try { const r = await findPlaces(q.trim()); setList(r); setMsg(r.length ? '' : 'Nessun comune trovato. Controlla come è scritto.') } catch { setMsg('Non riesco a cercare. Controlla la connessione e riprova.') }
+  }
+  const pick = p => { c.write([{ op: 'patch', col: 'family', data: { place: p.name, lat: p.lat, lon: p.lon } }], `Meteo di ${p.name}`); c.close() }
+  return <Sheet title="Meteo di casa" onClose={c.close}><form onSubmit={find}>
+    <Field label="In che comune abiti?" hint="Lo vedono tutti i familiari. Non serve la posizione del telefono.">{id => <input id={id} data-focus value={q} maxLength={60} enterkeyhint="search" onInput={e => setQ(e.target.value)} />}</Field>
+    <button class="btn prim wide" disabled={q.trim().length < 2}>Cerca</button></form>
+    {msg && <p class="hint" role="status">{msg}</p>}
+    {list?.length > 0 && <ul class="places">{list.map(p => <li key={p.id}><button class="main" onClick={() => pick(p)}><span class="tx"><strong>{p.name}</strong><span>{p.area}</span></span><Icon n="next" s={18} /></button></li>)}</ul>}
+    {c.s.family.lat != null && <button class="btn danger wide" onClick={() => { c.write([{ op: 'patch', col: 'family', data: { place: null, lat: null, lon: null } }], 'Meteo tolto'); c.close() }}>Togli il meteo</button>}
+  </Sheet>
 }
 function RenameSheet({ c }) {
   const [n, set] = useState(c.s.family.name)

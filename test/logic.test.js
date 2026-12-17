@@ -104,3 +104,11 @@ test('registro: durata media della bombola', () => {
   const n = L.planNotifications({ deadlines: [], meds: [], medlog: [], things: [t], thinglog: i.all }, 'u', new Date(2026, 11, 17))
   assert.equal(L.ymd(n[0].at), '2027-02-02')
 })
+test('meteo: codici e risposta', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../src/weather.jsx', import.meta.url), 'utf8')
+  const pure = src.slice(src.indexOf('export const kindOf'), src.indexOf('const read =')) + src.slice(src.indexOf('export const parse'), src.indexOf('const sample'))
+  const m = await import('data:text/javascript,' + encodeURIComponent(pure))
+  for (const [c, k] of [[0, 'sole'], [2, 'poco'], [3, 'nuvole'], [45, 'nebbia'], [61, 'pioggia'], [75, 'neve'], [80, 'pioggia'], [86, 'neve'], [95, 'temporale']]) assert.equal(m.kindOf(c), k)
+  const w = m.parse({ current: { temperature_2m: 8.6, weather_code: 61 }, daily: { time: ['2026-12-17'], weather_code: [61], temperature_2m_max: [11.4], temperature_2m_min: [-0.4], precipitation_probability_max: [80] } })
+  assert.equal(w.temp, 9); assert.equal(String(w.days[0].min + 0), '0'); assert.equal(w.days[0].rain, 80)
+})

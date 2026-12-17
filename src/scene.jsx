@@ -3,11 +3,16 @@ export const partOf = h => h < 6 ? 'notte' : h < 11 ? 'mattina' : h < 17 ? 'gior
 export const greet = h => h < 5 ? 'Buonanotte' : h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'
 const STARS = [[5, 46], [14, 62], [37, 44], [45, 60], [53, 40], [66, 43], [84, 9], [93, 22], [90, 44], [73, 8]]
 
-export function Scene({ hour, children, big }) {
+const Clouds = ({ n }) => [[2, 84, 82, 0], [25, 106, 60, 1], [76, 124, 70, 2]].slice(0, n).map(([x, y, w, i]) =>
+  <svg key={i} class={'cl c' + i} style={{ left: x + '%', bottom: y + 'px', width: w + 'px' }} viewBox="0 0 92 46" aria-hidden="true"><path d="M20 44a17 17 0 0 1 1-34A25 25 0 0 1 68 14a15 15 0 0 1 4 30z" fill="#fff" /></svg>)
+
+export function Scene({ hour, children, big, wx }) {
   const p = partOf(hour), dark = p === 'sera' || p === 'notte', win = dark ? '#ffdf6b' : '#bfe3ff'
-  return <div class={`sky ${p}${big ? ' tall' : ''}`}>
-    {p === 'notte' && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
-    <i class="sun" aria-hidden="true" />
+  return <div class={`sky ${p}${big ? ' tall' : ''}${wx ? ' w-' + wx : ''}`}>
+    {p === 'notte' && (!wx || wx === 'sole' || wx === 'poco') && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
+    {(!wx || wx === 'sole' || wx === 'poco') && <i class="sun" aria-hidden="true" />}
+    {wx && wx !== 'sole' && <Clouds n={wx === 'poco' ? 1 : 3} />}
+    {(wx === 'pioggia' || wx === 'temporale' || wx === 'neve') && <i class="fall" aria-hidden="true" />}
     {children}
     <svg class="hill far" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C70 10 130 20 200 46S340 70 400 22V90H0z" /></svg>
     <svg class="hill near" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C90 4 180 20 250 28S360 30 400 14V70H0z" /></svg>

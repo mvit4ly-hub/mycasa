@@ -108,3 +108,8 @@ test('registro: tutti segnano la bombola, solo completo crea le voci', async () 
   await ok(deleteDoc(F('pia', 'thinglog', 'gas_1')))
   await no(getDoc(F('x', 'thinglog', 'gas_1')))
 })
+test('comune del meteo: lo sceglie solo chi ha accesso completo', async () => {
+  await ok(updateDoc(F('marta'), { place: 'Roma', lat: 41.89, lon: 12.51 }))
+  await no(updateDoc(F('pia'), { place: 'Milano' }))
+  await no(updateDoc(F('marta'), { owner: 'x' }))
+})

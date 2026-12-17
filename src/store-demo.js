@@ -57,7 +57,7 @@ export function applyOp(s, { op, col, id, data, field, by }) {
   }) }
 }
 
-export const demoStore = () => browserStore(KEY, seed)
+export const demoStore = () => ({ ...browserStore(KEY, seed), sample: true })
 // Dati solo su questo telefono, finché non si collega Firebase
 export const phoneStore = () => ({ ...browserStore('dicasa-telefono', () => ({ family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], things: [], thinglog: [], shopper: null })), local: true })
 function browserStore(KEY, seed) {

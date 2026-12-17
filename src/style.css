@@ -230,3 +230,14 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 /* Avviso quando le sveglie non possono suonare */
 .notice{margin:0 18px 14px;padding:14px 16px;border-radius:22px;background:#ffd62e;color:#141a33;display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.35}.notice p{flex:1}.notice strong{display:block;font-size:17px;margin-bottom:2px}.over .notice .btn{flex:none;background:#141a33;color:#fff;border:0}.acts .notice{margin:0}
+
+/* Meteo nella testata */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:-6px}.wx{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 10px;border-radius:22px;background:rgb(12 22 66/.34);color:#fff}.wx b{font:700 21px Familjen,sans-serif}.wx.add{font-weight:600;font-size:15px;gap:4px}
+.cl{position:absolute;opacity:.92;animation:cl 9s ease-in-out infinite alternate}.c1{animation-duration:13s;opacity:.78}.c2{animation-duration:11s;opacity:.85}@keyframes cl{to{transform:translateX(14px)}}
+.notte .cl,.sera .cl{filter:brightness(.72)}:is(.w-pioggia,.w-temporale) .cl{filter:brightness(.82)}.notte:is(.w-pioggia,.w-temporale) .cl{filter:brightness(.55)}
+:is(.mattina,.giorno):is(.w-nuvole,.w-nebbia,.w-neve){background:linear-gradient(#4a6da8 34%,#c3d3e6)}:is(.mattina,.giorno):is(.w-pioggia,.w-temporale){background:linear-gradient(#40587f 34%,#95a9c4)}.sera:is(.w-pioggia,.w-temporale,.w-nuvole){background:linear-gradient(#2f2c66 34%,#8d6f95)}
+.fall{position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 13px,rgb(255 255 255/.34) 13px 14.5px,transparent 14.5px 27px);mask:repeating-linear-gradient(10deg,#000 0 11px,transparent 11px 25px);animation:fa .7s linear infinite}@keyframes fa{to{transform:translate(-4px,25px)}}
+.w-neve .fall{background:radial-gradient(circle,#fff 1.8px,transparent 2.4px) 0 0/26px 30px,radial-gradient(circle,#fff 1.3px,transparent 1.9px) 13px 15px/26px 30px;mask:none;inset:-30px 0 0;animation:sn 3.4s linear infinite}@keyframes sn{to{transform:translate(6px,30px)}}
+.now{display:flex;align-items:center;gap:16px;margin:4px 0 14px}.now strong{display:block;font:700 52px/1 Familjen,sans-serif}.now span{color:var(--mut)}.umb{background:var(--soft);border-radius:16px;padding:12px 15px;font-weight:600;margin-bottom:12px}
+.fore li{display:grid;grid-template-columns:1fr 34px 46px 92px;align-items:center;gap:8px;min-height:52px}.fore li+li,.places li+li{border-top:1px solid var(--line)}.fore small{color:light-dark(#1f66b8,#8cc4ff);font-weight:600;font-size:14px}.mm{text-align:right;color:var(--mut)}.mm b{color:var(--ink);display:inline-block;min-width:36px}.now svg,.fore svg{background:light-dark(#4d7fd6,#2a3a6b);border-radius:30%;padding:3px}
+.places{margin:12px 0}.places+.btn,.fore~.btn{margin-top:14px}.hint a{color:var(--act)}
