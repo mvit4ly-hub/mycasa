@@ -46,7 +46,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
   if (me.simple) return <div class="app is-simple"><div class="shell"><Simple c={c} toggle={x => toggleDose(c, x)} /></div>
     <div class="toasts" role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div></div>
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
@@ -545,7 +545,9 @@ function Spesa({ c }) {
   const miss = s.shopping.filter(i => i.status === 'manca'), cart = s.shopping.filter(i => i.status === 'carrello')
   const pharm = miss.filter(i => i.cat === 'Farmacia'), food = miss.filter(i => i.cat !== 'Farmacia')
   const old = s.shopping.filter(i => i.status === 'dispensa').sort((a, b) => b.at - a.at)
-  const f = text.trim().toLowerCase(), again = old.filter(i => !f || i.name.toLowerCase().includes(f)).slice(0, 10)
+  const f = text.trim().toLowerCase(), busy = n => s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n))
+  // Mentre si scrive: suggerimenti da quello già comprato e dalla lista predefinita
+  const again = f.length < 2 ? [] : [...old, ...L.usualOf(s.family).filter(u => !old.some(i => L.sameItem(i.name, u.name)))].filter(i => i.name.toLowerCase().includes(f) && !busy(i.name)).slice(0, 8)
   const total = miss.length + cart.length
   const fresh = s.shopper && Date.now() - s.shopper.at < 6 * 36e5 ? s.shopper : null
   const patch = (i, data, msg) => c.write([{ op: 'patch', col: 'shopping', id: i.id, data }], msg)
@@ -576,7 +578,8 @@ function Spesa({ c }) {
     </Head>
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
-    {c.can.edit && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText(''); setFold(i.cat === 'Farmacia' ? 'farmacia' : 'negozio', true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
+    {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(i.cat === 'Farmacia' ? 'farmacia' : 'negozio', true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
+    {c.can.edit && <div class="usual"><button class="btn" onClick={() => c.open('usual')}><Icon n="list" s={20} />Scegli dalla lista predefinita</button></div>}
     {pharm.length > 0 && <Fold class="incart todo pharm" id="farmacia" head={<><Icon n="pill" />In Farmacia<span>{pharm.length}</span></>}><ul class="shopl">{pharm.sort((a, b) => a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
     {food.length > 0 && <Fold class="incart todo" id="negozio" head={<><Icon n="store" />In Negozio<span>{food.length}</span></>}><ul class="shopl">{food.sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
     {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
@@ -585,7 +588,39 @@ function Spesa({ c }) {
     </div>
   </>
 }
-// Chiudere la spesa: il totale dello scontrino è facoltativo e finisce nel Spese generali
+// Lista predefinita: si toccano i prodotti che servono e si aggiungono tutti insieme. È della famiglia e si può cambiare.
+function UsualSheet({ c }) {
+  const list = L.usualOf(c.s.family), [sel, setSel] = useKeep(c.slot + '.scelti', []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
+  const there = n => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n)), picked = list.filter(x => sel.includes(x.name) && !there(x.name))
+  const shown = list.filter(x => !f || x.name.toLowerCase().includes(f.toLowerCase())), groups = L.CATS.map(k => [k, shown.filter(x => x.cat === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length)
+  const put = (usual, msg) => c.write([{ op: 'patch', col: 'family', data: { usual } }], msg, [{ op: 'patch', col: 'family', data: { usual: c.s.family.usual || null } }])
+  const create = () => { const name = f[0].toUpperCase() + f.slice(1), cat = L.guessCat(name); put([...list, { name, cat }], `${name} aggiunto in ${cat}`); if (!edit) setSel([...sel, name]); setQ('') }
+  const add = () => {
+    const ops = L.shopOps(c.s.shopping, picked, c.uid, newId), back = ops.map(o => { const x = c.s.shopping.find(i => i.id === o.id); return x ? { op: 'set', col: 'shopping', id: o.id, data: x } : { op: 'del', col: 'shopping', id: o.id } })
+    for (const x of picked) setFold(x.cat === 'Farmacia' ? 'farmacia' : 'negozio', true)
+    c.close(); c.write(ops, picked.length === 1 ? `${picked[0].name} aggiunto alla spesa` : `${picked.length} prodotti aggiunti alla spesa`, back)
+  }
+  const save = e => {
+    e.preventDefault(); const name = form.name.trim(); if (!name) return setForm({ ...form, err: 'Scrivi il nome del prodotto.' })
+    if (list.some(x => x.name !== form.was && L.sameItem(x.name, name))) return setForm({ ...form, err: 'C’è già nella lista.' })
+    put(list.map(x => x.name === form.was ? { name, cat: form.cat } : x), `${name} aggiornato`); setSel(sel.map(n => n === form.was ? name : n)); setForm(null)
+  }
+  if (form) return <Sheet title="Modifica prodotto" onClose={() => setForm(null)}><form onSubmit={save} noValidate>
+    <Field label="Prodotto" error={form.err}>{id => <input id={id} value={form.name} maxLength={60} onInput={e => setForm({ ...form, name: e.target.value, err: '' })} />}</Field>
+    <Field label="Reparto">{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{L.CATS.map(x => <option key={x}>{x}</option>)}</select>}</Field>
+    <button class="btn prim wide">Salva</button>
+    <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was} tolto dalla lista predefinita`); setForm(null) }}>Togli dalla lista predefinita</button></form></Sheet>
+  return <Sheet title="Lista predefinita" onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : <button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : `Aggiungi ${picked.length === 1 ? '1 prodotto' : picked.length + ' prodotti'}`}</button>}>
+    <div class="ust"><input type="search" aria-label="Cerca o aggiungi un prodotto" placeholder="Cerca o aggiungi" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon n="edit" s={18} />{edit ? 'Fatto' : 'Modifica'}</button></div>
+    {edit && <p class="hint">Tocca un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo qui sopra.</p>}
+    {f && !list.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
+    {groups.map(([k, l]) => <div key={k} class="usg"><h3>{k}</h3><div class="chips">{l.map(x => { const on = sel.includes(x.name), has = there(x.name)
+      return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}><Icon n="edit" s={15} />{x.name}</button>
+        : <button key={x.name} aria-pressed={on || has} disabled={has} onClick={() => setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name])}>{(on || has) && <Icon n="check" s={16} />}{x.name}</button> })}</div></div>)}
+    {edit && c.s.family.usual && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
+  </Sheet>
+}
+// Chiudere la spesa: il totale dello scontrino è facoltativo e finisce nelle Spese generali
 function CloseSheet({ c }) {
   const { s } = c, cart = s.shopping.filter(i => i.status === 'carrello'), left = s.shopping.filter(i => i.status === 'manca').length
   const pharm = cart.some(i => i.cat === 'Farmacia'), food = cart.some(i => i.cat !== 'Farmacia')

@@ -254,6 +254,15 @@ export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow
 
 // ---- Spesa ----
 export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Carne e pesce', 'Dispensa', 'Surgelati', 'Bevande', 'Pulizia casa', 'Igiene', 'Farmacia', 'Altro']
+// Lista predefinita di partenza: ogni famiglia poi la cambia come vuole (si salva in family.usual)
+export const STAPLES = Object.entries({
+  'Frutta e verdura': 'Mele,Banane,Arance,Limoni,Insalata,Pomodori,Zucchine,Carote,Patate,Cipolle,Aglio',
+  'Pane e forno': 'Pane,Fette biscottate,Cracker', 'Latte e uova': 'Latte,Uova,Yogurt,Burro,Mozzarella,Parmigiano',
+  'Carne e pesce': 'Petto di pollo,Macinato,Prosciutto,Tonno,Pesce', Dispensa: 'Pasta,Riso,Farina,Zucchero,Sale,Olio,Passata,Legumi,Caffè,Biscotti',
+  Surgelati: 'Verdure surgelate,Bastoncini di pesce', Bevande: 'Acqua,Succo di frutta', 'Pulizia casa': 'Detersivo piatti,Detersivo lavatrice,Sacchetti spazzatura,Scottex',
+  Igiene: 'Carta igienica,Sapone,Shampoo,Dentifricio',
+}).flatMap(([cat, l]) => l.split(',').map(name => ({ name, cat })))
+export const usualOf = family => family?.usual || STAPLES
 const WORDS = [
   ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio'],
   ['Pulizia casa', 'detersivo detersivi ammorbidente candeggina spugn sacchetti scottex pellicola alluminio sgrassatore lavastoviglie brillantante lampadin pile tovagliol'],
@@ -284,6 +293,11 @@ export function parseItem(text) {
   return { name: name.charAt(0).toUpperCase() + name.slice(1), qty }
 }
 // Prodotti separati da virgola o a capo; la virgola dei decimali (1,5 kg) non divide.
+// Rimette in lista prodotti scelti da un elenco: riusa la voce vecchia se c'è, così non nascono doppioni
+export const shopOps = (shopping, items, uid, newId, at = Date.now()) => items.map(x => {
+  const ex = shopping.find(i => sameItem(i.name, x.name))
+  return ex ? { op: 'patch', col: 'shopping', id: ex.id, data: { status: 'manca', by: uid, at, qty: '' } } : { op: 'set', col: 'shopping', id: newId(), data: { name: x.name, qty: '', cat: x.cat, note: '', status: 'manca', by: uid, at } }
+})
 export const splitItems = text => text.split(/\n|;|,(?!\d)/).map(s => s.trim()).filter(Boolean)
 export const sameItem = (a, b) => norm(a) === norm(b)
 

@@ -78,7 +78,7 @@ test('spesa e medicine', async () => {
 test('nessuno si promuove da solo', async () => {
   await no(updateDoc(F('luca', 'members', 'luca'), { role: 'completo' }))
   await ok(updateDoc(F('marta', 'members', 'pia'), { phone: '333', simple: true })); await ok(updateDoc(F('pia', 'members', 'pia'), { simple: false })); await no(updateDoc(F('luca', 'members', 'pia'), { simple: true }))
-  await ok(updateDoc(F('marta'), { numbers: [{ id: 'a', name: 'Medico', phone: '06' }] })); await no(updateDoc(F('luca'), { numbers: [] }))
+  await ok(updateDoc(F('marta'), { numbers: [{ id: 'a', name: 'Medico', phone: '06' }] })); await no(updateDoc(F('luca'), { numbers: [] })); await ok(updateDoc(F('marta'), { usual: [{ name: 'Pane', cat: 'Pane e forno' }] })); await no(updateDoc(F('luca'), { usual: [] }))
   await ok(updateDoc(F('marta', 'members', 'luca'), { role: 'completo' }))
 })
 test('rimuovere un familiare gli toglie subito l’accesso', async () => {

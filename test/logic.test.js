@@ -198,3 +198,9 @@ test('ordine delle tabelle', async () => {
   assert.deepEqual(mergeOrder(['c', 'a', 'zz', 'a'], ['a', 'b', 'c', 'd']), ['c', 'd', 'a', 'b']); assert.deepEqual(mergeOrder([], ['a', 'b']), ['a', 'b'])
   assert.deepEqual(applyOrder(['a', 'b', 'c', 'd'], ['d', 'b']), ['a', 'd', 'c', 'b'])
 })
+test('lista predefinita della spesa', () => {
+  assert.ok(L.STAPLES.length > 40 && L.STAPLES.every(x => L.CATS.includes(x.cat))); for (const x of L.STAPLES) assert.equal(L.STAPLES.filter(y => L.sameItem(x.name, y.name)).length, 1, x.name)
+  assert.deepEqual(L.usualOf({ usual: [] }), []); assert.equal(L.usualOf({ usual: null }), L.STAPLES)
+  const o = L.shopOps([{ id: 'a', name: 'Latte', status: 'dispensa' }], [{ name: 'latte', cat: 'x' }, { name: 'Pane', cat: 'Pane e forno' }], 'u', () => 'n', 5)
+  assert.deepEqual(o.map(x => [x.op, x.id]), [['patch', 'a'], ['set', 'n']]); assert.equal(o[1].data.status, 'manca')
+})
