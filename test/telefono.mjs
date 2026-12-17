@@ -19,7 +19,7 @@ if (api < 31) { console.log('Android', api, ': qui si provano solo le sveglie');
 setTimeout(() => { console.log('ERR  tempo scaduto'); process.exit(1) }, 15 * 60000).unref()
 sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`)
 const [device] = await _android.devices(); device.setDefaultTimeout(90000)
-const page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
+let page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
 console.log('Android', api, 'pagina', page.url())
 await page.getByRole('button', { name: 'Salta' }).click()
 await page.getByLabel('Il tuo nome').fill('Anna'); await page.getByLabel('Nome della famiglia').fill('Casa'); await page.getByRole('button', { name: 'Inizia' }).click()
@@ -29,7 +29,11 @@ await page.getByRole('link', { name: 'Chiama Medico' }).click({ timeout: 6000 })
 const top = () => sh('dumpsys activity activities | grep -E "ResumedActivity" | head -3')
 ok(/dialer|telecom|contacts|resolver/i.test(top()), 'il tasto Chiama apre il tastierino del telefono: ' + top().split('\n')[0].trim()); ok(/mCallState=0/.test(sh('dumpsys telephony.registry | grep mCallState | head -1')), 'nessuna chiamata parte da sola')
 for (let i = 0; i < 4 && !top().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1.5) }
-if (!top().includes(PKG)) { sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`); await wait(2) }
+ok(top().includes(PKG), 'dopo la telefonata si torna nell’app')
+sh('uiautomator dump /sdcard/v.xml'); ok(/Numeri utili|Medico/.test(sh('cat /sdcard/v.xml')), 'la pagina è ancora lì')
+// Lo strumento di prova resta ad aspettare una navigazione che non c'è: si riapre l'app
+sh(`am force-stop ${PKG}`); await wait(2); sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`); await wait(4)
+page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
 await page.locator('nav button').nth(2).click(); await page.getByRole('button', { name: 'Aggiungi una medicina' }).click()
 await page.getByLabel('Nome').fill('Pastiglia di prova')
 const at = new Date(Date.now() + 150000), hm = await page.evaluate(t => new Date(t).toTimeString().slice(0, 5), at.getTime())
