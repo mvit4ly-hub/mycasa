@@ -241,3 +241,4 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .now{display:flex;align-items:center;gap:16px;margin:4px 0 14px}.now strong{display:block;font:700 52px/1 Familjen,sans-serif}.now span{color:var(--mut)}.umb{background:var(--soft);border-radius:16px;padding:12px 15px;font-weight:600;margin-bottom:12px}
 .fore li{display:grid;grid-template-columns:1fr 34px 46px 92px;align-items:center;gap:8px;min-height:52px}.fore li+li,.places li+li{border-top:1px solid var(--line)}.fore small{color:light-dark(#1f66b8,#8cc4ff);font-weight:600;font-size:14px}.mm{text-align:right;color:var(--mut)}.mm b{color:var(--ink);display:inline-block;min-width:36px}.now svg,.fore svg{background:light-dark(#4d7fd6,#2a3a6b);border-radius:30%;padding:3px}
 .places{margin:12px 0}.places+.btn,.fore~.btn{margin-top:14px}.hint a{color:var(--act)}
+.dn{margin-top:16px}

@@ -1,0 +1,14 @@
+# Controllo a mano: il servizio meteo risponde con i dati che l'app si aspetta?
+name: Meteo
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ['src/weather.jsx', '.github/workflows/meteo.yml'] }
+permissions: { contents: read }
+jobs:
+  risposta:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for i in 1 2 3; do curl -sS -m 25 -D h.txt -H 'Origin: https://localhost' "https://api.open-meteo.com/v1/forecast?latitude=44.49&longitude=11.34&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6" -o r.json && break; sleep 10; done
+          head -1 h.txt; grep -i access-control h.txt; cat r.json
+          python3 -c "import json;r=json.load(open('r.json'));assert len(r['daily']['time'])==6 and 'temperature_2m' in r['current'];print('OK')"

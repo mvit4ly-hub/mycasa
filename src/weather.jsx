@@ -28,21 +28,25 @@ export function useWeather(family, isSample) {
   const [w, set] = useState(() => { const c = read(); return c?.at === at && Date.now() - c.t < 216e5 ? c.w : null })
   useEffect(() => {
     if (isSample || lat == null) { set(null); return }
-    let on = true, busy = false
+    let on = true, busy = false, fails = 0, again
     const load = async () => {
       const c = read(), mine = c?.at === at ? c : null
-      if (on) set(mine && Date.now() - mine.t < 216e5 ? mine.w : null)
+      if (on) set(v => mine && Date.now() - mine.t < 216e5 ? mine.w : v?.down ? v : null)
       if (busy || document.hidden || (mine && Date.now() - mine.t < 18e5)) return
       busy = true
       try {
         const v = parse(await get(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=6`))
-        save({ at, t: Date.now(), w: v }); if (on) set(v)
-      } catch (e) { console.warn(e) }
+        save({ at, t: Date.now(), w: v }); fails = 0; if (on) set(v)
+      } catch (e) {
+        console.warn(e)
+        // Riprova presto, poi sempre più di rado
+        if (on) { set(v => v && !v.down ? v : { down: true }); clearTimeout(again); again = setTimeout(load, Math.min(10, ++fails * 2) * 15000) }
+      }
       busy = false
     }
     load()
-    const t = setInterval(load, 3e5); document.addEventListener('visibilitychange', load); addEventListener('online', load)
-    return () => { on = false; clearInterval(t); document.removeEventListener('visibilitychange', load); removeEventListener('online', load) }
+    const t = setInterval(load, 3e5); document.addEventListener('visibilitychange', load); addEventListener('online', load); addEventListener('mycasa-meteo', load)
+    return () => { on = false; clearInterval(t); clearTimeout(again); removeEventListener('mycasa-meteo', load); document.removeEventListener('visibilitychange', load); removeEventListener('online', load) }
   }, [at, isSample])
   return isSample ? sample() : w
 }

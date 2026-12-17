@@ -77,8 +77,8 @@ function Oggi({ c }) {
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
-    <Scene hour={hour} wx={w && kindOf(w.code)}><header class="hi"><div class="hd"><p>{day[0].toUpperCase() + day.slice(1)}</p>
-      {w ? <button class="wx" onClick={() => c.open('weather')} aria-label={`Meteo: ${wordOf(w.code)}, ${w.temp} gradi. Apri le previsioni`}><Wx code={w.code} night={hour < 6 || hour >= 19} /><b>{w.temp}°</b></button>
+    <Scene hour={hour} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><p>{day[0].toUpperCase() + day.slice(1)}</p>
+      {w?.down ? <button class="wx" onClick={() => c.open('weather')} aria-label="Meteo non disponibile"><Wx code={3} /><b>–</b></button> : w ? <button class="wx" onClick={() => c.open('weather')} aria-label={`Meteo: ${wordOf(w.code)}, ${w.temp} gradi. Apri le previsioni`}><Wx code={w.code} night={hour < 6 || hour >= 19} /><b>{w.temp}°</b></button>
         : c.canWx && c.can.edit && s.family.lat == null && <button class="wx add" onClick={() => c.open('place')}><Icon n="plus" s={17} />Meteo</button>}</div><h1>{greet(hour)}, {c.me.name}</h1></header></Scene>
     <div class="over">
     {c.notice?.()}
@@ -477,6 +477,8 @@ function WeatherSheet({ c }) {
   const w = c.weather, f = c.s.family
   useEffect(() => { if (!w) c.close() }, [!w])
   if (!w) return null
+  if (w.down) return <Sheet title={f.place} onClose={c.close}><p>Il servizio meteo non risponde in questo momento. L’app riprova da sola tra poco.</p>
+    <div class="two dn"><button class="btn" onClick={() => { dispatchEvent(new Event('mycasa-meteo')); c.close() }}>Riprova ora</button>{c.can.edit && <button class="btn" onClick={() => c.open('place')}>Cambia comune</button>}</div></Sheet>
   const days = w.days.filter(d => d.date >= c.today), t = days[0]
   return <Sheet title={w.sample ? 'Meteo di esempio' : f.place} onClose={c.close}>
     <div class="now"><Wx code={w.code} s={74} /><div><strong>{w.temp}°</strong><span>{wordOf(w.code)}{t && `, da ${t.min}° a ${t.max}°`}</span></div></div>
