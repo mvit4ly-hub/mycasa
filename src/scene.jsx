@@ -64,7 +64,7 @@ export function Dog({ name, says, onTap, page, voice }) {
     <path d="M28 43q13 8 26 0" fill="none" stroke="#2848c4" stroke-width="5.5" stroke-linecap="round" /><circle cx="41" cy="52" r="6.5" fill="#ffd62e" /><circle cx="41" cy="52" r="3" fill="none" stroke="#1c2547" stroke-width="1.9" />
   </svg>
   {!page && <span class="d-say">{!says ? 'Ciao, sono Otto!' : !met ? (name ? `Ciao ${name}, sono Otto!` : 'Ciao, sono Otto!') : name ? `Ciao ${name}!` : 'Ciao!'}</span>}
-  {m && <span class="d-say d-two">{m[0]}</span>}
+  {m && <span class={'d-say d-two' + (m[0].length > 38 ? ' long' : '') + (m[0].length > 90 ? ' xl' : '')}>{m[0]}</span>}
   </div>
 }
 
