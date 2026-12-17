@@ -11,7 +11,7 @@ export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(n
 export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
   const [s, setS] = useState(store.get?.() || null)
   const [tab, setTab] = useKeep(slot + '.tab', start), [sheet, setSheet] = useKeep(slot + '.sheet', null), [toast, setToast] = useState(null)
-  const [now, setNow] = useState(() => new Date()), main = useRef(), alive = useRef(true)
+  const [tap, setTap] = useState(false), [now, setNow] = useState(() => new Date()), main = useRef(), alive = useRef(true)
   useEffect(() => store.subscribe(setS), [store])
   useEffect(() => {
     const tick = () => setNow(new Date()), t = setInterval(tick, 30000)
@@ -42,8 +42,8 @@ export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
   const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet }[sheet.kind]
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
-    <nav aria-label="Sezioni">{TABS.map(([id, label, icon]) =>
-      <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+    <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
+      <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTap(true); setTab(id) }}>
         <span class="ni"><Icon n={icon} />{todo[id] > 0 && <b class={id === 'oggi' ? 'hot' : ''} aria-label={id === 'oggi' ? `${todo[id]} avvisi da confermare` : `${todo[id]} da comprare`}>{todo[id]}</b>}</span>{label}
       </button>)}</nav>
   </div>
