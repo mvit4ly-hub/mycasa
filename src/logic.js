@@ -262,6 +262,18 @@ export const STAPLES = Object.entries({
   Surgelati: 'Verdure surgelate,Bastoncini di pesce', Bevande: 'Acqua,Succo di frutta', 'Pulizia casa': 'Detersivo piatti,Detersivo lavatrice,Sacchetti spazzatura,Scottex',
   Igiene: 'Carta igienica,Sapone,Shampoo,Dentifricio',
 }).flatMap(([cat, l]) => l.split(',').map(name => ({ name, cat })))
+// Figurine: prima per nome del prodotto, altrimenti quella del reparto
+export const CAT_EMOJI = { 'Frutta e verdura': '🥬', 'Pane e forno': '🥖', 'Latte e uova': '🥛', 'Carne e pesce': '🥩', Dispensa: '🍝', Surgelati: '🧊', Bevande: '🥤', 'Pulizia casa': '🧽', Igiene: '🧴', Farmacia: '💊', Altro: '🛒' }
+const EMOJI = [
+  [/surgelat/, '🧊'], [/bastoncin/, '🐟'], [/gelat/, '🍦'], [/\bmel[ae]\b/, '🍎'], [/banan/, '🍌'], [/aranc|mandarin|clementin/, '🍊'], [/limon/, '🍋'], [/insalata|lattuga|rucola|spinac/, '🥬'], [/pomodor|passata|pelati/, '🍅'], [/zucchin|cetriol/, '🥒'], [/carot/, '🥕'], [/patat/, '🥔'], [/cipoll/, '🧅'], [/\baglio/, '🧄'],
+  [/\bper[ae]\b/, '🍐'], [/\buva\b/, '🍇'], [/fragol/, '🍓'], [/kiwi/, '🥝'], [/pesch[ae]|albicocc/, '🍑'], [/anguri|cocomer/, '🍉'], [/melone/, '🍈'], [/ananas/, '🍍'], [/ciliegi/, '🍒'], [/peperon/, '🫑'], [/melanzan/, '🍆'], [/broccol|cavol/, '🥦'], [/fungh/, '🍄'], [/mais/, '🌽'], [/avocado/, '🥑'], [/basilic|prezzemol/, '🌿'],
+  [/fette biscott/, '🍞'], [/cracker|grissin/, '🥨'], [/cornett|brioche/, '🥐'], [/pizza|focacc/, '🍕'], [/panetton|pandoro|torta/, '🍰'], [/\bpan[ei]/, '🥖'], [/latte\b/, '🥛'], [/uov[ao]/, '🥚'], [/yogurt/, '🍶'], [/burro|margarin/, '🧈'], [/mozzarell|parmigian|formagg|ricott|grana|pecorin|stracchin|mascarpon/, '🧀'],
+  [/pollo|tacchin/, '🍗'], [/macinat|hamburger/, '🍔'], [/prosciutt|salam|pancett|bresaol|mortadell/, '🥓'], [/salsicc|wurst/, '🌭'], [/tonno|pesce|salmon|merluzz|orat/, '🐟'], [/gamber/, '🦐'], [/carne|bistecc|manzo|maial/, '🥩'],
+  [/pasta|spaghett|penne/, '🍝'], [/\briso/, '🍚'], [/farina|lievito/, '🌾'], [/zuccher|\bsale\b|spezi|pepe/, '🧂'], [/olio|aceto/, '🫒'], [/legum|fagiol|ceci|lenticch|pisell/, '🫘'], [/caff/, '☕'], [/\bt[eè]\b|camomill|tisan/, '🍵'], [/biscott/, '🍪'], [/cioccolat|nutella/, '🍫'], [/miele/, '🍯'], [/marmellat/, '🍓'], [/cereal/, '🥣'],
+  [/acqua/, '💧'], [/succo|aranciat/, '🧃'], [/birra/, '🍺'], [/vino|prosecc|spumant/, '🍷'], [/cola|bibit/, '🥤'], [/piatti/, '🍽️'], [/lavatric|ammorbident/, '🧺'], [/sacchett|spazzatur/, '🗑️'], [/scottex|tovagliol|igienica|fazzolett/, '🧻'], [/candeggin|sgrassator|deters/, '🧴'], [/spugn/, '🧽'], [/lampadin/, '💡'], [/\bpile\b|batteri/, '🔋'],
+  [/sapon|bagnoschium/, '🧼'], [/dentifric|spazzolin/, '🪥'], [/rasoi/, '🪒'], [/pannolin/, '🍼'], [/shampoo|balsam|crema|deodorant/, '🧴'], [/cerott|garze/, '🩹'], [/termometr/, '🌡️'], [/croccant|crocchett|\bcan[ei]\b/, '🐶'], [/\bgatt|lettier/, '🐱'], [/fiori/, '💐'],
+]
+export const emojiOf = (name, cat) => EMOJI.find(([re]) => re.test((name || '').toLowerCase()))?.[1] || CAT_EMOJI[cat] || '🛒'
 export const usualOf = family => family?.usual || STAPLES
 const WORDS = [
   ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio'],

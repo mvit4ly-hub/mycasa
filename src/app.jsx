@@ -594,7 +594,7 @@ function UsualSheet({ c }) {
   const there = n => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n)), picked = list.filter(x => sel.includes(x.name) && !there(x.name))
   const shown = list.filter(x => !f || x.name.toLowerCase().includes(f.toLowerCase())), groups = L.CATS.map(k => [k, shown.filter(x => x.cat === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length)
   const put = (usual, msg) => c.write([{ op: 'patch', col: 'family', data: { usual } }], msg, [{ op: 'patch', col: 'family', data: { usual: c.s.family.usual || null } }])
-  const create = () => { const name = f[0].toUpperCase() + f.slice(1), cat = L.guessCat(name); put([...list, { name, cat }], `${name} aggiunto in ${cat}`); if (!edit) setSel([...sel, name]); setQ('') }
+  const create = () => { const name = f[0].toUpperCase() + f.slice(1), cat = L.guessCat(name); put([...list, { name, cat }], `${name} aggiunto in ${cat}`); setFold('l-' + cat, true); if (!edit) setSel([...sel, name]); setQ('') }
   const add = () => {
     const ops = L.shopOps(c.s.shopping, picked, c.uid, newId), back = ops.map(o => { const x = c.s.shopping.find(i => i.id === o.id); return x ? { op: 'set', col: 'shopping', id: o.id, data: x } : { op: 'del', col: 'shopping', id: o.id } })
     for (const x of picked) setFold(x.cat === 'Farmacia' ? 'farmacia' : 'negozio', true)
@@ -612,11 +612,13 @@ function UsualSheet({ c }) {
     <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was} tolto dalla lista predefinita`); setForm(null) }}>Togli dalla lista predefinita</button></form></Sheet>
   return <Sheet title="Lista predefinita" onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : <button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : `Aggiungi ${picked.length === 1 ? '1 prodotto' : picked.length + ' prodotti'}`}</button>}>
     <div class="ust"><input type="search" aria-label="Cerca o aggiungi un prodotto" placeholder="Cerca o aggiungi" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon n="edit" s={18} />{edit ? 'Fatto' : 'Modifica'}</button></div>
+    {!edit && <p class="hint">Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.</p>}
     {edit && <p class="hint">Tocca un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo qui sopra.</p>}
     {f && !list.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
-    {groups.map(([k, l]) => <div key={k} class="usg"><h3>{k}</h3><div class="chips">{l.map(x => { const on = sel.includes(x.name), has = there(x.name)
-      return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}><Icon n="edit" s={15} />{x.name}</button>
-        : <button key={x.name} aria-pressed={on || has} disabled={has} onClick={() => setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name])}>{(on || has) && <Icon n="check" s={16} />}{x.name}</button> })}</div></div>)}
+    <div class="over usl">{groups.map(([k, l]) => { const n = l.filter(x => sel.includes(x.name) && !there(x.name)).length
+      return <Fold key={k} class="tint" id={'l-' + k} force={!!f} head={<><i class="cem" aria-hidden="true">{L.CAT_EMOJI[k]}</i>{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}><div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <i aria-hidden="true">{L.emojiOf(x.name, x.cat)}</i>
+        return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}>{pic}<span>{x.name}</span><b><Icon n="edit" s={12} /></b></button>
+          : <button key={x.name} aria-pressed={on || has} disabled={has} onClick={() => setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name])}>{pic}<span>{x.name}</span>{(on || has) && <b><Icon n="check" s={13} /></b>}</button> })}</div></Fold> })}</div>
     {edit && c.s.family.usual && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
   </Sheet>
 }

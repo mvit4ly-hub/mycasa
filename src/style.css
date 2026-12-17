@@ -417,4 +417,13 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 
 /* Lista predefinita della spesa */
 .usual{padding:12px 18px 0}.usual .btn{width:100%;min-height:50px;gap:8px}
-.ust{display:flex;gap:8px}.ust input{flex:1;min-width:0;border-radius:22px;padding-inline:16px}.ust .btn{flex:none;gap:6px;border-radius:22px;padding:0 14px}.usg h3{margin:18px 0 8px;font-size:16px}.usg .chips button{display:flex;align-items:center;gap:6px;min-height:44px}.usg .chips button:disabled{opacity:.5;text-decoration:line-through}.ust+.hint{margin-top:10px}.ust~.btn.wide{margin-top:12px}
+.ust{display:flex;gap:8px}.ust input{flex:1;min-width:0;border-radius:22px;padding-inline:16px}.ust .btn{flex:none;gap:6px;border-radius:22px;padding:0 14px}.ust+.hint{margin-top:10px}.ust~.btn.wide{margin-top:12px}
+
+.usl{position:static;margin:0 0 6px;padding:0!important;background:none;border-radius:0}.usl>[data-fold]{margin:12px 0 0!important;padding:13px 12px!important}.usl .shut{padding-bottom:13px!important}.usl>.moving{position:relative}
+.cem{font:normal 22px/36px sans-serif;width:36px;height:36px;border-radius:12px;background:light-dark(#fff,var(--t2));text-align:center;flex:none}.usl h2{font-size:18px!important}
+.ugr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}.ugr button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:84px;padding:9px 2px 6px;border-radius:16px;background:light-dark(#fff,var(--t2));box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .15s,transform .12s}.ugr button:active{transform:scale(.95)}
+.ugr i{font:normal 28px/1.15 sans-serif}.ugr span{font-size:12px;font-weight:550;line-height:1.15;letter-spacing:-.01em;text-align:center;overflow-wrap:anywhere;hyphens:auto;max-width:100%}.ugr b{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#2848c4;color:#fff}.ugr b svg{color:#fff!important;stroke-width:3}
+.ugr button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px light-dark(#2848c4,#8ea5ff);background:light-dark(#dbe5ff,#43528c)}.ugr button:disabled{box-shadow:none;background:light-dark(#fff,var(--t2))}.ugr button:disabled :is(i,span){opacity:.4}.ugr button:disabled b{background:#7c859f}
+@container (max-width:335px){.ugr{gap:5px}.ugr span{font-size:11px}.ugr i{font-size:25px}}
+@container (min-width:560px){.ugr{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.usl h2 em{background:#2848c4!important}.ugr b{width:18px;height:18px;top:3px;right:3px}

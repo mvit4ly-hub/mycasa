@@ -204,3 +204,8 @@ test('lista predefinita della spesa', () => {
   const o = L.shopOps([{ id: 'a', name: 'Latte', status: 'dispensa' }], [{ name: 'latte', cat: 'x' }, { name: 'Pane', cat: 'Pane e forno' }], 'u', () => 'n', 5)
   assert.deepEqual(o.map(x => [x.op, x.id]), [['patch', 'a'], ['set', 'n']]); assert.equal(o[1].data.status, 'manca')
 })
+test('figurine dei prodotti', () => {
+  for (const [n, e] of Object.entries({ Mele: '🍎', 'Petto di pollo': '🍗', 'Fette biscottate': '🍞', 'Verdure surgelate': '🧊', 'Carta igienica': '🧻', 'Detersivo piatti': '🍽️', Melanzane: '🍆', Pane: '🥖', Panna: '🥛', Croccantini: '🐶', Parmigiano: '🧀' })) assert.equal(L.emojiOf(n, L.guessCat(n)), e, n)
+  for (const k of L.CATS) assert.ok(L.CAT_EMOJI[k], k)
+  assert.ok(L.STAPLES.filter(x => L.emojiOf(x.name) === '🛒').length === 0, L.STAPLES.filter(x => L.emojiOf(x.name) === '🛒').map(x => x.name).join())
+})

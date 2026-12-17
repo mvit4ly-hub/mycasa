@@ -2,11 +2,12 @@
 // Aperte e ordine restano salvati su questo telefono.
 import { useState, useEffect, useRef } from 'preact/hooks'
 import { Icon } from './ui.jsx'
+import { CATS } from './logic.js'
 
 const load = k => { try { return JSON.parse(localStorage.getItem(k)) || [] } catch { return [] } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 const OPEN = 'mycasa-aperte', ORDER = 'mycasa-ordine', opened = new Set(load(OPEN)), folds = new Set(), redraw = () => folds.forEach(f => f())
 // Ordine di partenza: una lista sola, perché ogni tabella ha un nome diverso
-const FIRST = ['confermare', 'arrivo', 'registro-casa', 'scorte', 'oggi-medicine', 'Scadute', 'Entro 30 giorni', 'Più avanti', 'sospeso', 'pagate', 'registro', 'auto', 'mediche', 'dosi', 'medicine', 'farmacia', 'negozio', 'carrello', 'famiglia', 'inviti', 'numeri', 'accessi']
+const FIRST = ['confermare', 'arrivo', 'registro-casa', 'scorte', 'oggi-medicine', 'Scadute', 'Entro 30 giorni', 'Più avanti', 'sospeso', 'pagate', 'registro', 'auto', 'mediche', 'dosi', 'medicine', 'farmacia', 'negozio', 'carrello', 'famiglia', 'inviti', 'numeri', 'accessi', ...CATS.map(k => 'l-' + k)]
 // Una tabella nuova, che nell'ordine salvato non c'è, va dopo quella che la precede di solito
 export function mergeOrder(saved, first = FIRST) {
   const out = saved.filter((x, i) => first.includes(x) && saved.indexOf(x) === i)
@@ -31,7 +32,7 @@ const done = () => { save(ORDER, order); redraw() }
 
 // Trascinamento: parte dopo mezzo secondo di pressione ferma, così lo scorrimento normale resta libero
 function grab(btn, y0) {
-  const el = btn.closest('[data-fold]'), over = el.parentElement, main = over.closest('main'), hold = y0 - el.getBoundingClientRect().top
+  const el = btn.closest('[data-fold]'), over = el.parentElement, main = over.closest('main,.body'), hold = y0 - el.getBoundingClientRect().top
   let y = y0, on = true
   over.classList.add('sorting'); el.classList.add('moving') // chiuse per un momento: si vedono tutte
   main.scrollTop += el.getBoundingClientRect().top + hold - y
