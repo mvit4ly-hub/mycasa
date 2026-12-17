@@ -577,7 +577,7 @@ function Spesa({ c }) {
         : !fresh && total > 0 && <button class="add" aria-label="Vado io a fare la spesa" onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" s={20} />Vado io</button>}
     </Head>
     <div class="over">
-    {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
+    {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotti" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(i.cat === 'Farmacia' ? 'farmacia' : 'negozio', true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <div class="usual"><button class="btn" onClick={() => c.open('usual')}><Icon n="list" s={20} />Scegli dalla lista predefinita</button></div>}
     {pharm.length > 0 && <Fold class="incart todo pharm" id="farmacia" head={<><Icon n="pill" />In farmacia<span>{pharm.length}</span></>}><ul class="shopl">{pharm.sort((a, b) => a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
