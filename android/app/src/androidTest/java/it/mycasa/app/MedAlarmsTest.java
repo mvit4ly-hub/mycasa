@@ -9,6 +9,14 @@ import android.os.Build;
 import android.service.notification.StatusBarNotification;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.uiautomator.By;
+import androidx.test.uiautomator.BySelector;
+import androidx.test.uiautomator.Direction;
+import androidx.test.uiautomator.StaleObjectException;
+import androidx.test.uiautomator.UiDevice;
+import androidx.test.uiautomator.UiObject2;
+import androidx.test.uiautomator.Until;
+import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
@@ -53,6 +61,29 @@ public class MedAlarmsTest {
         return null;
     }
 
+    /** Apre la tendina e tocca il pulsante, come farebbe una persona */
+    void tap(String text) throws Exception {
+        UiDevice d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+        d.wakeUp();
+        d.executeShellCommand("wm dismiss-keyguard");
+        d.openNotification();
+        BySelector button = By.text(Pattern.compile(text, Pattern.CASE_INSENSITIVE));
+        for (int i = 0; i < 4; i++) {
+            UiObject2 b = d.wait(Until.findObject(button), 4000);
+            if (b != null) {
+                try {
+                    b.click();
+                    return;
+                } catch (StaleObjectException e) { // ha appena risuonato: riprova
+                    continue;
+                }
+            }
+            UiObject2 t = d.findObject(By.textStartsWith("Pastiglia"));
+            if (t != null) t.swipe(Direction.DOWN, 1f); // allarga la notifica
+        }
+        fail("pulsante non trovato: " + text);
+    }
+
     @Test
     public void suonaFinoAPresa() throws Exception {
         MedAlarms.sync(c, new JSONArray().put(dose("a", "m", 3000)));
@@ -64,7 +95,7 @@ public class MedAlarmsTest {
         StatusBarNotification third = waitFor("a", second.getPostTime(), 40);
         assertNotNull("non ha risuonato la terza volta", third);
         // "Presa" dalla notifica: apre l'app e smette
-        third.getNotification().actions[0].actionIntent.send();
+        tap("Presa");
         for (int i = 0; i < 100 && MedAlarms.taken(c).length() == 0; i++) Thread.sleep(200);
         assertEquals(1, MedAlarms.taken(c).length());
         assertEquals("a", MedAlarms.taken(c).getJSONObject(0).getString("id"));
@@ -100,7 +131,7 @@ public class MedAlarmsTest {
         MedAlarms.sync(c, new JSONArray().put(dose("d", "m", 1000)));
         StatusBarNotification n = waitFor("d", 0, 30);
         assertNotNull(n);
-        n.getNotification().actions[1].actionIntent.send();
+        tap("Tra 1 ora");
         Thread.sleep(12000);
         assertNull(shown("d"));
     }
