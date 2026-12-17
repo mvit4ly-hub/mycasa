@@ -112,10 +112,10 @@ function Doses({ c, doses }) {
   return <ul class="doses">{doses.map(x => {
     const late = !x.log && x.time < c.hm
     return <li key={x.id} class={x.log ? 'ok' : late ? 'late' : ''}>
-      <time>{x.time}</time>
+      <button class="tick" role="checkbox" aria-checked={!!x.log} aria-label={`${x.med.name} delle ${x.time} presa`} onClick={() => toggle(x)}><Icon n="check" /></button>
       <span class="tx"><strong>{x.med.name}</strong><span>{[x.med.who, x.med.dose].filter(Boolean).join(', ')}</span>
         {x.log ? <small>Confermata da {c.by(x.log.by)}</small> : late && <small>Non ancora confermata</small>}</span>
-      <button class="tick" role="checkbox" aria-checked={!!x.log} aria-label={`${x.med.name} delle ${x.time} presa`} onClick={() => toggle(x)}><Icon n="check" /></button>
+      <time>{x.time}</time>
     </li>
   })}</ul>
 }
@@ -219,8 +219,8 @@ function Medicine({ c }) {
     <Head k="medicine" title="Medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
     <div class="over">
     {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
-      <section><h2>Oggi</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>
-      <section><h2>Tutte le medicine</h2><ul class="meds">{s.meds.map(m => {
+      <section class="tint"><h2>Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>
+      <section class="tint"><h2>Tutte le medicine<span>{s.meds.length}</span></h2><ul class="meds">{s.meds.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
           <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
@@ -230,7 +230,7 @@ function Medicine({ c }) {
             return <li key={d} aria-label={`${L.fmtDate(d)}: ${x.length ? `${k} su ${x.length}` : 'non prevista'}`}><i style={{ '--p': x.length ? k / x.length : 0 }} class={x.length ? '' : 'no'} /><span>{L.DAYS[L.toDate(d).getDay()][0]}</span></li>
           })}</ol></div>
           {st && <div class={'stock' + (st.isLow ? ' low' : '')}><Icon n="box" s={20} /><span>{st.text}</span></div>}
-          {c.can.edit && <div class="mb">{st && <button class="btn" onClick={() => c.open('refill', m.id)}><Icon n="plus" s={18} />Ricarica</button>}<button class="btn" disabled={inList(c, m)} onClick={() => buyMed(c, m)}><Icon n={inList(c, m) ? 'check' : 'cart'} s={18} />{inList(c, m) ? 'In lista' : 'Da ricomprare'}</button></div>}
+          {c.can.edit && <div class="mb">{st && <button class="btn" onClick={() => c.open('refill', m.id)}><Icon n="plus" s={18} />Ricarica</button>}<button class="btn" disabled={inList(c, m)} onClick={() => buyMed(c, m)}><Icon n={inList(c, m) ? 'check' : 'cart'} s={18} />{inList(c, m) ? 'In lista' : 'Alla spesa'}</button></div>}
         </li>
       })}</ul></section></>}
     </div>
