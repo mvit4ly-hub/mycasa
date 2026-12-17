@@ -333,10 +333,9 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 /* Otto in giro per le pagine: si siede e dà subito il consiglio */
 .giro .d-two{animation-name:d-giro}@keyframes d-giro{0%,7%{opacity:0;transform:scale(.4)}8.4%,31.5%{opacity:1;transform:none}32.7%,100%{opacity:0;transform:scale(.6)}}
 .tab-spesa .giro .d-two{left:62px;bottom:34px;max-width:min(330px,50cqw + 74px)}.tab-spesa .giro .d-two.long{bottom:14px}
-.mute{position:absolute;z-index:3;right:18px;top:calc(82px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:#fff;background:rgb(12 22 66/.34)}.mute.off{background:rgb(12 22 66/.2)}.mute.off svg{opacity:.8}
-@container (min-width:820px){.mute{right:var(--g)}}
 /* Frasi lunghe: la vignetta sta sopra il cane e prende tutta la larghezza */
 .d-two{overflow-wrap:anywhere}.d-two.xl{font-size:13px}
 .app:not(.tab-spesa) .d-two.long{left:calc(160px - 50cqw);width:max-content;max-width:min(440px,100cqw - 24px);border-radius:14px;bottom:74px;transform-origin:50px 100%}
 .app:not(.tab-spesa) .d-two.long::after{content:"";position:absolute;left:min(calc(50cqw - 128px),72px);top:calc(100% - 1px);border:7px solid transparent;border-top-color:#fff;border-left-width:2px}
 @container (min-width:560px){.app:not(.tab-spesa) .d-two.long{left:0}.app:not(.tab-spesa) .d-two.long::after{left:36px}}
+.tab-spesa .giro .d-two{left:62px;bottom:34px;max-width:min(330px,50cqw + 74px)}

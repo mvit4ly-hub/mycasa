@@ -167,7 +167,3 @@ test('Otto: consigli per pagina', () => {
   assert.equal(t('spesa')[0], 'Manca solo: Pane'); assert.ok(t('spesa').some(x => /Da pagare: Gas/.test(x))); assert.equal(t('famiglia')[0], 'Pia deve leggere un avviso')
   const none = { deadlines: [], meds: [], shopping: [], members: [s.members[0]] }; for (const p of ['scadenze', 'medicine', 'spesa', 'famiglia']) assert.equal(say(p, none).length, 1, p)
 })
-test('Otto: come legge orari e cifre', async () => {
-  const { spoken } = await import('../src/voice.js')
-  assert.equal(spoken('Vitamina D delle 13:00: non è segnata'), 'Vitamina D delle 13: non è segnata'); assert.equal(spoken('alle 08:30'), 'alle 8 e 30'); assert.equal(spoken('Gas, 112,40\u00a0€'), 'Gas, 112,40 €')
-})

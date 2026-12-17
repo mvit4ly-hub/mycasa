@@ -1,5 +1,5 @@
 // Scene animate in cima a ogni sezione, alte come quella della home.
-import { Clouds, Dog, Mute } from './scene.jsx'
+import { Clouds, Dog } from './scene.jsx'
 
 const Coin = ({ i }) => <g class="p-coin" style={{ animationDelay: -i * 1.2 + 's' }}><circle cx="172" cy="34" r="10" fill="#ffd62e" /><circle cx="172" cy="34" r="6" fill="none" stroke="#e0a800" stroke-width="2.4" /></g>
 // Calendario che volta pagina e salvadanaio con le monete che cadono
@@ -41,7 +41,7 @@ const Famiglia = <>
 </>
 const ART = { scadenze: Conti, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }
 // `action`: [testo, cosa fa, icona, etichetta per chi usa la lettura schermo]
-export const PageScene = ({ k, says, onTap, voice, children }) => <div class="sky pagina"><Clouds n={3} />{children}
+export const PageScene = ({ k, says, onTap, children }) => <div class="sky pagina"><Clouds n={3} />{children}
   <svg class="hill far" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C70 10 130 20 200 46S340 70 400 22V90H0z" /></svg>
   <svg class="hill near" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C90 4 180 20 250 28S360 30 400 14V70H0z" /></svg>
-  <svg class="house" viewBox="-5 -2 245 172" aria-hidden="true">{ART[k]}</svg><Dog page={k} says={says} onTap={onTap} voice={voice} /><Mute voice={voice} /></div>
+  <svg class="house" viewBox="-5 -2 245 172" aria-hidden="true">{ART[k]}</svg><Dog page={k} says={says} onTap={onTap} /></div>

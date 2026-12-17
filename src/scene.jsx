@@ -1,6 +1,5 @@
 // Casetta illustrata: il cielo segue l'ora, di sera si accendono le finestre.
-import { useState, useEffect, useRef } from 'preact/hooks'
-import { Icon } from './ui.jsx'
+import { useState } from 'preact/hooks'
 export const partOf = h => h < 6 ? 'notte' : h < 11 ? 'mattina' : h < 17 ? 'giorno' : h < 21 ? 'sera' : 'notte'
 export const greet = h => h < 5 ? 'Buonanotte' : h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'
 const STARS = [[5, 46], [14, 62], [37, 44], [45, 60], [53, 40], [66, 43], [84, 9], [93, 22], [90, 44], [73, 8]]
@@ -10,40 +9,17 @@ export const Clouds = ({ n }) => [[2, 84, 82, 0], [25, 106, 60, 1], [76, 124, 70
 
 // Otto, il cagnolino: corre dentro, si siede, saluta e riparte. Due disegni che si alternano.
 // A ogni giro saluta e poi dice un messaggio diverso, partendo dal più importante.
-// Pulsante per zittire Otto
-export const Mute = ({ voice }) => voice && <button class={'mute' + (voice.on ? '' : ' off')} aria-label={voice.on ? 'Zittisci Otto' : 'Fai parlare Otto'} onClick={voice.toggle}><Icon n={voice.on ? 'voice' : 'mute'} s={21} /></button>
-const told = new Map(), AGAIN = 30 * 6e4 // la stessa frase non la ripete prima di mezz'ora
-// Parla quando compare la vignetta: segue l'animazione, che si ferma con una scheda aperta
-function useTalk(ref, text, voice, from) {
-  const now = useRef(); now.current = { text, voice }
-  useEffect(() => {
-    let last = -1
-    const t = setInterval(() => {
-      const { text, voice } = now.current, el = ref.current
-      if (!voice?.on || !text || !el || document.visibilityState === 'hidden' || el.closest('[inert]')) return
-      const a = el.getAnimations?.().find(x => x.animationName === 'dog'), at = a ? (a.currentTime - 1500) / 38000 : from
-      const i = Math.floor(at), part = at - i
-      if (at < 0 || i === last || part < from || part > .3) return
-      last = i
-      if (Date.now() - (told.get(text) || 0) < AGAIN) return
-      told.set(text, Date.now()); voice.speak(text)
-    }, 300)
-    return () => { clearInterval(t); now.current.voice?.hush() }
-  }, [])
-}
 const turn = {} // a che punto è il giro dei messaggi in ogni pagina
-export function Dog({ name, says, onTap, page, voice }) {
-  const ref = useRef()
+export function Dog({ name, says, onTap, page }) {
   // La prima volta su ogni telefono si presenta
   const [met, setMet] = useState(() => { try { return !!localStorage.getItem('mycasa-otto') } catch { return true } })
   const [n, setN] = useState(() => page ? turn[page] || 0 : 0), m = says?.length ? says[n % says.length] : null
-  useTalk(ref, m && (page || n || !name ? m[0] : `Ciao ${name}! ${m[0]}`), voice, page ? .084 : .16)
   if (page) turn[page] = n + 1 // tornando qui, il consiglio dopo
-  return <div class={'dog' + (m ? ' talks' : '') + (page ? ' giro' : '')} ref={ref} aria-hidden="true" onAnimationIteration={e => {
+  return <div class={'dog' + (m ? ' talks' : '') + (page ? ' giro' : '')} aria-hidden="true" onAnimationIteration={e => {
     if (e.animationName !== 'dog') return
     setN(n + 1)
     if (says && !met) { setMet(true); try { localStorage.setItem('mycasa-otto', '1') } catch {} }
-  }} onClick={e => m && (voice?.on && !e.target.closest('.d-say') ? voice.speak(m[0], true) : onTap?.(m[1], m[2]))}>
+  }} onClick={() => m && onTap?.(m[1], m[2])}>
   <svg class="d-run" viewBox="0 0 94 60"><g class="d-hop">
     <path class="d-tail" d="M15 27q-13-4-9-17" fill="none" stroke="#d98f45" stroke-width="7" stroke-linecap="round" />
     <g stroke="#c97f3a" stroke-width="7" stroke-linecap="round"><path class="lg a" d="M22 38v15" /><path class="lg b" d="M52 38v15" /></g>
@@ -68,7 +44,7 @@ export function Dog({ name, says, onTap, page, voice }) {
   </div>
 }
 
-export function Scene({ hour, children, big, wx, name, says, onTap, voice }) {
+export function Scene({ hour, children, big, wx, name, says, onTap }) {
   const p = partOf(hour), dark = p === 'sera' || p === 'notte', win = dark ? '#ffdf6b' : '#bfe3ff'
   return <div class={`sky ${p}${big ? ' tall' : ''}${wx ? ' w-' + wx : ''}`}>
     {p === 'notte' && (!wx || wx === 'sole' || wx === 'poco') && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
@@ -90,6 +66,6 @@ export function Scene({ hour, children, big, wx, name, says, onTap, voice }) {
       <g fill={win} stroke="#fff" stroke-width="4"><rect x="74" y="114" width="22" height="24" rx="5" /><rect x="146" y="114" width="22" height="24" rx="5" /></g>
       <g class="car"><path d="M184 150c0-5 3-7 7-8l7-11a6 6 0 0 1 5-3h15a6 6 0 0 1 5 3l5 10c5 1 8 3 8 8v7h-52z" fill="#ffd62e" /><path d="M197 141l5-8h7v8zM213 133h5l4 8h-9z" fill={win} /><circle cx="196" cy="157" r="7" fill="#1c2547" /><circle cx="224" cy="157" r="7" fill="#1c2547" /><circle cx="196" cy="157" r="2.5" fill="#fff" /><circle cx="224" cy="157" r="2.5" fill="#fff" /></g>
     </svg>
-    <Dog name={name} says={says} onTap={onTap} voice={voice} /><Mute voice={voice} />
+    <Dog name={name} says={says} onTap={onTap} />
   </div>
 }

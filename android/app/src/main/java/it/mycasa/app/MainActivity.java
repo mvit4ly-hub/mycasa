@@ -9,7 +9,6 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle state) {
         registerPlugin(Sveglie.class);
-        registerPlugin(Voce.class);
         super.onCreate(state);
         if (state == null) presa(getIntent());
     }
