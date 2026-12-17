@@ -193,8 +193,8 @@ function Autos({ c }) {
     {l.length > 0 ? <ul class="alerts">{l.map(a => {
       const x = L.carInfo(a, c.s.fuel, c.today), n = x.all.filter(f => f.date.startsWith(year)).length
       return <li key={a.id} class="reg"><button class="main" onClick={() => c.open('car', a.id)}><span class="ti"><Icon n="car" /></span><span class="tx"><strong>{a.name}</strong>
-        <span>{x.last ? `Questo mese ${L.euro(x.month)}${x.kmPer ? `, fa ${kml(x.kmPer, L.unitOf(a))}` : ''}` : 'Nessun rifornimento segnato'}</span>{x.last && <span>Ultimo: {L.euro(x.last.euro)} il {L.fmtDate(x.last.date)}</span>}</span></button>
-        <div class="rb">{x.year > 0 && <p><b>{L.euro(x.year)}</b>{n === 1 ? '1 volta' : `${n} volte`} nel {year}</p>}<button class="read-ok" onClick={() => c.open('fuel', { car: a.id })}><Icon n="plus" s={18} />Rifornimento</button></div></li>
+        <span>{x.last ? `Questo mese ${L.euro(x.month)}${x.kmPer ? `, fa ${kml(x.kmPer, L.unitOf(a))}` : ''}` : 'Nessun rifornimento segnato'}</span>{x.last && <span>Ultimo: {L.euro(x.last.euro)} il {L.fmtDate(x.last.date)}</span>}</span>{x.year > 0 && <b>{L.euro(x.year)}</b>}</button>
+        <div class="rb">{x.year > 0 && <p>{n === 1 ? '1 volta' : `${n} volte`} nel {year}</p>}<button class="read-ok" onClick={() => c.open('fuel', { car: a.id })}><Icon n="plus" s={18} />Rifornimento</button></div></li>
     })}</ul> : <p class="calm">Aggiungi la tua auto e segna ogni rifornimento: l’app calcola spesa e consumi.</p>}
     {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editCar')}><Icon n="plus" s={18} />Aggiungi un’auto</button></div>}
   </section>
@@ -265,8 +265,8 @@ function CarSheet({ c, data: id }) {
 // ---------- Registro (bombola del gas…) ----------
 const ThingRow = ({ c, t }) => {
   const x = L.thingInfo(t, c.s.thinglog, c.today)
-  return <li class={'reg' + (x.soon ? ' soon' : '')}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}</span></button>
-    <div class="rb">{x.spent > 0 && <p><b>{L.euro(x.spent)}</b>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</p>}{x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => c.open('entry', { thing: t.id })} aria-label={`Segna: ${t.name}`}><Icon n="plus" s={18} />Segna</button>}</div></li>
+  return <li class={'reg' + (x.soon ? ' soon' : '')}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}</span>{x.spent > 0 && <b>{L.euro(x.spent)}</b>}</button>
+    <div class="rb">{x.spent > 0 && <p>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</p>}{x.ago === 0 ? <span class="inl"><Icon n="check" s={18} />Oggi</span> : <button class="read-ok" onClick={() => c.open('entry', { thing: t.id })} aria-label={`Segna: ${t.name}`}><Icon n="plus" s={18} />Segna</button>}</div></li>
 }
 const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><span class="ti"><Icon n={L.entryIcon(l.name, l.cat)} /></span>
   <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date, l.date.startsWith(c.today.slice(0, 4)) ? undefined : { day: 'numeric', month: 'long', year: 'numeric' })}, {l.who ? `per ${l.who}` : `da ${c.by(l.by)}`}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>

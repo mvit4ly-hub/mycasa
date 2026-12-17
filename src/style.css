@@ -188,7 +188,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .tab-scadenze,.over .az{--t1:light-dark(#e6edfd,#1c2547);--t2:light-dark(#c9d7f8,#33406f)}.tab-famiglia{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70)}
 .over .hot{--t1:light-dark(#fde6e3,#4a1e26);--t2:light-dark(#f6c9c3,#74323d)}
 .tint :is(.rows,.fam,.inv){background:none!important;padding:0!important}.tint :is(.rows,.fam,.inv) li+li{border-top:1px solid var(--t2)}
-.tint .rows .main{min-height:60px}.tint .rows .main>b{background:light-dark(#fff,var(--t2));border-radius:8px;padding:3px 9px;font-weight:600;font-size:15px}.over .tint .ti{background:light-dark(#fff,var(--t2))}.over .tint .soon .ti{background:var(--lim)}.over .tint .done .ti{background:none}.tint .done .tx strong{text-decoration:line-through;color:var(--mut)}
+.tint .rows .main{min-height:60px}.tint :is(.rows,.reg) .main>b{background:light-dark(#fff,var(--t2));border-radius:8px;padding:3px 9px;font-weight:600;font-size:15px}.over .tint .ti{background:light-dark(#fff,var(--t2))}.over .tint .soon .ti{background:var(--lim)}.over .tint .done .ti{background:none}.tint .done .tx strong{text-decoration:line-through;color:var(--mut)}
 .over .tools+.tint{margin-top:18px}.tint .roles{gap:0}.tint .roles div{background:none;border-radius:0;padding:10px 0}.tint .roles div+div{border-top:1px solid var(--t2)}.tint .rows+.btn{width:100%}
 
 /* Home: elenchi nei colori delle sezioni */
@@ -301,7 +301,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 /* Registro: totali */
 .over .tint>h2 .tot{text-align:right;font:700 21px/1.05 Familjen,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.tot small{display:block;font:500 13px Figtree,sans-serif;color:var(--mut);margin-top:2px}
-.tint .sub{display:flex;justify-content:space-between;gap:10px}.tint .sub span{font-weight:700;font-variant-numeric:tabular-nums}.rb{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:44px;padding-left:52px}.rb p{flex:1;font-size:13px;line-height:1.25;color:var(--mut)}.rb p b{display:block;font:700 20px/1.1 Familjen,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}.rb :is(.read-ok,.inl){min-height:44px}
+.tint .sub{display:flex;justify-content:space-between;gap:10px}.tint .sub span{font-weight:700;font-variant-numeric:tabular-nums}.rb{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:44px;padding-left:52px}.rb p{flex:1;font-size:13px;line-height:1.25;color:var(--mut)}.rb :is(.read-ok,.inl){min-height:44px}
 
 /* Registro a categorie */
 .tint .rg:first-of-type .sub{margin-top:6px}.tint .sub{align-items:center;justify-content:flex-start;gap:8px}.tint .sub svg{color:var(--ico);flex:none}.tint .sub span{margin-left:auto}.rg:first-of-type .sub{border-top:0;padding-top:4px}
