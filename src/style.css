@@ -222,3 +222,5 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 /* Registro: testo a tutta larghezza, pulsante in basso a destra */
 .alerts li.reg,.tint .alerts li.reg{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:4px 0 10px}.tint .alerts li.reg:last-child{padding-bottom:2px}.reg .main{width:100%;flex:none}.reg>.read-ok,.reg>.inl{align-self:flex-end;min-height:44px}
+/* Anche "Da confermare" e "Scorte": testo a tutta larghezza, pulsante in basso a destra */
+.tint .alerts li,.tint .alerts li.late{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:4px 0 10px}.tint .alerts li:last-child{padding-bottom:2px}.tint .alerts .main{width:100%;flex:none}.tint .alerts li>:is(.read-ok,.inl){align-self:flex-end;min-height:44px}
