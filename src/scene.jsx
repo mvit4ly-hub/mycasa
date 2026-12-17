@@ -4,12 +4,12 @@ export const partOf = h => h < 6 ? 'notte' : h < 11 ? 'mattina' : h < 17 ? 'gior
 export const greet = h => h < 5 ? 'Buonanotte' : h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'
 const STARS = [[5, 46], [14, 62], [37, 44], [45, 60], [53, 40], [66, 43], [84, 9], [93, 22], [90, 44], [73, 8]]
 
-const Clouds = ({ n }) => [[2, 84, 82, 0], [25, 106, 60, 1], [76, 124, 70, 2]].slice(0, n).map(([x, y, w, i]) =>
+export const Clouds = ({ n }) => [[2, 84, 82, 0], [25, 106, 60, 1], [76, 124, 70, 2]].slice(0, n).map(([x, y, w, i]) =>
   <svg key={i} class={'cl c' + i} style={{ left: x + '%', bottom: y + 'px', width: w + 'px' }} viewBox="0 0 92 46" aria-hidden="true"><path d="M20 44a17 17 0 0 1 1-34A25 25 0 0 1 68 14a15 15 0 0 1 4 30z" fill="#fff" /></svg>)
 
 // Otto, il cagnolino: corre dentro, si siede, saluta e riparte. Due disegni che si alternano.
 // A ogni giro saluta e poi dice un messaggio diverso, partendo dal più importante.
-function Dog({ name, says, onTap }) {
+export function Dog({ name, says, onTap }) {
   // La prima volta su ogni telefono si presenta
   const [met, setMet] = useState(() => { try { return !!localStorage.getItem('mycasa-otto') } catch { return true } })
   const [n, setN] = useState(0), m = says?.length ? says[n % says.length] : null

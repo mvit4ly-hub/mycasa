@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'preact/hooks'
 import { Icon, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
-import { ART } from './heads.jsx'
+import { PageScene } from './heads.jsx'
 import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
@@ -42,7 +42,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet }[sheet.kind]
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
@@ -55,9 +55,8 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   </div>
 }
 
-const Head = ({ k, title, sub, action, children }) => <header class="head">{ART[k]}
-  <div class="ht"><h1>{title}</h1>{sub && <p>{sub}</p>}{action && <button class="add" onClick={action[1]}><Icon n="plus" />{action[0]}</button>}</div>{children}
-</header>
+const Head = ({ k, title, sub, action, name, children }) => <PageScene k={k} name={name}><header class="hi"><div class="hd"><h1>{title}</h1>
+  {action && <button class="add" aria-label={action[3]} onClick={action[1]}><Icon n={action[2] || 'plus'} s={20} />{action[0]}</button>}</div>{sub && <p>{sub}</p>}{children}</header></PageScene>
 
 // ---------- Oggi ----------
 function Oggi({ c }) {
@@ -181,7 +180,7 @@ function Scadenze({ c }) {
     {!open.length && !(f && L.singles(c.s.thinglog, f).length) && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
       : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}
     {!f && (g === 'tutte' || g === 'auto') && <Autos c={c} />}
-    {['tutte', 'casa', 'altro'].includes(g) && <Registro key={g} c={c} q={f} only={g === 'casa' ? ['casa'] : g === 'altro' ? ['salute', 'animali', 'persona', 'extra'] : null} />}
+    {['tutte', 'casa', 'altro'].includes(g) && <Registro key={g} c={c} q={f} only={g === 'casa' ? ['casa', 'spesa'] : g === 'altro' ? ['salute', 'animali', 'persona', 'extra'] : null} />}
     {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
       {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}
     </div>
@@ -290,7 +289,7 @@ function RegBox({ c, q, kinds, title, icon, empty }) {
       {g.one.length > 3 && !all[g.k] && !q && <button class="btn plain" onClick={() => setAll({ ...all, [g.k]: true })}>Mostra tutte e {g.one.length}</button>}</div>)}
     {!groups.length && <p class="calm">{empty}</p>}
     {!q && <div class="mb">{med && L.healthYear(c.s, year).years.length > 0 && <button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Per persona</button>}
-      <button class="btn" onClick={() => c.open('entry', kinds.length === 1 ? { cat: kinds[0] } : undefined)} aria-label={med ? 'Aggiungi una spesa medica' : undefined}><Icon n="plus" s={18} />{med ? 'Aggiungi' : 'Aggiungi una spesa'}</button></div>}
+      <button class="btn" onClick={() => c.open('entry', kinds.length < 3 ? { cat: kinds[0] } : undefined)} aria-label={med ? 'Aggiungi una spesa medica' : undefined}><Icon n="plus" s={18} />{med ? 'Aggiungi' : 'Aggiungi una spesa'}</button></div>}
   </section>
 }
 // Spese mediche dell'anno divise per persona
@@ -547,18 +546,14 @@ function Spesa({ c }) {
     if (dup.length) c.say(`Già in lista: ${dup.join(', ')}`)
     setText(''); ref.current.focus()
   }
-  const finish = () => c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: Date.now() } })), { op: 'set', col: 'shopper', data: null }],
-    miss.length ? `Spesa chiusa. ${miss.length === 1 ? 'Resta 1 cosa' : `Restano ${miss.length} cose`} in lista.` : 'Spesa chiusa, preso tutto.',
-    [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), { op: 'set', col: 'shopper', data: s.shopper }])
   const tick = i => patch(i, { status: i.status === 'manca' ? 'carrello' : 'manca', at: Date.now(), ...(i.status === 'manca' ? { took: uid } : {}) })
   const Row = i => <li key={i.id} class={(i.status === 'carrello' ? 'in' : '') + (i.cat === 'Farmacia' ? ' ph' : '')}>
     <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} onClick={() => tick(i)}><Icon n="check" /></button>
     <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : <><span>{i.cat === 'Farmacia' ? `Aggiunto da ${c.by(i.by)}` : i.cat}</span>{i.note && <span class="nt">{i.note}</span>}</>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
   return <>
-    <Head k="spesa" title="Lista della spesa" sub={total ? `Nel carrello ${cart.length} di ${total}` : 'Lista vuota'}>
+    <Head k="spesa" title="Lista della spesa" sub={!total ? 'Lista vuota' : `${!fresh ? 'Nel carrello' : fresh.by === uid ? 'Stai facendo la spesa:' : `${c.name(fresh.by)} fa la spesa:`} ${cart.length} di ${total}`}
+      action={fresh?.by === uid ? ['Smetti', () => c.write([{ op: 'set', col: 'shopper', data: null }]), 'x'] : !fresh && total > 0 && ['Vado io', () => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu'), 'bag', 'Vado io a fare la spesa']}>
       {total > 0 && <div class="bar"><i style={{ width: `${cart.length / total * 100}%` }} /></div>}
-      <div class="shop">{fresh ? <><span><Icon n="bag" />{fresh.by === uid ? 'Stai facendo la spesa' : `${c.name(fresh.by)} sta facendo la spesa`}</span>{fresh.by === uid && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: null }])}>Smetti</button>}</>
-        : total > 0 && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" />Vado io a fare la spesa</button>}</div>
     </Head>
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
@@ -567,9 +562,37 @@ function Spesa({ c }) {
     {food.length > 0 && <section class="incart todo"><h2><Icon n="store" />In Negozio<span>{food.length}</span></h2><ul class="shopl">{food.sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)).map(Row)}</ul></section>}
     {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
-    {cart.length > 0 && <section class="incart"><h2><Icon n="cart" />Nel carrello<span>{cart.length}</span></h2><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul><button class="btn prim wide" onClick={finish}>Chiudi la spesa</button></section>}
+    {cart.length > 0 && <section class="incart"><h2><Icon n="cart" />Nel carrello<span>{cart.length}</span></h2><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul><button class="btn prim wide" onClick={() => c.open('close')}>Chiudi la spesa</button></section>}
     </div>
   </>
+}
+// Chiudere la spesa: il totale dello scontrino è facoltativo e finisce nel Registro spese
+function CloseSheet({ c }) {
+  const { s } = c, cart = s.shopping.filter(i => i.status === 'carrello'), left = s.shopping.filter(i => i.status === 'manca').length
+  const pharm = cart.some(i => i.cat === 'Farmacia'), food = cart.some(i => i.cat !== 'Farmacia')
+  const [v, set] = useKeep(c.slot + '.form', { food: '', pharm: '' }), [err, setErr] = useState({})
+  useEffect(() => { if (!cart.length) c.close() }, [!cart.length])
+  if (!cart.length) return null
+  const finish = skip => {
+    const now = Date.now(), bad = {}, paid = []
+    for (const [k, on, name, cat] of [['food', food, 'Supermercato', 'spesa'], ['pharm', pharm, 'Farmacia', 'salute']]) if (on && !skip) {
+      const price = L.parseEuro(v[k])
+      if (Number.isNaN(price)) bad[k] = 'Scrivi così: 32,50'
+      else if (price) paid.push({ op: 'set', col: 'thinglog', id: newId(), data: { thing: null, cat, name, who: '', date: c.today, price, note: '', by: c.uid, at: now } })
+    }
+    setErr(bad); if (Object.keys(bad).length) return
+    const sum = paid.reduce((n, o) => n + o.data.price, 0), rest = left ? ` ${left === 1 ? 'Resta 1 cosa' : `Restano ${left} cose`} in lista.` : ''
+    c.close()
+    c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: now } })), { op: 'set', col: 'shopper', data: null }, ...paid],
+      (sum ? `Spesa chiusa: ${L.euro(sum)} nei Conti.` : left ? 'Spesa chiusa.' : 'Spesa chiusa, preso tutto.') + rest,
+      [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), { op: 'set', col: 'shopper', data: s.shopper }, ...paid.map(o => ({ op: 'del', col: 'thinglog', id: o.id }))])
+  }
+  const money = (k, label) => <Field label={label} error={err[k]}>{id => <input id={id} data-focus={k === 'food' || !food ? true : undefined} inputMode="decimal" placeholder="0,00" value={v[k]} maxLength={10} onInput={e => { set({ ...v, [k]: e.target.value }); setErr({}) }} />}</Field>
+  return <Sheet title="Chiudi la spesa" onClose={c.close}><form noValidate onSubmit={e => { e.preventDefault(); finish() }}>
+    <p>Quanto hai pagato? Lo trovi in fondo allo scontrino.</p>
+    {food && money('food', pharm ? 'Scontrino del negozio, in euro' : 'Totale in euro')}{pharm && money('pharm', food ? 'Scontrino della farmacia, in euro' : 'Totale in euro')}
+    <button class="btn prim wide">Salva e chiudi</button>
+    <button type="button" class="btn wide" onClick={() => finish(true)}>Chiudi senza totale</button></form></Sheet>
 }
 function ItemSheet({ c, data: id }) {
   const i = c.s.shopping.find(x => x.id === id), [v, set] = useKeep(c.slot + '.form', i || {}), up = p => set({ ...v, ...p })
@@ -591,7 +614,7 @@ const admins = c => c.s.members.filter(m => m.role === 'completo').length
 function Famiglia({ c }) {
   const inv = c.s.family.invites || []
   return <>
-    <Head k="famiglia" title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
+    <Head k="famiglia" name={c.me.name.length < 10 ? c.me.name : ''} title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
     <div class="over">
     <section class="tint"><h2><Icon n="users" />Chi c’è<span>{c.s.members.length}</span></h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.roleOf(m.role)].label}</span></span></button></li>)}</ul></section>
     {c.can.edit && inv.length > 0 && <section class="tint"><h2><Icon n="mail" />Inviti aperti<span>{inv.length}</span></h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.roleOf(i.role)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}

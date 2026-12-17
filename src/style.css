@@ -11,7 +11,7 @@ h1,h2,h3{font-family:Familjen,Figtree,sans-serif;font-weight:700;margin:0;line-h
 p,ul,ol,dl,dd,fieldset{margin:0;padding:0}ul,ol{list-style:none}fieldset{border:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:left;touch-action:manipulation}button:disabled{cursor:default}
-:focus-visible{outline:3px solid var(--act);outline-offset:2px}.head :focus-visible,nav :focus-visible{outline-color:var(--lim)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}.pagina :focus-visible,nav :focus-visible{outline-color:var(--lim)}
 [tabindex="-1"]:focus{outline:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -28,10 +28,6 @@ nav b{position:absolute;top:-5px;right:0;min-width:19px;height:19px;border-radiu
 nav b.hot{background:#c3261c;color:#fff}
 
 .app{--tab:#1b3cb4}.tab-scadenze{--tab:#2848c4}.tab-medicine{--tab:#cf4a34}.tab-spesa{--tab:#17845a}.tab-famiglia{--tab:#5540b0}
-.head{position:relative;overflow:hidden;background:var(--tab);color:#fff;padding:calc(22px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 20px 46px}
-.head::before{content:"";position:absolute;width:250px;height:250px;right:-58px;top:calc(50% - 125px);border-radius:50%;background:rgb(255 255 255/.1);box-shadow:0 0 0 46px rgb(255 255 255/.07)}
-.hart{position:absolute;right:18px;top:calc(14px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));width:128px}.head>:not(.hart){position:relative}
-.head h1{font-size:min(33px,(100cqw - 168px)/5.6);overflow-wrap:anywhere}.ht{min-height:104px;padding-right:128px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.ht p{font-size:16px;margin-top:3px}.ht .add{margin-top:12px}
 .add{flex:none;display:flex;align-items:center;gap:4px;height:44px;padding:0 16px 0 10px;border-radius:22px;background:var(--lim);color:#141a33;font-weight:650}
 
 section{padding:22px 18px 0}
@@ -66,7 +62,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 .empty{padding:48px 32px;text-align:center;display:grid;justify-items:center;gap:8px;color:var(--mut)}.empty svg{color:var(--act)}.empty h3{font-size:21px;color:var(--ink)}
 
 .bar{height:8px;border-radius:4px;background:rgb(255 255 255/.25);margin:12px 0 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--lim);border-radius:4px;transition:width .3s}
-.shop{display:flex;justify-content:space-between;align-items:center;gap:12px}.shop:not(:empty){margin-top:12px}.shop span,.shop button{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}.shop button{border:1.5px solid rgb(255 255 255/.6);border-radius:12px;padding:0 14px}
+
 .quick{display:flex;gap:8px;padding:14px 18px 0}.quick .btn{flex:none;padding:0 14px 0 10px}
 .again{padding:12px 18px 0;font-size:14px;color:var(--mut)}.again .chips{margin-top:4px;color:var(--ink)}.again .chips button{padding-left:9px}
 .shopl li{display:flex;align-items:center;gap:8px;margin-left:-6px}.shopl li+li{border-top:1px solid var(--line)}.shopl .main{min-height:50px;padding:5px 0}.shopl b{background:var(--soft);border-radius:8px;padding:3px 9px;font-size:15px}
@@ -123,7 +119,7 @@ section h2 em{font:700 14px/24px Figtree,sans-serif;min-width:24px;text-align:ce
 @container (min-width:820px){
   .shell{grid-template:minmax(0,1fr)/200px minmax(0,1fr)}nav{order:-1;grid-template-columns:1fr;align-content:start;gap:4px;padding:18px 12px;border:0;border-right:1px solid var(--line)}
   nav button{grid-template-columns:auto 1fr;gap:12px;justify-items:start;align-items:center;height:52px;font-size:16px}
-  main{--g:max(18px,calc((100cqw - 924px)/2))}.head{padding-inline:var(--g)}.hart{right:var(--g)}
+  main{--g:max(18px,calc((100cqw - 924px)/2))}
   .sky{padding-inline:var(--g)}.over{padding-inline:calc(var(--g) - 18px)!important}.house{right:var(--g)}.tiles{grid-template-columns:1.4fr 1fr 1fr}.t-pay{grid-column:auto}
 }
 
@@ -311,3 +307,24 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .chips+.fig{margin-top:16px}
 .rg .alerts+.rows,.rg .alerts li.reg+li.reg{border-top:1px solid var(--t2)}
 .tobar{display:block;width:100%;text-align:center}.tobar .mbars{height:148px;margin-top:10px}.tobar .mb1:not(.cur) i{opacity:.45}.tobar .cur>span{color:var(--ink);font-weight:700}.cmp{display:block;margin-top:12px;font-size:15px;color:var(--mut)}.cmp small{display:block;font-size:14px}.cmp b{color:var(--ink);font-weight:650}
+
+/* Testate animate, alte come la home */
+.pagina{background:linear-gradient(color-mix(in srgb,var(--tab) 94%,#000),color-mix(in srgb,var(--tab) 74%,#fff));--f:color-mix(in srgb,var(--tab) 66%,#fff);--n:color-mix(in srgb,var(--tab) 80%,#000)}
+.pagina .hd{align-items:flex-start;min-height:42px}.pagina h1{text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pagina .add{min-height:42px;height:42px}.pagina .bar{max-width:46%}.pagina .cl{opacity:.3}
+.s-spesa{background:light-dark(#8a9a1c,#cfe04a)}
+.pagina .house *{transform-box:view-box}
+.p-flip{transform-origin:61px 84px;animation:flip 5s ease-in infinite}@keyframes flip{0%,30%{transform:none;opacity:1}46%{transform:scaleY(.03);opacity:1}47%,99%{transform:scaleY(.03);opacity:0}100%{transform:none;opacity:1}}
+.p-tick{transform-origin:85px 128px;animation:tick 5s ease-out infinite}@keyframes tick{0%,50%{transform:scale(0)}58%{transform:scale(1.3)}63%,100%{transform:none}}
+.p-coin{animation:coin 2.4s ease-in infinite}@keyframes coin{0%{transform:translateY(-44px);opacity:0}14%{opacity:1}72%{transform:translateY(62px);opacity:1}73%,100%{transform:translateY(62px);opacity:0}}
+.p-pig{transform-origin:173px 158px;animation:pig 1.2s ease-out infinite}@keyframes pig{0%,50%{transform:none}62%{transform:scale(1.04,.94)}76%{transform:scale(.98,1.03)}100%{transform:none}}.p-tail{transform-origin:129px 112px;animation:wag .6s ease-in-out infinite alternate}
+.p-eye{transform-box:fill-box!important;transform-origin:center;animation:blink 3.4s infinite}
+.p-jump{transform-origin:36px 156px;animation:jump 1.5s ease-in-out infinite}@keyframes jump{0%,20%,100%{transform:scale(1.06,.9)}32%{transform:none}55%{transform:translateY(-26px) rotate(12deg)}84%{transform:none}}
+.p-bob{transform-origin:113px 158px;animation:sway 3.2s ease-in-out infinite alternate}.p-beat{transform-origin:113px 119px;animation:beat 1.4s ease-in-out infinite}@keyframes beat{0%,40%,100%{transform:none}12%,30%{transform:scale(1.22)}20%{transform:scale(1.02)}}
+.p-ring{transform-origin:193px 156px;animation:ring 3.6s linear infinite}@keyframes ring{0%,44%,100%{transform:none}4%,12%,20%,28%,36%{transform:rotate(-7deg)}8%,16%,24%,32%,40%{transform:rotate(7deg)}}.p-wave{animation:wave 3.6s linear infinite}@keyframes wave{0%,46%,100%{opacity:0}4%,14%,26%,36%{opacity:1}9%,20%,31%{opacity:.35}}
+.p-awn{transform-origin:170px 58px;animation:awn 3s ease-in-out infinite alternate}@keyframes awn{from{transform:skewX(-1.5deg)}to{transform:skewX(2deg)}}
+.p-cart{animation:cart 14s ease-in-out infinite}@keyframes cart{0%{transform:translateX(-270px)}16%,80%{transform:none}81%{transform:translateX(-4px)}100%{transform:translateX(290px)}}.p-wheel{animation:wheel 14s ease-in-out infinite}@keyframes wheel{0%{transform:rotate(-1800deg)}16%,80%{transform:none}81%{transform:rotate(-20deg)}100%{transform:rotate(1900deg)}}
+.p-in{animation:in-a 14s infinite}.p-in.b{animation-name:in-b}.p-in.c{animation-name:in-c}@keyframes in-a{0%,20%{transform:translateY(-46px);opacity:0}23%{opacity:1}26%,100%{transform:none;opacity:1}}@keyframes in-b{0%,32%{transform:translateY(-46px);opacity:0}35%{opacity:1}38%,100%{transform:none;opacity:1}}@keyframes in-c{0%,44%{transform:translateY(-46px);opacity:0}47%{opacity:1}50%,100%{transform:none;opacity:1}}
+.p-heart{animation:heart 4.8s ease-out infinite}@keyframes heart{0%{transform:translateY(14px);opacity:0}20%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+.p-arm{animation:arm .5s ease-in-out infinite alternate}.p-arm.r{animation-duration:.42s}@keyframes arm{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}.p-nod{animation:nod 2s ease-in-out infinite alternate}.p-nod.b{animation-delay:-.9s}.p-nod.c{animation-duration:1.5s}@keyframes nod{to{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.p-flip,.p-coin,.p-wave{opacity:0}}
+.toast{max-width:100%;box-sizing:border-box}.toast span{flex:1;min-width:0}.toast button{flex:none;margin-right:0}.rg .alerts+.rows{border-radius:0!important}

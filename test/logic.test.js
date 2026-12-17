@@ -153,3 +153,7 @@ test('spese mediche per persona', () => {
   assert.equal(h.total, 800.3); assert.deepEqual(h.years, ['2026', '2025']); assert.equal(L.healthYear({ thinglog }, '2025').total, 7)
   assert.deepEqual(L.peopleOf({ members: [{ name: 'Anna' }], meds: [{ who: 'Pia' }, { who: '' }], thinglog }), ['Anna', 'Pia'])
 })
+test('supermercato nel registro e nei totali', () => {
+  assert.equal(L.guessKind('Supermercato'), 'spesa'); assert.equal(L.entryIcon('Macelleria'), 'cart')
+  assert.deepEqual(L.monthSpend({ deadlines: [], fuel: [], thinglog: [{ cat: 'spesa', name: 'Supermercato', date: '2026-12-01', price: 50 }] }, '2026-12').parts.map(p => [p.k, p.sum]), [['spesa', 50]])
+})

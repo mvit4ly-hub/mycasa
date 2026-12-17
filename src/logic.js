@@ -125,12 +125,14 @@ export const THINGS = [['Bombola del gas', 'flame'], ['Pellet', 'flame'], ['Legn
 // Categorie del registro: etichetta, icona, suggerimenti
 export const KINDS = {
   casa: ['Casa', 'home', ['Bombola del gas', 'Pellet', 'Legna', 'Riparazione', 'Acquisto per casa']],
+  spesa: ['Supermercato', 'cart', ['Supermercato', 'Macelleria', 'Fruttivendolo', 'Panetteria']],
   salute: ['Spese mediche', 'cross', ['Visita medica', 'Dentista', 'Farmacia', 'Analisi', 'Occhiali']],
   animali: ['Animali', 'paw', ['Veterinario', 'Crocchette', 'Toelettatura', 'Antiparassitario']],
   persona: ['Cura persona', 'cut', ['Parrucchiere', 'Estetista', 'Barbiere']],
   extra: ['Extra', 'star', ['Regalo', 'Ristorante', 'Abbigliamento', 'Viaggio']],
 }
 const KIND_WORDS = [
+  ['spesa', /supermerc|alimentari|macell|panett|panific|fruttiv|ortofrutt|pescher|discount/i],
   ['animali', /veterin|crocchett|\bcan[ei]\b|cagnol|\bgatt|toelett|antiparass|guinzagl|lettiera|mangim|cuccia|acquario/i],
   ['persona', /parrucch|estetist|barbier|unghi|manicure|pedicure|ceretta|massagg|trucco|profum|\bspa\b/i],
   ['salute', /dottor|medic|visita|dentist|farmac|ticket|analisi|occhial|lenti\b|fisioter|esam[ei]|ottic|psicolog|apparecchio|vaccin|ospedal|radiograf|ecograf|oculist|pediatr/i],
@@ -191,9 +193,9 @@ const plain = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 export const carDeadlines = (car, deadlines) => deadlines.filter(d => !d.done && typeOf(d).g === 'auto' && [car.plate, car.name].some(x => plain(x).length > 2 && plain(d.title + ' ' + d.ref).includes(plain(x)))).sort((a, b) => a.due.localeCompare(b.due))
 
 // ---- Quanto si è speso in un mese: pagamenti fatti, carburante, registro ----
-export const SPEND = { bollette: 'Bollette', auto: 'Bollo e auto', fuel: 'Carburante', casa: 'Casa', salute: 'Spese mediche', animali: 'Animali', persona: 'Cura persona', altro: 'Extra e altro' }
+export const SPEND = { bollette: 'Bollette', auto: 'Bollo e auto', fuel: 'Carburante', casa: 'Casa', spesa: 'Supermercato', salute: 'Spese mediche', animali: 'Animali', persona: 'Cura persona', altro: 'Extra e altro' }
 export function monthSpend({ deadlines, fuel, thinglog, things = [] }, month) {
-  const t = { bollette: 0, auto: 0, fuel: 0, casa: 0, salute: 0, animali: 0, persona: 0, altro: 0 }
+  const t = { bollette: 0, auto: 0, fuel: 0, casa: 0, spesa: 0, salute: 0, animali: 0, persona: 0, altro: 0 }
   for (const d of deadlines) if (d.done && d.amount && ymd(new Date(d.done)).startsWith(month)) t[typeOf(d).g] += d.amount
   for (const f of fuel) if (f.date.startsWith(month)) t.fuel += f.euro
   for (const l of thinglog) if (l.price && l.date.startsWith(month)) { const k = kindOfEntry(things.find(x => x.id === l.thing) || l); t[k === 'extra' ? 'altro' : k] += l.price }

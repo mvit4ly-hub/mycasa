@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS } from './logic.js'
-const KEY = 'dicasa-demo-8'
+const KEY = 'dicasa-demo-9'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -34,7 +34,7 @@ export function seed() {
       sp('Caffè', '', 4, 'dispensa', 'marta'), sp('Yogurt', '', 2, 'dispensa', 'luca'), sp('Pasta', '', 4, 'dispensa', 'marta'), sp('Acqua', '', 6, 'dispensa', 'marta'),
     ],
     things: [{ id: 'gas', name: 'Bombola del gas', icon: 'flame', cat: 'casa' }, { id: 'parr', name: 'Parrucchiere', icon: 'cut', cat: 'persona' }],
-    thinglog: [...[-12, -47, -80].map(n => ({ id: 'parr_' + D(n), thing: 'parr', cat: 'persona', name: 'Parrucchiere', date: D(n), price: 38, by: 'marta', at: now + n })), ...[[-8, 'Lavandino del bagno', 129.9, 'marta', ''], [-15, 'Riparazione lavatrice', 75, 'luca', 'Cambiata la pompa'], [-5, 'Dentista', 90, 'marta', 'Pulizia', 'Marta'], [-21, 'Visita oculista', 110, 'nonna', '', 'Nonna Pia'], [-34, 'Analisi', 42.5, 'marta', '', 'Nonna Pia'], [-400, 'Occhiali', 180, 'luca', '', 'Luca'], [-11, 'Veterinario', 45, 'luca', 'Vaccino di Otto'], [-3, 'Regalo', 35, 'marta', 'Compleanno di Sara']].map(([n, name, price, by, note, who]) => ({ id: 'e' + -n, thing: null, who: who || '', name, date: D(n), price, note, by, at: now + n })), ...[[-57, 'nonna'], [-118, 'marta'], [-176, 'nonna']].map(([n, by]) => ({ id: 'gas_' + D(n), thing: 'gas', date: D(n), price: 32, by, at: now }))],
+    thinglog: [...[-12, -47, -80].map(n => ({ id: 'parr_' + D(n), thing: 'parr', cat: 'persona', name: 'Parrucchiere', date: D(n), price: 38, by: 'marta', at: now + n })), ...[[-8, 'Lavandino del bagno', 129.9, 'marta', ''], [-15, 'Riparazione lavatrice', 75, 'luca', 'Cambiata la pompa'], [-5, 'Dentista', 90, 'marta', 'Pulizia', 'Marta'], [-21, 'Visita oculista', 110, 'nonna', '', 'Nonna Pia'], [-34, 'Analisi', 42.5, 'marta', '', 'Nonna Pia'], [-400, 'Occhiali', 180, 'luca', '', 'Luca'], [-11, 'Veterinario', 45, 'luca', 'Vaccino di Otto'], [-2, 'Supermercato', 64.8, 'luca', ''], [-9, 'Supermercato', 82.35, 'marta', ''], [-24, 'Supermercato', 71.2, 'marta', ''], [-38, 'Supermercato', 93.1, 'luca', ''], [-70, 'Supermercato', 88.4, 'marta', ''], [-100, 'Supermercato', 76.9, 'luca', ''], [-130, 'Supermercato', 68.5, 'marta', ''], [-155, 'Supermercato', 79.6, 'marta', ''], [-3, 'Regalo', 35, 'marta', 'Compleanno di Sara']].map(([n, name, price, by, note, who]) => ({ id: 'e' + -n, thing: null, who: who || '', name, date: D(n), price, note, by, at: now + n })), ...[[-57, 'nonna'], [-118, 'marta'], [-176, 'nonna']].map(([n, by]) => ({ id: 'gas_' + D(n), thing: 'gas', date: D(n), price: 32, by, at: now }))],
     cars: [{ id: 'panda', name: 'Panda', plate: 'AB 123 CD', fuel: 'benzina' }],
     fuel: [[-6, 48, 27.4, 41230, 'luca'], [-27, 45, 25.6, 40790, 'marta'], [-49, 50, 28.1, 40365, 'luca'], [-74, 42, 23.5, 39905, 'luca'], [-102, 47, 26.2, 39520, 'marta'], [-131, 44, 24.3, 39090, 'luca']].map(([n, euro, liters, km, by]) => ({ id: 'f' + -n, car: 'panda', date: D(n), euro, liters, km, full: true, by, at: now + n })),
     shopper: { by: 'luca', at: now },
