@@ -163,3 +163,6 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .stock{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 13px;border-radius:15px;background:light-dark(#fff,#2a2f45);font-weight:600;font-size:15px}.stock svg{flex:none;color:var(--act)}.stock.low{background:light-dark(#ffe1d8,#4a2a2c);color:light-dark(#8f2415,#ffc3b6)}.stock.low svg{color:inherit}
 .mb{display:flex;gap:8px;margin-top:10px}.mb .btn{flex:1;padding:0 10px}.mb .btn:disabled,.inl{color:var(--mut)}.inl{flex:none;display:flex;gap:5px;align-items:center;font-weight:600;font-size:15px;padding-right:8px}
 .sbox{background:var(--card);border-radius:20px;padding:14px;display:grid;gap:12px}.sbox legend{float:left;font-size:17px;margin:0}.sumup{font-size:17px}.sumup strong{font:700 26px Familjen,sans-serif}
+
+/* Giorni della settimana su una riga sola */
+.wk .chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.wk .chips button{justify-content:center;padding:0;min-height:46px;border-radius:14px;font-size:14px;letter-spacing:-.01em}
