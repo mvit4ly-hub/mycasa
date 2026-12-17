@@ -276,8 +276,8 @@ const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('e
   <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date, l.date.startsWith(c.today.slice(0, 4)) ? undefined : { day: 'numeric', month: 'long', year: 'numeric' })}, {l.who ? `per ${l.who}` : `da ${c.by(l.by)}`}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
 // `only`: categorie da mostrare con il filtro in alto; `q`: ricerca. Le spese mediche hanno un riquadro loro.
 const Registro = ({ c, q, only }) => { const k = Object.keys(L.KINDS).filter(k => !only || only.includes(k)), rest = k.filter(x => x !== 'salute'); return <>
-  {rest.length > 0 && <RegBox c={c} q={q} kinds={rest} title="Registro spese" icon="book" empty="Segna qui ogni altra spesa: bombola, riparazioni, veterinario, parrucchiere." />}
-  {k.includes('salute') && <RegBox c={c} q={q} kinds={['salute']} title="Spese mediche" icon="cross" empty="Visite, dentista, farmacia e occhiali compaiono qui, con il totale dell’anno per ogni persona." />}</> }
+  {k.includes('salute') && <RegBox c={c} q={q} kinds={['salute']} title="Spese mediche" icon="cross" empty="Visite, dentista, farmacia e occhiali compaiono qui, con il totale dell’anno per ogni persona." />}
+  {rest.length > 0 && <RegBox c={c} q={q} kinds={rest} title="Registro spese" icon="book" empty="Segna qui ogni altra spesa: bombola, riparazioni, veterinario, parrucchiere." />}</> }
 function RegBox({ c, q, kinds, title, icon, empty }) {
   const [all, setAll] = useState({}), year = c.today.slice(0, 4), log = c.s.thinglog, byId = new Map(c.s.things.map(t => [t.id, t])), kind = l => L.kindOfEntry(byId.get(l.thing) || l)
   const tot = a => a.reduce((n, x) => n + (x.date.startsWith(year) && x.price || 0), 0), one = L.singles(log, q)
