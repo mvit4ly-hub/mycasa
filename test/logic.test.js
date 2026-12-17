@@ -112,3 +112,9 @@ test('meteo: codici e risposta', async () => {
   const w = m.parse({ current: { temperature_2m: 8.6, weather_code: 61 }, daily: { time: ['2026-12-17'], weather_code: [61], temperature_2m_max: [11.4], temperature_2m_min: [-0.4], precipitation_probability_max: [80] } })
   assert.equal(w.temp, 9); assert.equal(String(w.days[0].min + 0), '0'); assert.equal(w.days[0].rain, 80)
 })
+test('cagnolino: prima le cose importanti', () => {
+  const b = { doses: [], alerts: [], overdue: [], lows: [], things: [], miss: 0, rain: 0, hour: 10, hm: '10:00', me: 'Anna' }, d = (who, time, log) => ({ med: { name: 'Vitamina D', who }, time, log })
+  assert.deepEqual(L.dogSays(b), [['Tutto a posto, bau!', 'oggi']]); assert.match(L.dogSays({ ...b, hour: 23 })[0][0], /buonanotte/)
+  const s = L.dogSays({ ...b, doses: [d('anna', '08:00'), d('Nonna Pia', '09:00'), d('Anna', '13:00'), d('Anna', '07:00', {})], overdue: [{ title: 'Gas' }], alerts: [1, 2], rain: 80, miss: 3 })
+  assert.deepEqual(s.map(x => x[0]), ['Devi prendere: Vitamina D!', 'Nonna Pia ha preso la medicina?', 'Gas: è scaduta!', 'Ci sono 2 avvisi da leggere', 'Oggi prendi l’ombrello!', 'Mancano 3 cose da comprare'])
+})

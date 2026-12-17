@@ -75,9 +75,11 @@ function Oggi({ c }) {
   const soon = s.things.some(t => L.thingInfo(t, s.thinglog, today).soon)
   const reg = s.things.length > 0 && <section class="tint az"><h2><Icon n="book" />Registro di casa</h2><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></section>
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
+  const rainy = w && !w.down ? w.days.find(d => d.date === today)?.rain ?? 0 : 0
+  const says = L.dogSays({ doses, alerts, overdue: open.filter(d => d.due < today), lows: lows.map(x => x[0]), things: s.things.filter(t => L.thingInfo(t, s.thinglog, today).soon), miss, rain: rainy, snow: w && !w.down && kindOf(w.code) === 'neve', hour, hm: c.hm, me: c.me.name })
   const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
-    <Scene hour={hour} name={c.me.name.length < 10 ? c.me.name : ''} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><h1 aria-label={`${greet(hour)}, ${c.me.name}`}>{greet(hour)},</h1>
+    <Scene hour={hour} name={c.me.name.length < 10 ? c.me.name : ''} says={says} onTap={to => to === 'meteo' ? c.open('weather') : to !== 'oggi' && c.go(to)} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><h1 aria-label={`${greet(hour)}, ${c.me.name}`}>{greet(hour)},</h1>
       {w?.down ? <button class="wx" onClick={() => c.open('weather')} aria-label="Meteo non disponibile"><Wx code={3} /><b>–</b></button> : w ? <button class="wx" onClick={() => c.open('weather')} aria-label={`Meteo: ${wordOf(w.code)}, ${w.temp} gradi. Apri le previsioni`}><Wx code={w.code} night={hour < 6 || hour >= 19} /><b>{w.temp}°</b></button>
         : c.canWx && c.can.edit && s.family.lat == null && <button class="wx add" onClick={() => c.open('place')}><Icon n="plus" s={17} />Meteo</button>}</div><span class="nm" aria-hidden="true">{c.me.name}</span><p>{day[0].toUpperCase() + day.slice(1)}</p></header></Scene>
     <div class="over">

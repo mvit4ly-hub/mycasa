@@ -1,4 +1,5 @@
 // Casetta illustrata: il cielo segue l'ora, di sera si accendono le finestre.
+import { useState } from 'preact/hooks'
 export const partOf = h => h < 6 ? 'notte' : h < 11 ? 'mattina' : h < 17 ? 'giorno' : h < 21 ? 'sera' : 'notte'
 export const greet = h => h < 5 ? 'Buonanotte' : h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'
 const STARS = [[5, 46], [14, 62], [37, 44], [45, 60], [53, 40], [66, 43], [84, 9], [93, 22], [90, 44], [73, 8]]
@@ -7,7 +8,10 @@ const Clouds = ({ n }) => [[2, 84, 82, 0], [25, 106, 60, 1], [76, 124, 70, 2]].s
   <svg key={i} class={'cl c' + i} style={{ left: x + '%', bottom: y + 'px', width: w + 'px' }} viewBox="0 0 92 46" aria-hidden="true"><path d="M20 44a17 17 0 0 1 1-34A25 25 0 0 1 68 14a15 15 0 0 1 4 30z" fill="#fff" /></svg>)
 
 // Il cagnolino: corre dentro, si siede, saluta e riparte. Due disegni che si alternano.
-const Dog = ({ name }) => <div class="dog" aria-hidden="true">
+// A ogni giro saluta e poi dice un messaggio diverso, partendo dal più importante.
+function Dog({ name, says, onTap }) {
+  const [n, setN] = useState(0), m = says?.length ? says[n % says.length] : null
+  return <div class={'dog' + (m ? ' talks' : '')} aria-hidden="true" onAnimationIteration={e => e.animationName === 'dog' && setN(n + 1)} onClick={() => m && onTap?.(m[1])}>
   <svg class="d-run" viewBox="0 0 94 60"><g class="d-hop">
     <path class="d-tail" d="M15 27q-13-4-9-17" fill="none" stroke="#d98f45" stroke-width="7" stroke-linecap="round" />
     <g stroke="#c97f3a" stroke-width="7" stroke-linecap="round"><path class="lg a" d="M22 38v15" /><path class="lg b" d="M52 38v15" /></g>
@@ -28,9 +32,11 @@ const Dog = ({ name }) => <div class="dog" aria-hidden="true">
     <path d="M28 43q13 8 26 0" fill="none" stroke="#2848c4" stroke-width="5.5" stroke-linecap="round" /><circle cx="41" cy="50" r="4" fill="#ffd62e" />
   </svg>
   <span class="d-say">{name ? `Ciao ${name}!` : 'Ciao!'}</span>
-</div>
+  {m && <span class="d-say d-two">{m[0]}</span>}
+  </div>
+}
 
-export function Scene({ hour, children, big, wx, name }) {
+export function Scene({ hour, children, big, wx, name, says, onTap }) {
   const p = partOf(hour), dark = p === 'sera' || p === 'notte', win = dark ? '#ffdf6b' : '#bfe3ff'
   return <div class={`sky ${p}${big ? ' tall' : ''}${wx ? ' w-' + wx : ''}`}>
     {p === 'notte' && (!wx || wx === 'sole' || wx === 'poco') && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
@@ -52,6 +58,6 @@ export function Scene({ hour, children, big, wx, name }) {
       <g fill={win} stroke="#fff" stroke-width="4"><rect x="74" y="114" width="22" height="24" rx="5" /><rect x="146" y="114" width="22" height="24" rx="5" /></g>
       <g class="car"><path d="M184 150c0-5 3-7 7-8l7-11a6 6 0 0 1 5-3h15a6 6 0 0 1 5 3l5 10c5 1 8 3 8 8v7h-52z" fill="#ffd62e" /><path d="M197 141l5-8h7v8zM213 133h5l4 8h-9z" fill={win} /><circle cx="196" cy="157" r="7" fill="#1c2547" /><circle cx="224" cy="157" r="7" fill="#1c2547" /><circle cx="196" cy="157" r="2.5" fill="#fff" /><circle cx="224" cy="157" r="2.5" fill="#fff" /></g>
     </svg>
-    <Dog name={name} />
+    <Dog name={name} says={says} onTap={onTap} />
   </div>
 }

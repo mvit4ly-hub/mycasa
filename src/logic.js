@@ -133,6 +133,21 @@ export function thingInfo(t, log, today) {
     guess: avg ? (left < 0 ? `Dura circa ${avg} giorni: potrebbe essere finita` : `Dura circa ${avg} giorni, fino al ${fmtDate(next)}`) : '' }
 }
 
+// ---- Cosa dice il cagnolino ---- dal più importante; [testo, sezione da aprire]
+export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me }) {
+  const out = [], short = s => s.length > 22 ? s.slice(0, 21).trim() + '…' : s
+  const late = doses.filter(x => !x.log && x.time < hm), mine = late.filter(x => !x.med.who || sameItem(x.med.who, me)), other = late.find(x => !mine.includes(x))
+  if (mine.length) out.push([mine.length === 1 ? `Devi prendere: ${short(mine[0].med.name)}!` : `Hai ${mine.length} medicine da prendere!`, 'medicine'])
+  if (other) out.push([`${short(other.med.who)} ha preso la medicina?`, 'medicine'])
+  if (overdue.length) out.push([overdue.length === 1 ? `${short(overdue[0].title)}: è scaduta!` : `Ci sono ${overdue.length} cose scadute!`, 'scadenze'])
+  if (alerts.length) out.push([alerts.length === 1 ? 'C’è un avviso da leggere' : `Ci sono ${alerts.length} avvisi da leggere`, 'oggi'])
+  if (snow) out.push(['Nevica! Copriti bene', 'meteo']); else if (rain >= 50 && hour < 20) out.push(['Oggi prendi l’ombrello!', 'meteo'])
+  if (lows.length) out.push([`Sta finendo: ${short(lows[0].name)}`, 'medicine'])
+  if (things.length) out.push([`Sta per finire: ${short(things[0].name)}?`, 'scadenze'])
+  if (miss) out.push([miss === 1 ? 'Manca una cosa da comprare' : `Mancano ${miss} cose da comprare`, 'spesa'])
+  return out.length ? out : [[hour >= 21 || hour < 5 ? 'Tutto a posto, buonanotte!' : 'Tutto a posto, bau!', 'oggi']]
+}
+
 // ---- Spesa ----
 export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Carne e pesce', 'Dispensa', 'Surgelati', 'Bevande', 'Pulizia casa', 'Igiene', 'Farmacia', 'Altro']
 const WORDS = [
