@@ -151,22 +151,35 @@ function Totale({ c }) {
   </section>
 }
 const SPI = { bollette: 'bolt', auto: 'car', fuel: 'pump', casa: 'home', spesa: 'cart', salute: 'cross', animali: 'paw', persona: 'cut', altro: 'star' }
-// Speso nel mese: anello con il totale al centro e una tessera per categoria. Toccandone una, al centro c'è la sua parte.
+// Catena di montagne: una cima per categoria, alta quanto la spesa; la più alta sta in mezzo e le basse davanti
+function Monti({ parts, sel, onPick }) {
+  const W = 320, B = 158, n = parts.length, step = Math.min(64, (W - 98) / Math.max(1, n - 1)), w = Math.min(78, Math.max(44, step * 1.6), W / 2 - 5 - (n - 1) / 2 * step), top = parts[0]?.sum || 1
+  const peaks = parts.map((p, i) => ({ p, i, x: W / 2 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * step + (n % 2 ? 0 : step / 2), h: Math.max(13, p.sum / top * 128) }))
+  return <svg class="monti" viewBox={`0 0 ${W} 176`} aria-hidden="true">
+    <circle class="m-sun" cx="46" cy="40" r="17" /><g class="m-cloud"><path d="M246 44a9 9 0 0 1 1-18 14 14 0 0 1 26 2 8 8 0 0 1 2 16z" /></g>
+    {peaks.map(({ p, i, x, h }) => {
+      const y = B - h, k = w / h, at = d => [x - k * d, x + k * d], c = Math.min(26, h * .3), [l, r] = at(c), q = Math.min(5, h * .12), [a, b] = at(q)
+      return <g key={p.k} class={`peak s-${p.k}${sel ? sel === p ? ' hi' : ' lo' : ''}`} style={{ animationDelay: (n - i) * 60 + 'ms' }} onClick={() => onPick(p.k)}>
+        <path class="m-a" d={`M${x - w} ${B + 4}L${a} ${y + q}Q${x} ${y - q * .6} ${b} ${y + q}L${x + w} ${B + 4}z`} />
+        <path class="m-b" d={`M${x} ${y + q * .2}Q${x + k * q * .5} ${y + q * .2} ${b} ${y + q}L${x + w} ${B + 4}H${x + w * .12}L${x - w * .1} ${y + h * .62}L${x + w * .08} ${y + h * .4}z`} />
+        {h > 30 && <path class="m-c" d={`M${a} ${y + q}Q${x} ${y - q * .6} ${b} ${y + q}L${r} ${y + c}L${x + (r - x) * .45} ${y + c * .72}L${x + (r - x) * .05} ${y + c * 1.15}L${x - (r - x) * .45} ${y + c * .75}L${l} ${y + c}z`} />}
+        {i === 0 && <g class="m-flag"><path d={`M${x} ${y + 1}V${y - 19}`} /><path d={`M${x} ${y - 19}l13 4.5-13 4.5z`} /></g>}
+      </g>
+    })}
+    <path class="m-land" d="M0 158C50 144 92 163 150 155S262 146 320 157V166a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10z" />
+  </svg>
+}
+// Speso nel mese: il totale, le montagne e una tessera per categoria. Toccando una cima o una tessera si vede la sua parte.
 function Speso({ c }) {
   const [back, setBack] = useState(0), [pick, setPick] = useState(null), [y, m] = c.today.split('-').map(Number)
   const key = n => L.ymd(new Date(y, m - 1 - n, 1)).slice(0, 7), x = L.monthSpend(c.s, key(back)), prev = L.monthSpend(c.s, key(back + 1)).total
   const mon = n => L.fmtDate(key(n) + '-01', { month: 'long' }), name = L.fmtDate(key(back) + '-01', { month: 'long', ...(key(back).slice(0, 4) !== c.today.slice(0, 4) ? { year: 'numeric' } : {}) })
   const parts = [...x.parts].sort((a, b) => b.sum - a.sum), sel = parts.find(p => p.k === pick), diff = Math.round((x.total - prev) * 100) / 100
   const move = n => { setBack(back + n); setPick(null) }, pct = n => { const v = n / x.total * 100; return v < 1 ? 'meno dell’1%' : Math.round(v) + '%' }
-  let from = 0
   return <section class="tint speso"><div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => move(1)}><Icon n="prev" /></button>
     <h2 aria-live="polite">Speso {/^[ao]/.test(name) ? 'ad' : 'a'} {name}</h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => move(-1)}><Icon n="next" /></button></div>
-    <div class="ring"><svg key={back} viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="59" class="rail" />{parts.map(p => {
-      const w = p.sum / x.total * 100, gap = parts.length > 1 ? Math.min(.9, w * .4) : 0, at = from
-      from += w
-      return <circle key={p.k} cx="70" cy="70" r="59" pathLength="100" class={`arc s-${p.k}${sel ? sel === p ? ' hi' : ' lo' : ''}`} stroke-dasharray={`${w - gap} ${100 - w + gap}`} stroke-dashoffset={-at} />
-    })}</svg>
-      <div class="mid">{sel ? <><span>{sel.label}</span><strong>{L.euro(sel.sum)}</strong><span>{pct(sel.sum)} del mese</span></> : <><span>In tutto</span><strong class={x.total >= 10000 ? 'big' : ''}>{L.euro(x.total)}</strong></>}</div></div>
+    <div class="mid">{sel ? <><span>{sel.label}</span><strong>{L.euro(sel.sum)}</strong><span>{pct(sel.sum)} del mese</span></> : <><span>In tutto</span><strong>{L.euro(x.total)}</strong><span>{parts.length > 1 ? `La cima più alta: ${parts[0].label}` : '\u00a0'}</span></>}</div>
+    <Monti key={back} parts={parts} sel={sel} onPick={k => setPick(pick === k ? null : k)} />
     {x.total > 0 ? <div class="cats">{parts.map(p => <button key={p.k} class={`s-${p.k}`} aria-pressed={sel === p} onClick={() => setPick(sel === p ? null : p.k)}><i><Icon n={SPI[p.k]} s={21} /></i><span>{p.label}<b>{L.euro(p.sum)}</b></span></button>)}</div>
       : <p class="calm">Niente di segnato in questo mese.</p>}
     {prev > 0 && x.total > 0 && <p class="diff">{diff === 0 ? `Come ${mon(back + 1)}` : <><b>{L.euro(Math.abs(diff))}</b> {diff > 0 ? 'in più' : 'in meno'} di {mon(back + 1)}</>}</p>}
