@@ -7,7 +7,7 @@ import { Gate, Setup, Who, ls } from './setup.jsx'
 import { demoStore } from './store-demo.js'
 import { artifactStore } from './store-artifact.js'
 import { boot } from './hot.js'
-import { ROLES } from './logic.js'
+import { ROLES, roleOf } from './logic.js'
 
 const go = h => { location.hash = h }
 function Phones({ store, s, text, action }) {
@@ -16,7 +16,7 @@ function Phones({ store, s, text, action }) {
   return <div class="demo">
     <div class="dh"><h1>MyCasa</h1><p>{text}</p><div class="da">{action}</div></div>
     <div class="pick">{pick.map((w, i) => <label key={i} class={on === i ? 'on' : ''}><span>Telefono {i + 1}</span>
-      <select id={`who${i}`} value={w} onFocus={() => setOn(i)} onPointerDown={() => setOn(i)} onChange={e => setWho(pick.map((x, j) => j === i ? e.target.value : x))}>{s.members.map(m => <option value={m.id} key={m.id}>{m.name}, {ROLES[m.role].label.toLowerCase()}</option>)}</select></label>)}</div>
+      <select id={`who${i}`} value={w} onFocus={() => setOn(i)} onPointerDown={() => setOn(i)} onChange={e => setWho(pick.map((x, j) => j === i ? e.target.value : x))}>{s.members.map(m => <option value={m.id} key={m.id}>{m.name}, {ROLES[roleOf(m.role)].label.toLowerCase()}</option>)}</select></label>)}</div>
     <div class="phones">{pick.map((w, i) => <div key={i} class={'phone' + (on === i ? ' on' : '')}><App key={w} slot={'t' + i} store={store} uid={w} start={i ? 'spesa' : 'oggi'} /></div>)}</div>
   </div>
 }

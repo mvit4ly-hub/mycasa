@@ -76,10 +76,10 @@ function Oggi({ c }) {
       <button class="t-shop" onClick={() => c.go('spesa')}><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
       <button class="t-med" onClick={() => c.go('medicine')}><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
-    {c.can.shop && <div class="quickadd" role="group" aria-label="Aggiungi">
-      {c.can.edit && <button onClick={() => c.open('editDeadline')}><i><Icon n="plus" /></i>Scadenza</button>}
+    {c.can.edit && <div class="quickadd" role="group" aria-label="Aggiungi">
+      <button onClick={() => c.open('editDeadline')}><i><Icon n="plus" /></i>Scadenza</button>
       <button onClick={() => c.go('spesa')}><i><Icon n="plus" /></i>Prodotto</button>
-      {c.can.edit && <button onClick={() => c.open('editMed')}><i><Icon n="plus" /></i>Medicina</button>}
+      <button onClick={() => c.open('editMed')}><i><Icon n="plus" /></i>Medicina</button>
     </div>}
     <section>
       <h2>Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</h2>
@@ -216,7 +216,7 @@ function Medicine({ c }) {
           <div class="mw"><ol aria-label="Ultimi 7 giorni">{week.map(d => {
             const x = L.dosesFor([m], s.medlog, d), k = x.filter(y => y.log).length
             return <li key={d} aria-label={`${L.fmtDate(d)}: ${x.length ? `${k} su ${x.length}` : 'non prevista'}`}><i style={{ '--p': x.length ? k / x.length : 0 }} class={x.length ? '' : 'no'} /><span>{L.DAYS[L.toDate(d).getDay()][0]}</span></li>
-          })}</ol>{c.can.shop && <button class="btn" onClick={() => buy(m)}><Icon n="cart" s={18} />Da ricomprare</button>}</div>
+          })}</ol>{c.can.edit && <button class="btn" onClick={() => buy(m)}><Icon n="cart" s={18} />Da ricomprare</button>}</div>
         </li>
       })}</ul></section></>}
   </>
@@ -278,21 +278,22 @@ function Spesa({ c }) {
   const finish = () => c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: Date.now() } })), { op: 'set', col: 'shopper', data: null }],
     miss.length ? `Spesa chiusa. ${miss.length === 1 ? 'Resta 1 cosa' : `Restano ${miss.length} cose`} in lista.` : 'Spesa chiusa, preso tutto.',
     [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), { op: 'set', col: 'shopper', data: s.shopper }])
+  const tick = i => patch(i, { status: i.status === 'manca' ? 'carrello' : 'manca', at: Date.now(), ...(i.status === 'manca' ? { took: uid } : {}) })
   const Row = i => <li key={i.id} class={i.status === 'carrello' ? 'in' : ''}>
-    <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} disabled={!c.can.shop} onClick={() => patch(i, { status: i.status === 'manca' ? 'carrello' : 'manca', at: Date.now(), ...(i.status === 'manca' ? { took: uid } : {}) })}><Icon n="check" /></button>
-    <button class="main" disabled={!c.can.shop} onClick={() => c.open('item', i.id)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : i.note && <span>{i.note}</span>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
+    <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} onClick={() => tick(i)}><Icon n="check" /></button>
+    <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : i.note && <span>{i.note}</span>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
   return <>
     <Head title="Lista della spesa" sub={total ? `Nel carrello ${cart.length} di ${total}` : 'Lista vuota'}>
       {total > 0 && <div class="bar"><i style={{ width: `${cart.length / total * 100}%` }} /></div>}
       <div class="shop">{fresh ? <><span><Icon n="bag" />{fresh.by === uid ? 'Stai facendo la spesa' : `${c.name(fresh.by)} sta facendo la spesa`}</span>{fresh.by === uid && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: null }])}>Smetti</button>}</>
-        : c.can.shop && total > 0 && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" />Vado io a fare la spesa</button>}</div>
+        : total > 0 && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" />Vado io a fare la spesa</button>}</div>
     </Head>
-    {c.can.shop && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
-    {c.can.shop && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText('') }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
+    {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
+    {c.can.edit && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText('') }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {L.CATS.map(cat => { const l = miss.filter(i => i.cat === cat).sort((a, b) => a.name.localeCompare(b.name)); return l.length > 0 && <section key={cat}><h2>{cat}</h2><ul class="shopl">{l.map(Row)}</ul></section> })}
-    {!total && <Empty icon="cart" title="Non manca niente">{c.can.shop ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
+    {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
-    {cart.length > 0 && <section class="incart"><h2>Nel carrello</h2><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul>{c.can.shop && <button class="btn prim wide" onClick={finish}>Chiudi la spesa</button>}</section>}
+    {cart.length > 0 && <section class="incart"><h2>Nel carrello</h2><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul><button class="btn prim wide" onClick={finish}>Chiudi la spesa</button></section>}
   </>
 }
 function ItemSheet({ c, data: id }) {
@@ -316,8 +317,8 @@ function Famiglia({ c }) {
   const inv = c.s.family.invites || []
   return <>
     <Head title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
-    <section><h2>Chi c’è</h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[m.role].label}</span></span></button></li>)}</ul></section>
-    {c.can.edit && inv.length > 0 && <section><h2>Inviti aperti</h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[i.role].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}
+    <section><h2>Chi c’è</h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.roleOf(m.role)].label}</span></span></button></li>)}</ul></section>
+    {c.can.edit && inv.length > 0 && <section><h2>Inviti aperti</h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.roleOf(i.role)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}
     <section><h2>Cosa può fare ognuno</h2><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></section>
     <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
   </>
@@ -330,13 +331,13 @@ function MemberSheet({ c, data: id }) {
   const patch = (data, msg) => c.write([{ op: 'patch', col: 'members', id, data }], msg)
   return <Sheet title={m.name} onClose={c.close}>
     <form onSubmit={e => { e.preventDefault(); if (name.trim()) { patch({ name: name.trim() }, 'Nome aggiornato'); c.close() } }}><Field label="Nome">{f => <input id={f} value={name} maxLength={40} onInput={e => setName(e.target.value)} />}</Field>{name.trim() && name.trim() !== m.name && <button class="btn prim wide">Salva nome</button>}</form>
-    {c.can.edit && <fieldset class="rs"><legend>Accesso</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'role' + c.uid} checked={m.role === k} disabled={last && k !== 'completo'} onChange={() => patch({ role: k }, `${m.name}: accesso ${r.label.toLowerCase()}`)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}
+    {c.can.edit && <fieldset class="rs"><legend>Accesso</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'role' + c.uid} checked={L.roleOf(m.role) === k} disabled={last && k !== 'completo'} onChange={() => patch({ role: k }, `${m.name}: accesso ${r.label.toLowerCase()}`)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}
       {last && <p class="hint">È l’unica persona con accesso completo: prima danne uno a qualcun altro.</p>}</fieldset>}
     {!last && (c.can.edit || self) && <Confirm class="btn danger wide" text={self && !c.store.local ? 'Esci dalla famiglia' : 'Rimuovi dalla famiglia'} sure="Tocca ancora per confermare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'members', id }], self ? '' : `${m.name} non vede più i dati di casa`) }} />}
   </Sheet>
 }
 function InviteSheet({ c }) {
-  const [role, setRole] = useState('spesa'), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [name, setName] = useState('')
+  const [role, setRole] = useState('lettura'), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [name, setName] = useState('')
   const make = async () => { setBusy(true); try { setCode(await c.store.invite(role)) } catch { c.say('Non riesco a creare l’invito. Serve la connessione a Internet.') } setBusy(false) }
   const add = e => {
     e.preventDefault(); if (!name.trim()) return

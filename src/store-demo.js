@@ -8,7 +8,7 @@ export function seed() {
   const sp = (name, qty, cat, status, by, note = '') => ({ id: name.toLowerCase().replace(/\W/g, ''), name, qty, cat: CATS[cat], status, by, note, at: now })
   return {
     family: { name: 'Famiglia di prova', invites: [] },
-    members: [{ id: 'marta', name: 'Marta', role: 'completo' }, { id: 'luca', name: 'Luca', role: 'spesa' }, { id: 'nonna', name: 'Nonna Pia', role: 'lettura' }],
+    members: [{ id: 'marta', name: 'Marta', role: 'completo' }, { id: 'luca', name: 'Luca', role: 'lettura' }, { id: 'nonna', name: 'Nonna Pia', role: 'lettura' }],
     deadlines: [
       dl('gas', 'gas', 'Gas', -1, 112.4, { repeat: 2, ref: 'Cliente 0042 118', acks: { luca: now - 9e6 } }),
       dl('luce', 'luce', 'Luce', 4, 84.3, { repeat: 2, acks: { marta: now - 8e6 } }),

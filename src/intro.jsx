@@ -40,7 +40,7 @@ const Famiglia = () => <Art>
   <path d="M180 180L88 92M180 180l92-88M180 180v70" stroke="#fff" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round" opacity=".8" />
   <g transform="translate(180 168)"><rect x="-37" y="-34" width="74" height="72" rx="22" fill="#ffd62e" /><path d="M-20 2L0-17 20 2v20h-40z" fill="#1b3cb4" stroke="#1b3cb4" stroke-width="5" stroke-linejoin="round" /><path d="M-8 6l6 6 11-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
   <g class="fl"><Face x={80} y={74} skin="#f3c6a0" hair="#7a3b22" shirt="#ef6a4f" grey="#ffe1d8" long /><Tag x={80} y={110} w={98}>Completo</Tag></g>
-  <g class="fl b"><Face x={280} y={74} skin="#d99f72" hair="#2a2230" shirt="#1e9a66" grey="#d5f1e2" /><Tag x={280} y={110} w={76}>Spesa</Tag></g>
+  <g class="fl b"><Face x={280} y={74} skin="#d99f72" hair="#2a2230" shirt="#1e9a66" grey="#d5f1e2" /><Tag x={280} y={110} w={82}>Lettura</Tag></g>
   <g class="fl"><Face x={180} y={264} skin="#f7d3b5" hair="#cfd3e2" shirt="#2848c4" grey="#dfe7ff" long /><Tag x={180} y={298} w={82}>Lettura</Tag></g>
 </Art>
 
@@ -49,7 +49,7 @@ const PAGES = [
   ['blu', 'Le scadenze arrivano prima', 'Inserisci luce, gas, bollo o revisione. MyCasa ti avvisa in anticipo e prepara da sola la scadenza successiva.', Scadenze],
   ['corallo', 'Ogni medicina alla sua ora', 'Scegli orari e giorni. Il telefono avvisa, un tocco conferma che è stata presa.', Medicine],
   ['verde', 'La spesa si fa insieme', 'Chi è a casa scrive cosa manca, chi è al supermercato spunta quello che mette nel carrello.', Spesa],
-  ['viola', 'Ognuno ha il suo ruolo', 'C’è chi gestisce tutto, chi pensa alla spesa e chi legge e conferma gli avvisi.', Famiglia],
+  ['viola', 'Ognuno ha il suo ruolo', 'C’è chi inserisce e gestisce tutto, e chi legge, conferma gli avvisi e spunta la spesa.', Famiglia],
 ]
 export function Intro({ onDone, last = 'Iniziamo' }) {
   const ref = useRef(), [n, setN] = useState(0), end = n === PAGES.length - 1

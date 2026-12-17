@@ -2,10 +2,11 @@
 
 export const ROLES = {
   completo: { label: 'Completo', text: 'Inserisce, modifica ed elimina tutto. Gestisce i familiari.' },
-  spesa: { label: 'Spesa', text: 'Legge tutto, conferma gli avvisi, aggiunge e spunta i prodotti della spesa.' },
-  lettura: { label: 'Lettura', text: 'Legge tutto, conferma gli avvisi e le medicine prese. Non modifica altro.' },
+  lettura: { label: 'Lettura', text: 'Vede tutto e riceve gli avvisi. Conferma letture e medicine prese, spunta la spesa. Non aggiunge e non modifica.' },
 }
-export const can = role => ({ edit: role === 'completo', shop: role === 'completo' || role === 'spesa' })
+// I profili creati col vecchio ruolo "spesa" valgono come lettura
+export const roleOf = r => r === 'completo' ? 'completo' : 'lettura'
+export const can = role => ({ edit: roleOf(role) === 'completo' })
 
 export const GROUPS = { bollette: 'Bollette', auto: 'Auto', casa: 'Casa', altro: 'Altro' }
 // repeat = mesi proposti, remind = giorni di anticipo proposti

@@ -14,7 +14,7 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async c => {
     const d = c.firestore()
     await setDoc(doc(d, 'families/f'), { name: 'F', owner: 'marta' })
-    for (const [u, role] of [['marta', 'completo'], ['luca', 'spesa'], ['pia', 'lettura']]) await setDoc(doc(d, 'families/f/members', u), { name: u, role })
+    for (const [u, role] of [['marta', 'completo'], ['luca', 'lettura'], ['pia', 'lettura']]) await setDoc(doc(d, 'families/f/members', u), { name: u, role })
     await setDoc(doc(d, 'families/f/deadlines/a'), { title: 'Luce', acks: {}, done: null })
     await setDoc(doc(d, 'families/f/shopping/s'), { name: 'Pane', status: 'manca' })
     await setDoc(doc(d, 'families/f/invites/COD'), { role: 'lettura' })
@@ -37,12 +37,15 @@ test('creare una famiglia', async () => {
   b.set(doc(d, 'families/g'), { name: 'G', owner: 'x' }); b.set(doc(d, 'families/g/members/x'), { name: 'x', role: 'completo' })
   await ok(b.commit())
 })
+test('il vecchio ruolo spesa non esiste più', async () => {
+  await no(updateDoc(F('marta', 'members', 'luca'), { role: 'spesa' }))
+})
 test('invito: ruolo fissato e uso singolo', async () => {
   await no(join('x', 'completo')); await no(join('x', 'lettura', false))
   await ok(join('x', 'lettura')); await no(join('y', 'lettura'))
 })
 test('inviti solo da chi ha accesso completo', async () => {
-  const inv = u => setDoc(doc(db(u), 'invites/N' + u), { fid: 'f', role: 'spesa', expires: Date.now() + 1e6 })
+  const inv = u => setDoc(doc(db(u), 'invites/N' + u), { fid: 'f', role: 'lettura', expires: Date.now() + 1e6 })
   await ok(inv('marta')); await no(inv('luca'))
   await ok(getDocs(collection(db('marta'), 'families/f/invites')))
   await no(getDocs(collection(db('pia'), 'families/f/invites')))
@@ -59,7 +62,14 @@ test('scadenze', async () => {
 })
 test('spesa e medicine', async () => {
   await ok(updateDoc(F('luca', 'shopping', 's'), { status: 'carrello' }))
-  await no(updateDoc(F('pia', 'shopping', 's'), { status: 'carrello' }))
+  await ok(updateDoc(F('pia', 'shopping', 's'), { status: 'manca', took: 'pia', at: 2 }))
+  await no(updateDoc(F('pia', 'shopping', 's'), { qty: '5' }))
+  await no(updateDoc(F('pia', 'shopping', 's'), { status: 'carrello', name: 'x' }))
+  await no(setDoc(F('pia', 'shopping', 'nuovo'), { name: 'Vino', status: 'manca' }))
+  await no(deleteDoc(F('pia', 'shopping', 's')))
+  await ok(updateDoc(F('pia', 'shopping', 's'), { status: 'dispensa' }))
+  await no(updateDoc(F('pia', 'shopping', 's'), { status: 'manca' }))
+  await ok(setDoc(F('marta', 'shopping', 'nuovo'), { name: 'Vino', status: 'manca' }))
   await no(setDoc(F('luca', 'meds', 'm'), { name: 'x' }))
   await ok(setDoc(F('pia', 'medlog', 'l'), { by: 'pia' }))
   await no(setDoc(F('pia', 'medlog', 'k'), { by: 'luca' }))
@@ -74,7 +84,8 @@ test('rimuovere un familiare gli toglie subito l’accesso', async () => {
   await no(getDoc(F('pia', 'deadlines', 'a')))
   await no(setDoc(F('pia', 'members', 'pia'), { name: 'pia', role: 'lettura' }))
 })
-test('chi fa la spesa si segnala, chi legge no', async () => {
+test('chiunque in famiglia può dire che va a fare la spesa', async () => {
   await ok(setDoc(F('luca', 'state', 'shopper'), { by: 'luca', at: 1 }))
-  await no(setDoc(F('pia', 'state', 'shopper'), { by: 'pia', at: 1 }))
+  await ok(setDoc(F('pia', 'state', 'shopper'), { by: 'pia', at: 1 }))
+  await no(setDoc(F('x', 'state', 'shopper'), { by: 'x', at: 1 }))
 })

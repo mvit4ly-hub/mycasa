@@ -38,12 +38,12 @@ l'account gratuito a **distribuzione limitata** (fino a 20 dispositivi, senza do
 3. L'altra persona crea il suo accesso, tocca **Ho un codice** e lo inserisce.
 4. Su ogni telefono: **Famiglia → Attiva i promemoria su questo telefono**.
 
-| | Completo | Spesa | Lettura |
-|---|---|---|---|
-| Vede tutto | sì | sì | sì |
-| Conferma avvisi e medicine prese | sì | sì | sì |
-| Aggiunge e spunta la spesa | sì | sì | no |
-| Scadenze, medicine, familiari | sì | no | no |
+| | Completo | Lettura |
+|---|---|---|
+| Vede tutto e riceve i promemoria | sì | sì |
+| Conferma avvisi e medicine prese | sì | sì |
+| Spunta e chiude la spesa | sì | sì |
+| Aggiunge o modifica prodotti, scadenze, medicine, familiari | sì | no |
 
 ## 4. Anche da computer o iPhone (facoltativo)
 

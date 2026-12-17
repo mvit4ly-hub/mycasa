@@ -66,3 +66,7 @@ test('avviso da confermare', () => {
   assert.ok(!L.needsAck({ ...d, acks: { u: 1 } }, 'u', '2026-12-16'))
   assert.ok(!L.needsAck(d, 'u', '2026-12-01'))
 })
+test('due ruoli, il vecchio spesa vale lettura', () => {
+  assert.deepEqual(Object.keys(L.ROLES), ['completo', 'lettura'])
+  assert.ok(L.can('completo').edit); assert.ok(!L.can('spesa').edit); assert.equal(L.roleOf('spesa'), 'lettura')
+})
