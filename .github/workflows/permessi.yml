@@ -1,0 +1,18 @@
+# Collauda le regole dei ruoli con un Firebase finto.
+name: Permessi
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['firestore.rules', 'test/rules.test.js', 'firebase.json', '.github/workflows/permessi.yml']
+permissions: { contents: read }
+jobs:
+  permessi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm install -g firebase-tools@15 && npm run test:rules

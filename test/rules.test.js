@@ -66,3 +66,13 @@ test('nessuno si promuove da solo', async () => {
   await no(updateDoc(F('luca', 'members', 'luca'), { role: 'completo' }))
   await ok(updateDoc(F('marta', 'members', 'luca'), { role: 'completo' }))
 })
+test('rimuovere un familiare gli toglie subito l’accesso', async () => {
+  await no(deleteDoc(F('luca', 'members', 'pia')))
+  await ok(deleteDoc(F('marta', 'members', 'pia')))
+  await no(getDoc(F('pia', 'deadlines', 'a')))
+  await no(setDoc(F('pia', 'members', 'pia'), { name: 'pia', role: 'lettura' }))
+})
+test('chi fa la spesa si segnala, chi legge no', async () => {
+  await ok(setDoc(F('luca', 'state', 'shopper'), { by: 'luca', at: 1 }))
+  await no(setDoc(F('pia', 'state', 'shopper'), { by: 'pia', at: 1 }))
+})
