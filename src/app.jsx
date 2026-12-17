@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'preact/hooks'
-import { Icon, Ti, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
+import { Icon, Ti, Fold, FoldBtn, useFold, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
 import { PageScene } from './heads.jsx'
 import { Simple } from './simple.jsx'
@@ -79,7 +79,7 @@ function Oggi({ c }) {
   const w = c.weather
   // Nella home, più in alto se qualcosa sta per finire
   const soon = s.things.some(t => L.thingInfo(t, s.thinglog, today).soon)
-  const reg = s.things.length > 0 && <section class="tint az"><h2><Icon n="book" />Registro spese</h2><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></section>
+  const reg = s.things.length > 0 && <Fold class="tint az" id="registro-casa" head={<><Icon n="book" />Registro spese</>}><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></Fold>
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const rainy = w && !w.down ? w.days.find(d => d.date === today)?.rain ?? 0 : 0
   const says = L.dogSays({ doses, alerts, overdue: open.filter(d => d.due < today), lows: lows.map(x => x[0]), things: s.things.filter(t => L.thingInfo(t, s.thinglog, today).soon), miss, rain: rainy, snow: w && !w.down && kindOf(w.code) === 'neve', hour, hm: c.hm, me: c.me.name })
@@ -97,22 +97,20 @@ function Oggi({ c }) {
       <button class="t-med" onClick={() => c.go('medicine')}><MedArt /><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
     <Totale c={c} />
-    <section class="tint az">
-      <h2><Icon n="bell" />Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</h2>
+    <Fold class="tint az" id="confermare" head={<><Icon n="bell" />Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</>}>
       {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={`s-${L.typeOf(d).g}${d.due < today ? ' late' : ''}`}>
         <button class="main" onClick={() => c.open('deadline', d.id)}><Ti n={L.typeOf(d).icon} /><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, today)}{d.amount != null && <>, <b>{L.euro(d.amount)}</b></>}</span></span></button>
         <button class="read-ok" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: Date.now() } }], 'Lettura confermata', [{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: null } }])}><Icon n="check" s={18} />Ho letto</button>
       </li>)}</ul> : <p class="calm box">Tutto letto. I prossimi avvisi compaiono qui.</p>}
-    </section>
-    {seen.length > 0 && <section class="tint az"><h2><Icon n="cal" />In arrivo<span>{L.euro(seen.reduce((t, d) => t + (d.amount || 0), 0))}</span></h2><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
+    </Fold>
+    {seen.length > 0 && <Fold class="tint az" id="arrivo" head={<><Icon n="cal" />In arrivo<span>{L.euro(seen.reduce((t, d) => t + (d.amount || 0), 0))}</span></>}><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
     {soon && reg}
-    {lows.length > 0 && <section class="tint ar"><h2><Icon n="box" />Scorte in esaurimento</h2><ul class="alerts lows">{lows.map(([m, st]) => <li key={m.id} class={'s-salute' + (st.days < 1 ? ' late' : '')}>
+    {lows.length > 0 && <Fold class="tint ar" id="scorte" head={<><Icon n="box" />Scorte in esaurimento</>}><ul class="alerts lows">{lows.map(([m, st]) => <li key={m.id} class={'s-salute' + (st.days < 1 ? ' late' : '')}>
       <button class="main" onClick={() => c.go('medicine')}><Ti n="box" /><span class="tx"><strong>{m.name}</strong><span>{st.text}</span></span></button>
-      {inList(c, m) ? <span class="inl"><Icon n="check" s={18} />In lista</span> : c.can.edit && <button class="read-ok" onClick={() => buyMed(c, m)}><Icon n="cart" s={18} />Alla spesa</button>}</li>)}</ul></section>}
-    <section class="tint ar">
-      <h2><Icon n="pill" />Medicine di oggi{doses.length > 0 && <span>{taken} di {doses.length}</span>}</h2>
+      {inList(c, m) ? <span class="inl"><Icon n="check" s={18} />In lista</span> : c.can.edit && <button class="read-ok" onClick={() => buyMed(c, m)}><Icon n="cart" s={18} />Alla spesa</button>}</li>)}</ul></Fold>}
+    <Fold class="tint ar" id="oggi-medicine" head={<><Icon n="pill" />Medicine di oggi{doses.length > 0 && <span>{taken} di {doses.length}</span>}</>}>
       {doses.length ? <Doses c={c} doses={doses} /> : <p class="calm box">Nessuna medicina prevista per oggi.</p>}
-    </section>
+    </Fold>
     {!soon && reg}
     </div>
   </>
@@ -149,12 +147,12 @@ const DeadlineRow = ({ d, c }) => {
 function Totale({ c }) {
   const year = c.today.slice(0, 4), tot = L.monthSpend(c.s, year).total, months = L.monthsBack(c.today, 6).map(m => ({ m, sum: L.monthSpend(c.s, m).total })), top = Math.max(...months.map(x => x.sum)), now = months[5], prev = months[4]
   const mon = (m, month) => L.fmtDate(m + '-01', { month })
-  return <section class="tint az"><h2><Icon n="wallet" />Totale spese{tot > 0 && <span class="tot">{L.euro(tot)}<small>nel {year}</small></span>}</h2>
+  return <Fold class="tint az" id="totale" head={<><Icon n="wallet" />Totale spese{tot > 0 && <span class="tot">{L.euro(tot)}<small>nel {year}</small></span>}</>}>
     {top > 0 ? <button class="tobar" onClick={() => c.go('scadenze')} aria-label={`Spesa degli ultimi sei mesi: ${months.map(x => `${mon(x.m, 'long')} ${L.euro(x.sum)}`).join(', ')}. Apri Conti`}>
       <Mesi top={top} months={months.map(x => ({ ...x, label: mon(x.m, 'short') }))} />
       <span class="cmp">Questo mese <b>{L.euro(now.sum)}</b>{prev.sum > 0 && <small>{/^[ao]/.test(mon(prev.m, 'long')) ? 'Ad' : 'A'} {mon(prev.m, 'long')} {L.euro(prev.sum)}</small>}</span></button>
       : <p class="calm box">Quando segni spese e bollette pagate, qui vedi quanto spendete ogni mese.</p>}
-  </section>
+  </Fold>
 }
 const SPI = { bollette: 'bolt', auto: 'car', fuel: 'pump', casa: 'home', spesa: 'cart', salute: 'cross', animali: 'paw', persona: 'cut', altro: 'star' }
 // Catena di montagne: una cima per categoria, alta quanto la spesa; la più alta sta in mezzo e le basse davanti
@@ -177,18 +175,19 @@ function Monti({ parts, sel, onPick }) {
 }
 // Speso nel mese: il totale, le montagne e una tessera per categoria. Toccando una cima o una tessera si vede la sua parte.
 function Speso({ c, back, setBack }) {
-  const [pick, setPick] = useState(null), [y, m] = c.today.split('-').map(Number)
+  const [shut, flip] = useFold('speso'), [pick, setPick] = useState(null), [y, m] = c.today.split('-').map(Number)
   const key = n => L.ymd(new Date(y, m - 1 - n, 1)).slice(0, 7), x = L.monthSpend(c.s, key(back)), prev = L.monthSpend(c.s, key(back + 1)).total
   const mon = n => L.fmtDate(key(n) + '-01', { month: 'long' }), name = L.fmtDate(key(back) + '-01', { month: 'long', ...(key(back).slice(0, 4) !== c.today.slice(0, 4) ? { year: 'numeric' } : {}) })
   const parts = [...x.parts].sort((a, b) => b.sum - a.sum), sel = parts.find(p => p.k === pick), diff = Math.round((x.total - prev) * 100) / 100
   const move = n => { setBack(back + n); setPick(null) }, pct = n => { const v = n / x.total * 100; return v < 1 ? 'meno dell’1%' : Math.round(v) + '%' }
-  return <section class="tint speso"><div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => move(1)}><Icon n="prev" /></button>
-    <h2 aria-live="polite">Speso {/^[ao]/.test(name) ? 'ad' : 'a'} {name}</h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => move(-1)}><Icon n="next" /></button></div>
+  return <section class={"tint speso" + (shut ? " shut" : "")}><div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => move(1)}><Icon n="prev" /></button>
+    <h2 class="fold" aria-live="polite">Speso {/^[ao]/.test(name) ? 'ad' : 'a'} {name}<FoldBtn shut={shut} onClick={flip} /></h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => move(-1)}><Icon n="next" /></button></div>
     <div class="mid">{sel ? <><span>{sel.label}</span><strong>{L.euro(sel.sum)}</strong><span>{pct(sel.sum)} del mese</span></> : <><span>In tutto</span><strong>{L.euro(x.total)}</strong><span>{parts.length > 1 ? `La cima più alta: ${parts[0].label}` : '\u00a0'}</span></>}</div>
+    {!shut && <>
     <Monti key={back} parts={parts} sel={sel} onPick={k => setPick(pick === k ? null : k)} />
     {x.total > 0 ? <div class="cats">{parts.map(p => <button key={p.k} class={`s-${p.k}`} aria-pressed={sel === p} onClick={() => setPick(sel === p ? null : p.k)}><i><Icon n={SPI[p.k]} s={21} /></i><span>{p.label}<b>{L.euro(p.sum)}</b></span></button>)}</div>
       : <p class="calm">Niente di segnato in questo mese.</p>}
-    {prev > 0 && x.total > 0 && <p class="diff">{diff === 0 ? `Come ${mon(back + 1)}` : <><b>{L.euro(Math.abs(diff))}</b> {diff > 0 ? 'in più' : 'in meno'} di {mon(back + 1)}</>}</p>}
+    {prev > 0 && x.total > 0 && <p class="diff">{diff === 0 ? `Come ${mon(back + 1)}` : <><b>{L.euro(Math.abs(diff))}</b> {diff > 0 ? 'in più' : 'in meno'} di {mon(back + 1)}</>}</p>}</>}
   </section>
 }
 function Scadenze({ c }) {
@@ -208,7 +207,7 @@ function Scadenze({ c }) {
       <div class="quick due">{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={19} />Aggiungi scadenze</button>}<button class="btn prim" onClick={() => c.open('entry')}><Icon n="plus" s={19} />Aggiungi spesa</button></div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {!f && (g === 'tutte' || back > 0) && <Speso c={c} back={back} setBack={setBack} />}
-    {(back === 0 || f) && groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
+    {(back === 0 || f) && groups.map(([t, l]) => <Fold key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')} id={t} force={!!f} head={<><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></>}><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>)}
     {!f ? <>{back === 0 && !open.length && g === 'tutte' && <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>}
       <Mese c={c} back={back} g={g} onBack={() => setBack(0)} /></> : <>
       {found.length > 0 && <section class="tint"><h2><Icon n="book" />Spese trovate<span>{found.length}</span></h2><ul class="rows">{found.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
@@ -223,15 +222,15 @@ function Mese({ c, back, g, onBack }) {
   const a = t => `${/^[ao]/.test(mon(t)) ? 'ad' : 'a'} ${mon(t)}`, sum = (l, k) => l.reduce((n, e) => n + (e[k] || 0), 0), Tot = ({ n }) => n > 0 && <span class="tot">{L.euro(n)}<small>{a(key)}</small></span>
   const none = !x.open.length && !x.entries.length && !x.paid.length && !x.fuel.length, all = g === 'tutte', med = now && (all || g === 'altro') && L.healthYear(c.s, key.slice(0, 4)).years.length > 0, reg = now && ['tutte', 'casa', 'altro'].includes(g)
   return <>
-    {!now && x.open.length > 0 && <section class="tint hot"><h2><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></h2><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
-    {x.paid.length > 0 && <section class="tint"><h2><Icon n="check" />Pagate<Tot n={sum(x.paid, 'amount')} /></h2><ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
-    {now ? (all || g === 'auto') && <Autos c={c} month={key} at={a(key)} /> : x.fuel.length > 0 && <section class="tint"><h2><Icon n="pump" />Carburante<Tot n={sum(x.fuel, 'euro')} /></h2><ul class="rows">{x.fuel.map(e => { const car = c.s.cars.find(k => k.id === e.car); return <li key={e.id}><button class="main" disabled={!car} onClick={() => c.open('car', car.id)}><Ti n="car" />
-      <span class="tx"><strong>{car?.name || 'Auto tolta'}</strong><span>{L.fmtDate(e.date)}{e.liters ? `, ${L.num(e.liters)} ${L.unitOf(car)}` : ''}, da {c.by(e.by)}</span></span><b>{L.euro(e.euro)}</b></button></li> })}</ul></section>}
-    {(x.health.length > 0 || med) && <section class="tint"><h2><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></h2>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
-      {med && <div class="mb"><button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Riepilogo per persona</button></div>}</section>}
-    {(x.reg.length > 0 || reg) && <section class="tint"><h2><Icon n="book" />Registro spese<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></h2>
+    {!now && x.open.length > 0 && <Fold class="tint hot" id="sospeso" head={<><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></>}><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
+    {x.paid.length > 0 && <Fold class="tint" id="pagate" head={<><Icon n="check" />Pagate<Tot n={sum(x.paid, 'amount')} /></>}><ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
+    {now ? (all || g === 'auto') && <Autos c={c} month={key} at={a(key)} /> : x.fuel.length > 0 && <Fold class="tint" id="auto" head={<><Icon n="pump" />Carburante<Tot n={sum(x.fuel, 'euro')} /></>}><ul class="rows">{x.fuel.map(e => { const car = c.s.cars.find(k => k.id === e.car); return <li key={e.id}><button class="main" disabled={!car} onClick={() => c.open('car', car.id)}><Ti n="car" />
+      <span class="tx"><strong>{car?.name || 'Auto tolta'}</strong><span>{L.fmtDate(e.date)}{e.liters ? `, ${L.num(e.liters)} ${L.unitOf(car)}` : ''}, da {c.by(e.by)}</span></span><b>{L.euro(e.euro)}</b></button></li> })}</ul></Fold>}
+    {(x.health.length > 0 || med) && <Fold class="tint" id="mediche" head={<><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></>}>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
+      {med && <div class="mb"><button class="btn" onClick={() => c.open('health')}><Icon n="users" s={18} />Riepilogo per persona</button></div>}</Fold>}
+    {(x.reg.length > 0 || reg) && <Fold class="tint" id="registro" head={<><Icon n="book" />Registro spese<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
       {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}
-      {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}. Aggiungi bombola, riparazioni, veterinario, parrucchiere.</p>}</section>}
+      {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}. Aggiungi bombola, riparazioni, veterinario, parrucchiere.</p>}</Fold>}
     {none && !all && !now && <p class="calm">{L.GROUPS[g]}: niente in questo mese.</p>}
     {!now && <div class="torna"><button class="btn" onClick={onBack}>Torna {a(c.today.slice(0, 7))}</button></div>}</>
 }
@@ -242,7 +241,7 @@ function Autos({ c, month, at }) {
   const l = [...c.s.cars].sort((a, b) => a.name.localeCompare(b.name))
   if (!l.length && !c.can.edit) return null
   const cars = new Set(l.map(a => a.id)), mine = c.s.fuel.filter(f => f.date.startsWith(month)), total = mine.reduce((n, f) => n + (cars.has(f.car) ? f.euro : 0), 0)
-  return <section class="tint"><h2><Icon n="pump" />Auto e carburante{total > 0 && <span class="tot">{L.euro(total)}<small>{at}</small></span>}</h2>
+  return <Fold class="tint" id="auto" head={<><Icon n="pump" />Auto e carburante{total > 0 && <span class="tot">{L.euro(total)}<small>{at}</small></span>}</>}>
     {l.length > 0 ? <ul class="alerts">{l.map(a => {
       const x = L.carInfo(a, c.s.fuel, c.today), own = mine.filter(f => f.car === a.id), n = own.length, sum = own.reduce((t, f) => t + f.euro, 0), last = x.last?.date.startsWith(month) ? x.last : null
       return <li key={a.id} class="reg"><button class="main" onClick={() => c.open('car', a.id)}><Ti n="car" /><span class="tx"><strong>{a.name}</strong>
@@ -250,7 +249,7 @@ function Autos({ c, month, at }) {
         <div class="rb">{n > 0 && <p>{n === 1 ? '1 volta' : `${n} volte`} {at}</p>}<button class="read-ok" onClick={() => c.open('fuel', { car: a.id })}><Icon n="plus" s={18} />Rifornimento</button></div></li>
     })}</ul> : <p class="calm">Aggiungi la tua auto e segna ogni rifornimento: l’app calcola spesa e consumi.</p>}
     {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editCar')}><Icon n="plus" s={18} />Aggiungi un’auto</button></div>}
-  </section>
+  </Fold>
 }
 function EditCar({ c, data: old }) {
   const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old } : { name: '', plate: '', fuel: 'benzina' }), [err, setErr] = useState(''), up = p => set({ ...v, ...p })
@@ -478,8 +477,8 @@ function Medicine({ c }) {
     {(c.can.edit || s.meds.length > 0) && <div class="quick">{s.meds.length > 0 && <input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} onInput={e => setQ(e.target.value)} />}{c.can.edit && <button class="btn prim" onClick={() => c.open('editMed')}><Icon n="plus" s={20} />{s.meds.length ? 'Aggiungi' : 'Aggiungi una medicina'}</button>}</div>}
     {c.notice?.()}
     {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
-      {!f && <section class="tint"><h2><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>}
-      <section class="tint"><h2><Icon n="pill" />{f ? 'Medicine trovate' : 'Tutte le medicine'}<span>{found.length}</span></h2>{!found.length && <p class="calm">Nessuna medicina con questo nome.</p>}<ul class="meds">{found.map(m => {
+      {!f && <Fold class="tint" id="dosi" head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</Fold>}
+      <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Medicine trovate' : 'Tutte le medicine'}<span>{found.length}</span></>}>{!found.length && <p class="calm">Nessuna medicina con questo nome.</p>}<ul class="meds">{found.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
           <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
@@ -491,7 +490,7 @@ function Medicine({ c }) {
           {st && <div class={'stock' + (st.isLow ? ' low' : '')}><Icon n="box" s={20} /><span>{st.text}</span></div>}
           {c.can.edit && <div class="mb">{st && <button class="btn" onClick={() => c.open('refill', m.id)}><Icon n="plus" s={18} />Ricarica</button>}<button class="btn" disabled={inList(c, m)} onClick={() => buyMed(c, m)}><Icon n={inList(c, m) ? 'check' : 'cart'} s={18} />{inList(c, m) ? 'In lista' : 'Da Comprare'}</button></div>}
         </li>
-      })}</ul></section></>}
+      })}</ul></Fold></>}
     </div>
   </>
 }
@@ -593,11 +592,11 @@ function Spesa({ c }) {
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText('') }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
-    {pharm.length > 0 && <section class="incart todo pharm"><h2><Icon n="pill" />In Farmacia<span>{pharm.length}</span></h2><ul class="shopl">{pharm.sort((a, b) => a.name.localeCompare(b.name)).map(Row)}</ul></section>}
-    {food.length > 0 && <section class="incart todo"><h2><Icon n="store" />In Negozio<span>{food.length}</span></h2><ul class="shopl">{food.sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)).map(Row)}</ul></section>}
+    {pharm.length > 0 && <Fold class="incart todo pharm" id="farmacia" head={<><Icon n="pill" />In Farmacia<span>{pharm.length}</span></>}><ul class="shopl">{pharm.sort((a, b) => a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
+    {food.length > 0 && <Fold class="incart todo" id="negozio" head={<><Icon n="store" />In Negozio<span>{food.length}</span></>}><ul class="shopl">{food.sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
     {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
-    {cart.length > 0 && <section class="incart"><h2><Icon n="cart" />Nel carrello<span>{cart.length}</span></h2><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul><button class="btn prim wide" onClick={() => c.open('close')}>Chiudi la spesa</button></section>}
+    {cart.length > 0 && <Fold class="incart" id="carrello" head={<><Icon n="cart" />Nel carrello<span>{cart.length}</span></>}><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul><button class="btn prim wide" onClick={() => c.open('close')}>Chiudi la spesa</button></Fold>}
     </div>
   </>
 }
@@ -651,11 +650,11 @@ function Famiglia({ c }) {
   return <>
     <Head c={c} k="famiglia" title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} />
     <div class="over">
-    <section class="tint"><h2><Icon n="users" />Chi c’è<span>{c.s.members.length}</span></h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.levelOf(m)].label}</span></span></button>{m.phone && m.id !== c.uid && <a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a>}</li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</section>
-    {c.can.edit && inv.length > 0 && <section class="tint"><h2><Icon n="mail" />Inviti aperti<span>{inv.length}</span></h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.levelOf(i)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}
-    {(c.can.edit || nums.length > 0) && <section class="tint"><h2><Icon n="phone" />Numeri utili</h2>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}
-      {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</section>}
-    <section class="tint"><h2><Icon n="shield" />Cosa può fare ognuno</h2><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></section>
+    <Fold class="tint" id="famiglia" head={<><Icon n="users" />Chi c’è<span>{c.s.members.length}</span></>}><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.levelOf(m)].label}</span></span></button>{m.phone && m.id !== c.uid && <a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a>}</li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</Fold>
+    {c.can.edit && inv.length > 0 && <Fold class="tint" id="inviti" head={<><Icon n="mail" />Inviti aperti<span>{inv.length}</span></>}><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.levelOf(i)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></Fold>}
+    {(c.can.edit || nums.length > 0) && <Fold class="tint" id="numeri" head={<><Icon n="phone" />Numeri utili</>}>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}
+      {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</Fold>}
+    <Fold class="tint" id="accessi" head={<><Icon n="shield" />Cosa può fare ognuno</>}><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></Fold>
     <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
     </div>
   </>
