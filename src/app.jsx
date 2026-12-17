@@ -553,9 +553,10 @@ function Spesa({ c }) {
     <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} onClick={() => tick(i)}><Icon n="check" /></button>
     <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : <><span>{i.cat === 'Farmacia' ? `Aggiunto da ${c.by(i.by)}` : i.cat}</span>{i.note && <span class="nt">{i.note}</span>}</>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
   return <>
-    <Head k="spesa" title="Lista della spesa" sub={!total ? 'Lista vuota' : `${!fresh ? 'Nel carrello' : fresh.by === uid ? 'Stai facendo la spesa:' : `${c.name(fresh.by)} fa la spesa:`} ${cart.length} di ${total}`}
-      action={fresh?.by === uid ? ['Smetti', () => c.write([{ op: 'set', col: 'shopper', data: null }]), 'x'] : !fresh && total > 0 && ['Vado io', () => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu'), 'bag', 'Vado io a fare la spesa']}>
+    <Head k="spesa" title="Lista della spesa" sub={!total ? 'Lista vuota' : `${!fresh ? 'Nel carrello' : fresh.by === uid ? 'Stai facendo la spesa:' : `${c.name(fresh.by)} fa la spesa:`} ${cart.length} di ${total}`}>
       {total > 0 && <div class="bar"><i style={{ width: `${cart.length / total * 100}%` }} /></div>}
+      {fresh?.by === uid ? <button class="add" onClick={() => c.write([{ op: 'set', col: 'shopper', data: null }])}><Icon n="x" s={20} />Smetti</button>
+        : !fresh && total > 0 && <button class="add" aria-label="Vado io a fare la spesa" onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" s={20} />Vado io</button>}
     </Head>
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}

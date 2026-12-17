@@ -329,3 +329,4 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 @media(prefers-reduced-motion:reduce){.p-flip,.p-coin,.p-wave{opacity:0}}
 .toast{max-width:100%;box-sizing:border-box}.toast span{flex:1;min-width:0}.toast button{flex:none;margin-right:0}.rg .alerts+.rows{border-radius:0!important}
 .tools .quick{padding:0}.quick input{min-width:0;flex:1}.quick .btn:only-child{flex:1}
+.hi>.add{margin-top:12px}
