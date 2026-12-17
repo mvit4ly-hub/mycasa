@@ -16,22 +16,3 @@ export const MedArt = () => <><Hills /><svg class="t-art" viewBox="0 0 76 80" ar
   <g class="t-bob"><path d="M14 26h36v40a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10z" fill="#ffb43d" /><path d="M41 26h9v40a10 10 0 0 1-10 10h-4c3-2 5-6 5-10z" fill="#ef9820" /><rect x="10" y="10" width="44" height="17" rx="6" fill="#fff" /><path d="M19 14v9M28 14v9M37 14v9M46 14v9" stroke="#dfe3f0" stroke-width="3" stroke-linecap="round" /><rect x="14" y="38" width="36" height="23" fill="#fff" /><path d="M32 42v15M24.5 49.5h15" stroke="#d3263a" stroke-width="5" stroke-linecap="round" /></g>
   <g class="t-pop b"><g transform="rotate(-34 58 62)"><rect x="42" y="55" width="32" height="15" rx="7.5" fill="#fff" /><path d="M58 55h8.5a7.5 7.5 0 0 1 0 15H58z" fill="#2848c4" /></g></g>
 </svg></>
-// Gli ultimi sei mesi come montagne: più si è speso, più la cima è alta. Il mese in corso ha la bandierina.
-export function Mesi({ months, top }) {
-  const B = 146, w = 36
-  const peaks = months.map((m, i) => ({ ...m, i, x: 41 + i * 47.6, h: m.sum ? Math.max(9, m.sum / top * 100) : 0 })), last = months.length - 1
-  return <svg class="monti mesi" viewBox="0 0 320 180" aria-hidden="true">
-    <circle class="m-sun" cx="30" cy="26" r="15" /><g class="m-cloud"><path d="M118 34a9 9 0 0 1 1-18 14 14 0 0 1 26 2 8 8 0 0 1 2 16z" /></g>
-    {[...peaks].sort((a, b) => b.h - a.h).filter(p => p.h).map(({ m, i, x, h }) => {
-      const y = B - h, k = w / h, c = Math.min(22, h * .3), q = Math.min(4, h * .12), r = k * c
-      return <g key={m} class={'peak' + (i === last ? ' cur' : '')} style={{ animationDelay: i * 80 + 'ms' }}>
-        <path class="m-a" d={`M${x - w} ${B + 4}L${x - k * q} ${y + q}Q${x} ${y - q * .6} ${x + k * q} ${y + q}L${x + w} ${B + 4}z`} />
-        <path class="m-b" d={`M${x} ${y + q * .2}L${x + k * q} ${y + q}L${x + w} ${B + 4}H${x + w * .12}L${x - w * .1} ${y + h * .62}L${x + w * .08} ${y + h * .4}z`} />
-        {h > 26 && <path class="m-c" d={`M${x - k * q} ${y + q}Q${x} ${y - q * .6} ${x + k * q} ${y + q}L${x + r} ${y + c}L${x + r * .45} ${y + c * .72}L${x + r * .05} ${y + c * 1.15}L${x - r * .45} ${y + c * .75}L${x - r} ${y + c}z`} />}
-        {i === last && <g class="m-flag"><path d={`M${x} ${y + 1}V${y - 15}`} /><path d={`M${x} ${y - 15}l-11 4 11 4z`} /></g>}
-      </g>
-    })}
-    <path class="m-land" d="M0 146C50 136 92 150 150 144S262 136 320 145V170a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10z" />
-    {peaks.map(p => <g key={p.m} class={p.i === last ? 'now' : ''}><text x={p.x} y="168" class="m-mon">{p.label}</text>{p.sum > 0 && <text x={p.x} y={B - p.h - (p.i === last ? 20 : 7)} class="m-num">{Math.round(p.sum).toLocaleString('it-IT')} €</text>}</g>)}
-  </svg>
-}

@@ -4,7 +4,7 @@ import { Scene, greet } from './scene.jsx'
 import { PageScene } from './heads.jsx'
 import { Simple } from './simple.jsx'
 import { callNow } from './calls.js'
-import { PayArt, ShopArt, MedArt, Mesi } from './cards.jsx'
+import { PayArt, ShopArt, MedArt } from './cards.jsx'
 import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
@@ -67,7 +67,7 @@ const Head = ({ c, k, title, sub, action, children }) => <PageScene k={k} says={
 
 // ---------- Oggi ----------
 function Oggi({ c }) {
-  const { s, uid, today } = c
+  const { s, uid, today } = c, [back, setBack] = useState(0)
   const open = s.deadlines.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due))
   const alerts = open.filter(d => L.needsAck(d, uid, today))
   const seen = open.filter(d => !L.needsAck(d, uid, today) && L.daysBetween(today, d.due) <= 7)
@@ -96,7 +96,7 @@ function Oggi({ c }) {
       <button class="t-shop" onClick={() => c.go('spesa')}><ShopArt /><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
       <button class="t-med" onClick={() => c.go('medicine')}><MedArt /><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
-    <Totale c={c} />
+    <Speso c={c} back={back} setBack={setBack} />
     <Fold class="tint az" id="confermare" head={<><Icon n="bell" />Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</>}>
       {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={`s-${L.typeOf(d).g}${d.due < today ? ' late' : ''}`}>
         <button class="main" onClick={() => c.open('deadline', d.id)}><Ti n={L.typeOf(d).icon} /><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, today)}{d.amount != null && <>, <b>{L.euro(d.amount)}</b></>}</span></span></button>
@@ -143,17 +143,6 @@ const DeadlineRow = ({ d, c }) => {
       <span class="tx"><strong>{d.title}</strong><span>{d.done ? `Fatta il ${L.fmtDate(L.ymd(new Date(d.done)))} da ${c.by(d.doneBy)}` : `${L.whenLabel(d.due, c.today)}, ${L.fmtDate(d.due)}`}</span></span>
       {d.amount != null && <b>{L.euro(d.amount)}</b>}</button></li>
 }
-// Home: totale dell'anno e grafico degli ultimi sei mesi. Toccandolo si apre Conti.
-function Totale({ c }) {
-  const year = c.today.slice(0, 4), tot = L.monthSpend(c.s, year).total, months = L.monthsBack(c.today, 6).map(m => ({ m, sum: L.monthSpend(c.s, m).total })), top = Math.max(...months.map(x => x.sum)), now = months[5], prev = months[4]
-  const mon = (m, month) => L.fmtDate(m + '-01', { month })
-  return <Fold class="tint az" id="totale" head={<><Icon n="wallet" />Totale spese{tot > 0 && <span class="tot">{L.euro(tot)}<small>nel {year}</small></span>}</>}>
-    {top > 0 ? <button class="tobar" onClick={() => c.go('scadenze')} aria-label={`Spesa degli ultimi sei mesi: ${months.map(x => `${mon(x.m, 'long')} ${L.euro(x.sum)}`).join(', ')}. Apri Conti`}>
-      <Mesi top={top} months={months.map(x => ({ ...x, label: mon(x.m, 'short') }))} />
-      <span class="cmp">Questo mese <b>{L.euro(now.sum)}</b>{prev.sum > 0 && <small>{/^[ao]/.test(mon(prev.m, 'long')) ? 'Ad' : 'A'} {mon(prev.m, 'long')} {L.euro(prev.sum)}</small>}</span></button>
-      : <p class="calm box">Quando segni spese e bollette pagate, qui vedi quanto spendete ogni mese.</p>}
-  </Fold>
-}
 const SPI = { bollette: 'bolt', auto: 'car', fuel: 'pump', casa: 'home', spesa: 'cart', salute: 'cross', animali: 'paw', persona: 'cut', altro: 'star' }
 // Catena di montagne: una cima per categoria, alta quanto la spesa; la più alta sta in mezzo e le basse davanti
 function Monti({ parts, sel, onPick }) {
@@ -180,7 +169,7 @@ function Speso({ c, back, setBack }) {
   const mon = n => L.fmtDate(key(n) + '-01', { month: 'long' }), name = L.fmtDate(key(back) + '-01', { month: 'long', ...(key(back).slice(0, 4) !== c.today.slice(0, 4) ? { year: 'numeric' } : {}) })
   const parts = [...x.parts].sort((a, b) => b.sum - a.sum), sel = parts.find(p => p.k === pick), diff = Math.round((x.total - prev) * 100) / 100
   const move = n => { setBack(back + n); setPick(null) }, pct = n => { const v = n / x.total * 100; return v < 1 ? 'meno dell’1%' : Math.round(v) + '%' }
-  return <section class="tint speso"><div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => move(1)}><Icon n="prev" /></button>
+  return <section class="tint az speso"><div class="sph"><button class="ico" aria-label="Mese precedente" disabled={back >= 23} onClick={() => move(1)}><Icon n="prev" /></button>
     <h2 aria-live="polite">Speso {/^[ao]/.test(name) ? 'ad' : 'a'} {name}</h2><button class="ico" aria-label="Mese successivo" disabled={!back} onClick={() => move(-1)}><Icon n="next" /></button></div>
     <div class="mid">{sel ? <><span>{sel.label}</span><strong>{L.euro(sel.sum)}</strong><span>{pct(sel.sum)} del mese</span></> : <><span>In tutto</span><strong>{L.euro(x.total)}</strong><span>{parts.length > 1 ? `La cima più alta: ${parts[0].label}` : '\u00a0'}</span></>}</div>
     <Monti key={back} parts={parts} sel={sel} onPick={k => setPick(pick === k ? null : k)} />

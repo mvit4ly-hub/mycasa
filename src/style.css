@@ -306,7 +306,6 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .whof{display:grid;gap:8px}.who h3{display:flex;justify-content:space-between;gap:12px;margin:22px 0 2px}.who h3 b,.who .hist b{font-variant-numeric:tabular-nums;white-space:nowrap}.who .hist{margin-bottom:6px}
 .chips+.fig{margin-top:16px}
 .rg .alerts+.rows,.rg .alerts li.reg+li.reg{border-top:1px solid var(--t2)}
-.tobar{display:block;width:100%;text-align:center}.tobar .mbars{height:148px;margin-top:10px}.tobar .mb1:not(.cur) i{opacity:.45}.tobar .cur>span{color:var(--ink);font-weight:700}.cmp{display:block;margin-top:12px;font-size:15px;color:var(--mut)}.cmp small{display:block;font-size:14px}.cmp b{color:var(--ink);font-weight:650}
 
 /* Testate animate, alte come la home */
 .pagina{background:linear-gradient(color-mix(in srgb,var(--tab) 94%,#000),color-mix(in srgb,var(--tab) 74%,#fff));--f:color-mix(in srgb,var(--tab) 66%,#fff);--n:color-mix(in srgb,var(--tab) 80%,#000)}
@@ -365,7 +364,6 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .t-shop,.t-med{min-height:142px!important}.t-bob{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.4s ease-in-out infinite alternate}.t-coin{animation:tcoin 3.6s ease-in infinite}@keyframes tcoin{0%{transform:translateY(-44px);opacity:0}14%{opacity:1}30%,92%{transform:none;opacity:1}100%{transform:none;opacity:0}}
 .t-pop{animation:nod 1.8s ease-in-out infinite alternate}.t-pop.b{animation-delay:-.7s}.t-pop.c{animation-delay:-1.2s}
 .t-med .seg i{height:13px;border-radius:7px;max-width:44px;background:linear-gradient(90deg,rgb(255 255 255/.5) 50%,rgb(255 255 255/.26) 0)}.t-med .seg .on{background:linear-gradient(90deg,#fff 50%,#ffd62e 0)}
-.mesi{margin:8px auto 4px}.mesi .m-a{fill:light-dark(#93a7ee,#56689f)}.mesi .cur .m-a{fill:light-dark(#2848c4,#8ea5ff)}.mesi text{text-anchor:middle;font-family:Figtree,sans-serif;font-variant-numeric:tabular-nums}.m-num{font-size:13.5px;font-weight:600;fill:var(--ink)}.m-mon{font-size:14px;fill:var(--mut)}.now .m-mon{font-weight:700;fill:var(--ink)}.now .m-num{font-weight:700;font-size:14.5px}
 .tab-oggi .tint>h2{margin-bottom:12px!important}
 @container (max-width:335px){.tab-oggi .tint .main{gap:8px}.tab-oggi .tint .ti{width:34px;height:34px}.t-art.pay{width:70px;right:10px}.t-art:not(.pay){width:54px}}
 .t-pay>span:last-child{padding-right:86px}
