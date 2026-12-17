@@ -333,3 +333,4 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 /* Otto in giro per le pagine: si siede e dà subito il consiglio */
 .giro .d-two{animation-name:d-giro}@keyframes d-giro{0%,7%{opacity:0;transform:scale(.4)}8.4%,31.5%{opacity:1;transform:none}32.7%,100%{opacity:0;transform:scale(.6)}}
 .tab-spesa .giro .d-two{left:62px;bottom:30px}
+.quick.due .btn{flex:1 1 auto;padding:0 10px 0 7px;gap:4px;font-size:clamp(13px,4.15cqw,16px);white-space:nowrap}

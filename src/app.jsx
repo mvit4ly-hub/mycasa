@@ -175,7 +175,8 @@ function Scadenze({ c }) {
   return <>
     <Head c={c} k="scadenze" title="Conti e scadenze" sub={sub} />
     <div class="over">
-    <div class="tools"><div class="quick"><input type="search" placeholder="Cerca bolletta" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={20} />Aggiungi</button>}</div>
+    <div class="tools"><input type="search" placeholder="Cerca bolletta, targa, nota" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />
+      <div class="quick due">{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={19} />Aggiungi scadenza</button>}<button class="btn prim" onClick={() => c.open('entry')}><Icon n="plus" s={19} />Aggiungi spesa</button></div>
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {!f && g === 'tutte' && <Speso c={c} />}
     {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
