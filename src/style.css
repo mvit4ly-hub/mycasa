@@ -333,3 +333,5 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 /* Otto in giro per le pagine: si siede e dà subito il consiglio */
 .giro .d-two{animation-name:d-giro}@keyframes d-giro{0%,7%{opacity:0;transform:scale(.4)}8.4%,31.5%{opacity:1;transform:none}32.7%,100%{opacity:0;transform:scale(.6)}}
 .tab-spesa .giro .d-two{left:62px;bottom:34px;max-width:min(330px,50cqw + 74px)}
+.mute{position:absolute;z-index:3;right:18px;top:calc(82px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:#fff;background:rgb(12 22 66/.34)}.mute.off{background:rgb(12 22 66/.2)}.mute.off svg{opacity:.8}
+@container (min-width:820px){.mute{right:var(--g)}}

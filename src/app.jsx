@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'preact/hooks'
 import { Icon, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
 import { PageScene } from './heads.jsx'
+import { useVoice } from './voice.js'
 import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
@@ -21,6 +22,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }, [])
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), toast.undo ? 7000 : 4000); return () => clearTimeout(t) } }, [toast])
   useEffect(() => { main.current?.scrollTo(0, 0) }, [tab])
+  const voice = useVoice(!!store.sample, text => setToast({ text }))
   const weather = useWeather(s?.family, !!store.sample)
   // Tasto indietro di Android
   if (back) back.current = () => sheet ? (setSheet(null), true) : tab !== 'oggi' ? (setTab('oggi'), true) : false
@@ -35,7 +37,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const c = {
     // Dentro Claude la pagina non può chiamare altri siti: lì il meteo c'è solo di esempio
-    s, me, uid, slot, weather, canWx: !window.claude && !store.sample, notice: Notice && (() => <Notice say={say} />), can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
+    s, me, uid, slot, weather, voice, canWx: !window.claude && !store.sample, notice: Notice && (() => <Notice say={say} />), can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
     write, say, go: setTab, open: (kind, data) => setSheet({ kind, data }), close: () => setSheet(null),
     by: id => id === uid ? 'te' : c.name(id),
     name: id => id === uid ? 'Tu' : s.members.find(m => m.id === id)?.name || 'Ex familiare',
@@ -56,7 +58,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
 }
 
 // Otto: toccandolo si apre la cosa di cui parla
-const Head = ({ c, k, title, sub, action, children }) => <PageScene k={k} says={L.pageSays(k, { s: c.s, uid: c.uid, me: c.me.name, today: c.today, hm: c.hm, edit: c.can.edit })}
+const Head = ({ c, k, title, sub, action, children }) => <PageScene k={k} voice={c.voice} says={L.pageSays(k, { s: c.s, uid: c.uid, me: c.me.name, today: c.today, hm: c.hm, edit: c.can.edit })}
   onTap={(to, data) => to && (TABS.some(t => t[0] === to) ? c.go(to) : c.open(to, data))}><header class="hi"><div class="hd"><h1>{title}</h1>
   {action && <button class="add" aria-label={action[3]} onClick={action[1]}><Icon n={action[2] || 'plus'} s={20} />{action[0]}</button>}</div>{sub && <p>{sub}</p>}{children}</header></PageScene>
 
@@ -80,7 +82,7 @@ function Oggi({ c }) {
   const says = L.dogSays({ doses, alerts, overdue: open.filter(d => d.due < today), lows: lows.map(x => x[0]), things: s.things.filter(t => L.thingInfo(t, s.thinglog, today).soon), miss, rain: rainy, snow: w && !w.down && kindOf(w.code) === 'neve', hour, hm: c.hm, me: c.me.name })
   const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
-    <Scene hour={hour} name={c.me.name.length < 10 ? c.me.name : ''} says={says} onTap={to => to === 'meteo' ? c.open('weather') : to !== 'oggi' && c.go(to)} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><h1 aria-label={`${greet(hour)}, ${c.me.name}`}>{greet(hour)},</h1>
+    <Scene hour={hour} voice={c.voice} name={c.me.name.length < 10 ? c.me.name : ''} says={says} onTap={to => to === 'meteo' ? c.open('weather') : to !== 'oggi' && c.go(to)} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><h1 aria-label={`${greet(hour)}, ${c.me.name}`}>{greet(hour)},</h1>
       {w?.down ? <button class="wx" onClick={() => c.open('weather')} aria-label="Meteo non disponibile"><Wx code={3} /><b>–</b></button> : w ? <button class="wx" onClick={() => c.open('weather')} aria-label={`Meteo: ${wordOf(w.code)}, ${w.temp} gradi. Apri le previsioni`}><Wx code={w.code} night={hour < 6 || hour >= 19} /><b>{w.temp}°</b></button>
         : c.canWx && c.can.edit && s.family.lat == null && <button class="wx add" onClick={() => c.open('place')}><Icon n="plus" s={17} />Meteo</button>}</div><span class="nm" aria-hidden="true">{c.me.name}</span><p>{day[0].toUpperCase() + day.slice(1)}</p></header></Scene>
     <div class="over">
