@@ -15,20 +15,23 @@ export const Icon = ({ n, s = 22 }) => <svg class={'i-' + n} width={s} height={s
 // Riquadrino con l'icona: il colore dipende dal disegno, uguale in tutta l'app
 export const Ti = ({ n }) => <span class={'ti i-' + n}><Icon n={n} /></span>
 
-// Tabelle che si aprono e si chiudono toccando il titolo. Quelle chiuse restano chiuse anche riaprendo l'app.
-const SHUT = 'mycasa-chiuse', closed = new Set((() => { try { return JSON.parse(localStorage.getItem(SHUT)) || [] } catch { return [] } })())
+// Tabelle che si aprono e si chiudono toccando il titolo. Partono chiuse; quelle aperte restano aperte anche riaprendo l'app.
+const OPEN = 'mycasa-aperte', opened = new Set((() => { try { return JSON.parse(localStorage.getItem(OPEN)) || [] } catch { return [] } })()), folds = new Set()
+export function setFold(id, open) {
+  open ? opened.add(id) : opened.delete(id)
+  try { localStorage.setItem(OPEN, JSON.stringify([...opened])) } catch {}
+  folds.forEach(f => f())
+}
 export function useFold(id) {
-  const [shut, set] = useState(closed.has(id))
-  return [shut, () => {
-    set(!shut); shut ? closed.delete(id) : closed.add(id)
-    try { localStorage.setItem(SHUT, JSON.stringify([...closed])) } catch {}
-  }]
+  const [, draw] = useState(0), shut = !opened.has(id)
+  useEffect(() => { const f = () => draw(n => n + 1); folds.add(f); return () => folds.delete(f) }, [])
+  return [shut, () => setFold(id, shut)]
 }
 export const FoldBtn = ({ shut, onClick }) => <button class="foldb" aria-expanded={!shut} aria-label={shut ? 'Mostra' : 'Nascondi'} onClick={onClick}><Icon n="down" s={20} /></button>
-// `force`: sempre aperta, per esempio mentre si cerca
-export function Fold({ id, class: k, head, force, children }) {
+// `force`: sempre aperta, per esempio mentre si cerca; `foot`: resta visibile anche da chiusa
+export function Fold({ id, class: k, head, force, foot, children }) {
   const [was, flip] = useFold(id), shut = was && !force
-  return <section class={k + (shut ? ' shut' : '')}><h2 class={force ? '' : 'fold'}>{head}{!force && <FoldBtn shut={shut} onClick={flip} />}</h2>{!shut && children}</section>
+  return <section class={k + (shut ? ' shut' : '')}><h2 class={force ? '' : 'fold'}>{head}{!force && <FoldBtn shut={shut} onClick={flip} />}</h2>{!shut && children}{foot}</section>
 }
 
 const TINT = ['#ffd62e', '#ffb3a1', '#9fe0bf', '#a9c1ff', '#d3c2ff', '#ffc36b']

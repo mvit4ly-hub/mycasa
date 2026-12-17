@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'preact/hooks'
-import { Icon, Ti, Fold, FoldBtn, useFold, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
+import { Icon, Ti, Fold, FoldBtn, useFold, setFold, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
 import { PageScene } from './heads.jsx'
 import { Simple } from './simple.jsx'
@@ -575,7 +575,7 @@ function Spesa({ c }) {
       else if (ex) ops.push({ op: 'patch', col: 'shopping', id: ex.id, data: { status: 'manca', by: uid, at: now, qty: qty || '' } })
       else ops.push({ op: 'set', col: 'shopping', id: newId(), data: { name: name.slice(0, 80), qty: qty.slice(0, 20), cat: L.guessCat(name), note: '', status: 'manca', by: uid, at: now } })
     }
-    if (ops.length) c.write(ops)
+    if (ops.length) { c.write(ops); for (const o of ops) setFold((o.data.cat || s.shopping.find(i => i.id === o.id)?.cat) === 'Farmacia' ? 'farmacia' : 'negozio', true) }
     if (dup.length) c.say(`Già in lista: ${dup.join(', ')}`)
     setText(''); ref.current.focus()
   }
@@ -591,12 +591,12 @@ function Spesa({ c }) {
     </Head>
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
-    {c.can.edit && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText('') }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
+    {c.can.edit && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText(''); setFold(i.cat === 'Farmacia' ? 'farmacia' : 'negozio', true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {pharm.length > 0 && <Fold class="incart todo pharm" id="farmacia" head={<><Icon n="pill" />In Farmacia<span>{pharm.length}</span></>}><ul class="shopl">{pharm.sort((a, b) => a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
     {food.length > 0 && <Fold class="incart todo" id="negozio" head={<><Icon n="store" />In Negozio<span>{food.length}</span></>}><ul class="shopl">{food.sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
     {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
-    {cart.length > 0 && <Fold class="incart" id="carrello" head={<><Icon n="cart" />Nel carrello<span>{cart.length}</span></>}><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul><button class="btn prim wide" onClick={() => c.open('close')}>Chiudi la spesa</button></Fold>}
+    {cart.length > 0 && <Fold class="incart" id="carrello" foot={<button class="btn prim wide" onClick={() => c.open('close')}>Chiudi la spesa</button>} head={<><Icon n="cart" />Nel carrello<span>{cart.length}</span></>}><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul></Fold>}
     </div>
   </>
 }
