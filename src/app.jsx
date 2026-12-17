@@ -215,12 +215,12 @@ function Mese({ c, back, g, onBack }) {
   return <>
     {!now && x.open.length > 0 && <Fold class="tint hot" id="sospeso" head={<><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></>}><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
     <Fold class="tint" id="pagate" head={<><Icon n="check" />Pagate<Tot n={sum(x.paid, 'amount')} /></>}>{x.paid.length ? <ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul> : <p class="calm">Niente di pagato {a(key)}.</p>}</Fold>
-    {(all || g === 'auto') && <Autos c={c} month={key} at={a(key)} day={day} />}
-    {(all || g === 'altro') && <Fold class="tint" id="mediche" head={<><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></>}>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
-      <div class="mb"><button class="btn" onClick={() => c.open('health', key.slice(0, 4))}><Icon n="users" s={18} />Riepilogo per persona</button></div></Fold>}
     {['tutte', 'casa', 'altro'].includes(g) && <Fold class="tint" id="registro" head={<><Icon n="book" />Spese generali<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
       {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}
       {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}.</p>}</Fold>}
+    {(all || g === 'auto') && <Autos c={c} month={key} at={a(key)} day={day} />}
+    {(all || g === 'altro') && <Fold class="tint" id="mediche" head={<><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></>}>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
+      <div class="mb"><button class="btn" onClick={() => c.open('health', key.slice(0, 4))}><Icon n="users" s={18} />Riepilogo per persona</button></div></Fold>}
     {!now && <div class="torna"><button class="btn" onClick={onBack}>Torna {a(c.today.slice(0, 7))}</button></div>}</>
 }
 // ---------- Auto e carburante ----------
