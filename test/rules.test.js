@@ -50,7 +50,9 @@ test('inviti solo da chi ha accesso completo', async () => {
 })
 test('scadenze', async () => {
   await ok(updateDoc(F('marta', 'deadlines', 'a'), { done: 1 }))
-  await no(updateDoc(F('luca', 'deadlines', 'a'), { done: 1 }))
+  await no(updateDoc(F('luca', 'deadlines', 'a'), { done: 2 }))
+  await no(updateDoc(F('luca', 'deadlines', 'a'), { amount: 5 }))
+  await no(updateDoc(F('pia', 'deadlines', 'a'), { title: 'x', 'acks.pia': 1 }))
   await ok(updateDoc(F('pia', 'deadlines', 'a'), { 'acks.pia': 1 }))
   await no(updateDoc(F('pia', 'deadlines', 'a'), { 'acks.luca': 1 }))
   await no(deleteDoc(F('luca', 'deadlines', 'a')))
