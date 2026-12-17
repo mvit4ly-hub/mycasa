@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'preact/hooks'
 import { Icon, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
+import { ART } from './heads.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
 
@@ -39,8 +40,8 @@ export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
   const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet }[sheet.kind]
-  return <div class="app"><div class="shell" inert={!!sheet}>
-    <main ref={main} class={'pg-' + tab}><Page c={c} /></main>
+  return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
+    <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni">{TABS.map(([id, label, icon]) =>
       <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
         <span class="ni"><Icon n={icon} />{todo[id] > 0 && <b class={id === 'oggi' ? 'hot' : ''} aria-label={id === 'oggi' ? `${todo[id]} avvisi da confermare` : `${todo[id]} da comprare`}>{todo[id]}</b>}</span>{label}
@@ -51,8 +52,8 @@ export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
   </div>
 }
 
-const Head = ({ title, sub, action, children }) => <header class="head">
-  <div class="ht"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{action && <button class="add" onClick={action[1]}><Icon n="plus" />{action[0]}</button>}</div>{children}
+const Head = ({ k, title, sub, action, children }) => <header class="head">{ART[k]}
+  <div class="ht"><h1>{title}</h1>{sub && <p>{sub}</p>}{action && <button class="add" onClick={action[1]}><Icon n="plus" />{action[0]}</button>}</div>{children}
 </header>
 
 // ---------- Oggi ----------
@@ -130,9 +131,12 @@ function Scadenze({ c }) {
   const open = list.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)), done = list.filter(d => d.done).sort((a, b) => b.done - a.done)
   const groups = [['Scadute', d => d < 0], ['Entro 30 giorni', d => d >= 0 && d <= 30], ['Più avanti', d => d > 30]]
     .map(([t, fn]) => [t, open.filter(d => fn(L.daysBetween(today, d.due)))]).filter(x => x[1].length)
+  const every = c.s.deadlines.filter(d => !d.done), late = every.filter(d => d.due < today).length
+  const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
   const year = today.slice(0, 4), spent = done.filter(d => L.ymd(new Date(d.done)).startsWith(year)).reduce((t, d) => t + (d.amount || 0), 0)
   return <>
-    <Head title="Scadenze" action={c.can.edit && ['Aggiungi', () => c.open('editDeadline')]} />
+    <Head k="scadenze" title="Scadenze" sub={sub} action={c.can.edit && ['Aggiungi', () => c.open('editDeadline')]} />
+    <div class="over">
     <div class="tools"><input type="search" placeholder="Cerca bolletta, targa, nota" aria-label="Cerca nelle scadenze" value={q} onInput={e => setQ(e.target.value)} />
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
     {groups.map(([t, l]) => <section key={t}><h2>{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
@@ -140,6 +144,7 @@ function Scadenze({ c }) {
       : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}
     {done.length > 0 && <section><h2>Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
       {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}
+    </div>
   </>
 }
 function DeadlineSheet({ c, data: id }) {
@@ -205,7 +210,8 @@ function Medicine({ c }) {
     c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now() } }], `${m.name} aggiunta alla spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
   }
   return <>
-    <Head title="Medicine" action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
+    <Head k="medicine" title="Medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
+    <div class="over">
     {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
       <section><h2>Oggi</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>
       <section><h2>Tutte le medicine</h2><ul class="meds">{s.meds.map(m => {
@@ -219,6 +225,7 @@ function Medicine({ c }) {
           })}</ol>{c.can.edit && <button class="btn" onClick={() => buy(m)}><Icon n="cart" s={18} />Da ricomprare</button>}</div>
         </li>
       })}</ul></section></>}
+    </div>
   </>
 }
 function EditMed({ c, data: old }) {
@@ -283,17 +290,19 @@ function Spesa({ c }) {
     <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} onClick={() => tick(i)}><Icon n="check" /></button>
     <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : i.note && <span>{i.note}</span>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
   return <>
-    <Head title="Lista della spesa" sub={total ? `Nel carrello ${cart.length} di ${total}` : 'Lista vuota'}>
+    <Head k="spesa" title="Lista della spesa" sub={total ? `Nel carrello ${cart.length} di ${total}` : 'Lista vuota'}>
       {total > 0 && <div class="bar"><i style={{ width: `${cart.length / total * 100}%` }} /></div>}
       <div class="shop">{fresh ? <><span><Icon n="bag" />{fresh.by === uid ? 'Stai facendo la spesa' : `${c.name(fresh.by)} sta facendo la spesa`}</span>{fresh.by === uid && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: null }])}>Smetti</button>}</>
         : total > 0 && <button onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" />Vado io a fare la spesa</button>}</div>
     </Head>
+    <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cosa manca? 2 latte, pane" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><span>Comprati di solito</span><div class="chips scroll">{again.map(i => <button key={i.id} onClick={() => { patch(i, { status: 'manca', by: uid, at: Date.now(), qty: '' }); setText('') }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {L.CATS.map(cat => { const l = miss.filter(i => i.cat === cat).sort((a, b) => a.name.localeCompare(b.name)); return l.length > 0 && <section key={cat}><h2>{cat}</h2><ul class="shopl">{l.map(Row)}</ul></section> })}
     {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
     {cart.length > 0 && <section class="incart"><h2>Nel carrello</h2><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul><button class="btn prim wide" onClick={finish}>Chiudi la spesa</button></section>}
+    </div>
   </>
 }
 function ItemSheet({ c, data: id }) {
@@ -316,11 +325,13 @@ const admins = c => c.s.members.filter(m => m.role === 'completo').length
 function Famiglia({ c }) {
   const inv = c.s.family.invites || []
   return <>
-    <Head title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
+    <Head k="famiglia" title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
+    <div class="over">
     <section><h2>Chi c’è</h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.roleOf(m.role)].label}</span></span></button></li>)}</ul></section>
     {c.can.edit && inv.length > 0 && <section><h2>Inviti aperti</h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.roleOf(i.role)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}
     <section><h2>Cosa può fare ognuno</h2><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></section>
     <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
+    </div>
   </>
 }
 function MemberSheet({ c, data: id }) {

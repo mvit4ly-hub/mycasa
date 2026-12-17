@@ -10,7 +10,8 @@ const P = {
 }
 export const Icon = ({ n, s = 22 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
 
-export const Avatar = ({ m }) => <span class="av" title={m?.name}>{(m?.name || '?').slice(0, 1).toUpperCase()}</span>
+const TINT = ['#ffd62e', '#ffb3a1', '#9fe0bf', '#a9c1ff', '#d3c2ff', '#ffc36b']
+export const Avatar = ({ m }) => <span class="av" title={m?.name} style={{ '--h': TINT[[...(m?.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % TINT.length] }}>{(m?.name || '?').slice(0, 1).toUpperCase()}</span>
 
 export function Sheet({ title, onClose, children, foot }) {
   const ref = useRef(), prev = useRef(document.activeElement)
