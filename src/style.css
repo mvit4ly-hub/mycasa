@@ -183,3 +183,10 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 
 /* Medicine nella lista della spesa: riquadro a parte */
 .over .pharm{background:light-dark(#fdebe6,#38201d)}.pharm>h2{justify-content:flex-start!important;gap:8px!important;align-items:center!important}.pharm>h2 svg{color:light-dark(#cf4a34,#f08a75)}.over .pharm li+li{border-color:light-dark(#f5cfc5,#5c352f)}.over .pharm .shopl b{background:light-dark(#fff,#5c352f)}.over .pharm .tx strong{font-weight:650}
+
+/* Scadenze in azzurro, Famiglia in viola */
+.tab-scadenze{--t1:light-dark(#e6edfd,#1c2547);--t2:light-dark(#c9d7f8,#33406f)}.tab-famiglia{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70)}
+.over .hot{--t1:light-dark(#fde6e3,#3b1d20);--t2:light-dark(#f6c9c3,#663236)}
+.tint :is(.rows,.fam,.inv){background:none!important;padding:0!important}.tint :is(.rows,.fam,.inv) li+li{border-top:1px solid var(--t2)}
+.tint .rows .main{min-height:60px}.tint .rows .main>b{background:light-dark(#fff,var(--t2));border-radius:8px;padding:3px 9px;font-weight:600;font-size:15px}.over .tint .ti{background:light-dark(#fff,var(--t2))}.over .tint .soon .ti{background:var(--lim)}.over .tint .done .ti{background:none}.tint .done .tx strong{text-decoration:line-through;color:var(--mut)}
+.over .tools+.tint{margin-top:18px}.tint .roles{gap:0}.tint .roles div{background:none;border-radius:0;padding:10px 0}.tint .roles div+div{border-top:1px solid var(--t2)}.tint .rows+.btn{width:100%}

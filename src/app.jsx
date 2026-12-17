@@ -143,10 +143,10 @@ function Scadenze({ c }) {
     <div class="over">
     <div class="tools"><input type="search" placeholder="Cerca bolletta, targa, nota" aria-label="Cerca nelle scadenze" value={q} onInput={e => setQ(e.target.value)} />
       <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
-    {groups.map(([t, l]) => <section key={t}><h2>{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
+    {groups.map(([t, l]) => <section key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')}><h2>{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></h2><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>)}
     {!open.length && (f || g !== 'tutte' ? <Empty icon="cal" title="Nessuna scadenza trovata">Prova un’altra parola o un’altra categoria.</Empty>
       : <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>)}
-    {done.length > 0 && <section><h2>Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
+    {done.length > 0 && <section class="tint"><h2>Già fatte<span>{L.euro(spent)} nel {year}</span></h2><ul class="rows">{(all ? done : done.slice(0, 5)).map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul>
       {done.length > 5 && !all && <button class="btn plain" onClick={() => setAll(true)}>Mostra tutte e {done.length}</button>}</section>}
     </div>
   </>
@@ -367,9 +367,9 @@ function Famiglia({ c }) {
   return <>
     <Head k="famiglia" title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} action={c.can.edit && [c.store.local ? 'Aggiungi' : 'Invita', () => c.open('invite')]} />
     <div class="over">
-    <section><h2>Chi c’è</h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.roleOf(m.role)].label}</span></span></button></li>)}</ul></section>
-    {c.can.edit && inv.length > 0 && <section><h2>Inviti aperti</h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.roleOf(i.role)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}
-    <section><h2>Cosa può fare ognuno</h2><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></section>
+    <section class="tint"><h2>Chi c’è<span>{c.s.members.length}</span></h2><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.roleOf(m.role)].label}</span></span></button></li>)}</ul></section>
+    {c.can.edit && inv.length > 0 && <section class="tint"><h2>Inviti aperti<span>{inv.length}</span></h2><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.roleOf(i.role)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></section>}
+    <section class="tint"><h2>Cosa può fare ognuno</h2><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></section>
     <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
     </div>
   </>
