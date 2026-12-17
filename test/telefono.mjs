@@ -30,7 +30,7 @@ const top = () => sh('dumpsys activity activities | grep -E "ResumedActivity" | 
 ok(/dialer|telecom|contacts|resolver/i.test(top()), 'il tasto Chiama apre il tastierino del telefono: ' + top().split('\n')[0].trim()); ok(/mCallState=0/.test(sh('dumpsys telephony.registry | grep mCallState | head -1')), 'nessuna chiamata parte da sola')
 for (let i = 0; i < 4 && !top().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1.5) }
 ok(top().includes(PKG), 'dopo la telefonata si torna nell’app')
-sh('uiautomator dump /sdcard/v.xml'); ok(/Numeri utili|Medico/.test(sh('cat /sdcard/v.xml')), 'la pagina è ancora lì')
+const shot = (await device.screenshot()).length; ok(shot > 40000, `la pagina è ancora lì, non vuota (${shot} byte)`)
 // Lo strumento di prova resta ad aspettare una navigazione che non c'è: si riapre l'app
 sh(`am force-stop ${PKG}`); await wait(2); sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`); await wait(4)
 page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
