@@ -70,3 +70,21 @@ test('due ruoli, il vecchio spesa vale lettura', () => {
   assert.deepEqual(Object.keys(L.ROLES), ['completo', 'lettura'])
   assert.ok(L.can('completo').edit); assert.ok(!L.can('spesa').edit); assert.equal(L.roleOf('spesa'), 'lettura')
 })
+const pill = { ...med, left: 9, per: 1, low: 5 }
+test('scorta: giorni, annullo e mezze pastiglie', () => {
+  const day = '2026-12-16', s = L.stockInfo(pill, [{ id: 'm_2026-12-16_0800' }], day) // oggi 1 dose, poi 2 al giorno
+  assert.equal(s.out, '2026-12-21'); assert.equal(s.days, 5); assert.ok(s.isLow); assert.match(s.text, /Ne restano 9, bastano fino al 20 dicembre/)
+  assert.equal(L.stockInfo(med, [], day), null)
+  assert.equal(L.stockInfo({ ...pill, left: 0 }, [], day).text, 'Finita')
+  assert.ok(!L.stockInfo({ ...pill, left: 100 }, [], day).isLow)
+  assert.ok(!L.stockInfo({ ...pill, left: 1, paused: true }, [], day).isLow)
+  assert.ok(!L.stockInfo({ ...pill, left: 6, to: '2026-12-18' }, [], day).out)
+  assert.equal(L.stockInfo({ ...pill, left: 2, per: 0.5 }, [], day).out, '2026-12-18')
+  const take = L.takeOps({ ...pill, per: 0.5 }, { id: 'x', day, time: '08:00' }, 'u')
+  assert.equal(take[1].by, -0.5); assert.equal(L.untakeOps(pill, { id: 'x', ...take[0].data })[1].by, 0.5)
+  assert.equal(L.untakeOps(pill, { id: 'x' }).length, 1); assert.equal(L.takeOps(med, { id: 'x', day, time: '08:00' }, 'u').length, 1)
+})
+test('scorta: avvisi solo futuri', () => {
+  const n = L.planNotifications({ meds: [{ ...pill, left: 30 }], medlog: [], deadlines: [] }, 'u', new Date(2026, 11, 16, 7)).filter(x => x.kind === 'stock')
+  assert.deepEqual(n.map(x => L.ymd(x.at)), ['2026-12-26', '2026-12-30'])
+})

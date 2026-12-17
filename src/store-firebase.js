@@ -1,7 +1,7 @@
 // Archivio condiviso: Firestore in tempo reale, con copia locale per l'uso senza rete.
 import { initializeApp } from 'firebase/app'
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth'
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, onSnapshot, query, where, writeBatch, setDoc } from 'firebase/firestore'
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, onSnapshot, query, where, writeBatch, setDoc, increment } from 'firebase/firestore'
 import config from './firebase-config.js'
 import { newCode } from './store-demo.js'
 import { ymd, addDays } from './logic.js'
@@ -89,9 +89,10 @@ export function familyStore(fid, uid, { onOut, onError }) {
     // Non si aspetta il server: la modifica si vede subito e parte appena c'è rete.
     write(ops) {
       const b = writeBatch(db)
-      for (const { op, col, id, data } of ops) {
+      for (const { op, col, id, data, field, by } of ops) {
         const r = path(col, id)
         if (op === 'del') b.delete(r)
+        else if (op === 'inc') b.update(r, { [field]: increment(by) })
         else if (op === 'set' || col === 'shopper') { const { id: _, ...d } = data || {}; b.set(r, d) }
         else b.update(r, data)
       }

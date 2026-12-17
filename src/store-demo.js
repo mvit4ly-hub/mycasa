@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS } from './logic.js'
-const KEY = 'dicasa-demo-1'
+const KEY = 'dicasa-demo-2'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -21,12 +21,12 @@ export function seed() {
       { ...dl('int0', 'internet', 'Fibra', 0, 29.9, { repeat: 1 }), due: addMonths(D(19), -1), done: now - 12 * 864e5, doneBy: 'marta' },
     ],
     meds: [
-      { id: 'm1', name: 'Pastiglia pressione', dose: '1 compressa', who: 'Nonna Pia', times: ['08:00', '20:00'], days: [], from: D(-30), to: '', notify: [], note: 'Dopo i pasti' },
+      { id: 'm1', name: 'Pastiglia pressione', dose: '1 compressa', who: 'Nonna Pia', times: ['08:00', '20:00'], days: [], from: D(-30), to: '', notify: [], note: 'Dopo i pasti', left: 9, per: 1, low: 5 },
       { id: 'm2', name: 'Vitamina D', dose: '10 gocce', who: 'Luca', times: ['13:00'], days: [], from: D(-20), to: '', notify: [], note: '' },
     ],
     medlog: [...Array(7)].flatMap((_, i) => [['m1', '08:00'], ['m1', '20:00'], ['m2', '13:00']]
       .filter(([m, h]) => (i || h === '08:00') && !(i === 3 && m === 'm2'))
-      .map(([m, h]) => ({ id: `${m}_${D(-i)}_${h.replace(':', '')}`, med: m, date: D(-i), time: h, by: m === 'm2' ? 'luca' : 'nonna', at: now - i * 864e5 }))),
+      .map(([m, h]) => ({ id: `${m}_${D(-i)}_${h.replace(':', '')}`, med: m, date: D(-i), time: h, by: m === 'm2' ? 'luca' : 'nonna', ...(m === 'm1' ? { q: 1 } : {}), at: now - i * 864e5 }))),
     shopping: [
       sp('Mele', '1 kg', 0, 'manca', 'marta'), sp('Insalata', '', 0, 'manca', 'luca'), sp('Pane', '', 1, 'carrello', 'marta'),
       sp('Latte', '2', 2, 'carrello', 'marta'), sp('Uova', '6', 2, 'manca', 'luca'), sp('Petto di pollo', '500 g', 3, 'manca', 'marta', 'Se c’è, quello a fette'),
@@ -37,7 +37,7 @@ export function seed() {
   }
 }
 
-export function applyOp(s, { op, col, id, data }) {
+export function applyOp(s, { op, col, id, data, field, by }) {
   if (col === 'shopper') return { ...s, shopper: data }
   if (col === 'family') return { ...s, family: { ...s.family, ...data } }
   const list = s[col]
@@ -45,6 +45,7 @@ export function applyOp(s, { op, col, id, data }) {
   if (op === 'set') return { ...s, [col]: [...list.filter(x => x.id !== id), { ...data, id }] }
   return { ...s, [col]: list.map(x => {
     if (x.id !== id) return x
+    if (op === 'inc') return { ...x, [field]: Math.round(((x[field] || 0) + by) * 100) / 100 }
     const n = { ...x }
     for (const [k, v] of Object.entries(data)) {
       const [a, b] = k.split('.')

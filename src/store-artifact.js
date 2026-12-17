@@ -22,9 +22,10 @@ export function artifactStore(db, { onStatus }) {
     const q = c === 'medlog' ? db.collection(c).where('date', '>=', addDays(ymd(new Date()), -14)) : db.collection(c)
     stops.push(q.onSnapshot(r => put(c, r.docs.map(d => ({ ...d.data(), id: d.id })), r.metadata.fromCache), dead))
   }
-  const send = async ({ op, col, id, data }, cur) => {
+  const send = async ({ op, col, id, data, field }, cur) => {
     const ref = db.doc(path(col, id))
     if (op === 'del') return ref.delete()
+    if (op === 'inc') { if (!cur) throw new Error('assente'); return ref.update({ [field]: cur[field] }) }
     if (op === 'set' || col === 'shopper') { const { id: _, ...d } = data || {}; return ref.set(d) }
     // update() unisce gli oggetti annidati: per svuotarne uno serve riscrivere il documento
     if (Object.values(data).some(v => v && typeof v === 'object' && !Array.isArray(v))) {

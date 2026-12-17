@@ -2,7 +2,7 @@
 import test, { before, after, beforeEach } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, assertFails as no, assertSucceeds as ok } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, collection, getDocs } from 'firebase/firestore'
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, collection, getDocs, increment } from 'firebase/firestore'
 
 let env
 const db = u => env.authenticatedContext(u).firestore()
@@ -17,6 +17,7 @@ beforeEach(async () => {
     for (const [u, role] of [['marta', 'completo'], ['luca', 'lettura'], ['pia', 'lettura']]) await setDoc(doc(d, 'families/f/members', u), { name: u, role })
     await setDoc(doc(d, 'families/f/deadlines/a'), { title: 'Luce', acks: {}, done: null })
     await setDoc(doc(d, 'families/f/shopping/s'), { name: 'Pane', status: 'manca' })
+    await setDoc(doc(d, 'families/f/meds/m'), { name: 'Pillola', left: 10, per: 1 })
     await setDoc(doc(d, 'families/f/invites/COD'), { role: 'lettura' })
     await setDoc(doc(d, 'invites/COD'), { fid: 'f', role: 'lettura', expires: Date.now() + 1e6 })
   })
@@ -88,4 +89,13 @@ test('chiunque in famiglia può dire che va a fare la spesa', async () => {
   await ok(setDoc(F('luca', 'state', 'shopper'), { by: 'luca', at: 1 }))
   await ok(setDoc(F('pia', 'state', 'shopper'), { by: 'pia', at: 1 }))
   await no(setDoc(F('x', 'state', 'shopper'), { by: 'x', at: 1 }))
+})
+test('scorta: chi legge scala una dose, e nient’altro', async () => {
+  await ok(updateDoc(F('pia', 'meds', 'm'), { left: increment(-1) }))
+  await ok(updateDoc(F('pia', 'meds', 'm'), { left: increment(1) }))
+  await no(updateDoc(F('pia', 'meds', 'm'), { left: increment(50) }))
+  await no(updateDoc(F('pia', 'meds', 'm'), { left: 9, name: 'x' }))
+  await no(updateDoc(F('pia', 'meds', 'm'), { per: 2 }))
+  await no(updateDoc(F('x', 'meds', 'm'), { left: 9 }))
+  await ok(updateDoc(F('marta', 'meds', 'm'), { left: 38 }))
 })

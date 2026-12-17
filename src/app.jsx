@@ -39,7 +39,7 @@ export function App({ store, uid, start = 'oggi', back, extra, slot = 'app' }) {
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, item: ItemSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet }[sheet.kind]
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
@@ -67,6 +67,7 @@ function Oggi({ c }) {
   const miss = s.shopping.filter(i => i.status === 'manca').length
   const day = L.fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
   const hour = +c.hm.slice(0, 2), next = open[0], taken = doses.filter(x => x.log).length
+  const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
     <Scene hour={hour}><header class="hi"><p>{day[0].toUpperCase() + day.slice(1)}</p><h1>{greet(hour)}, {c.me.name}</h1></header></Scene>
@@ -90,6 +91,9 @@ function Oggi({ c }) {
       </li>)}</ul> : <p class="calm box">Tutto letto. I prossimi avvisi compaiono qui.</p>}
     </section>
     {seen.length > 0 && <section><h2>In arrivo</h2><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
+    {lows.length > 0 && <section><h2>Scorte in esaurimento</h2><ul class="alerts lows">{lows.map(([m, st]) => <li key={m.id} class={st.days < 1 ? 'late' : ''}>
+      <button class="main" onClick={() => c.go('medicine')}><span class="ti"><Icon n="box" /></span><span class="tx"><strong>{m.name}</strong><span>{st.text}</span></span></button>
+      {inList(c, m) ? <span class="inl"><Icon n="check" s={18} />In lista</span> : c.can.edit && <button class="read-ok" onClick={() => buyMed(c, m)}><Icon n="cart" s={18} />Alla spesa</button>}</li>)}</ul></section>}
     <section>
       <h2>Medicine di oggi</h2>
       {doses.length ? <Doses c={c} doses={doses} /> : <p class="calm box">Nessuna medicina prevista per oggi.</p>}
@@ -100,9 +104,9 @@ function Oggi({ c }) {
 
 function Doses({ c, doses }) {
   const toggle = x => {
-    const set = { op: 'set', col: 'medlog', id: x.id, data: { med: x.med.id, date: c.today, time: x.time, by: c.uid, at: Date.now() } }, del = { op: 'del', col: 'medlog', id: x.id }
-    if (!x.log) c.write([set], `${x.med.name}: presa`, [del])
-    else if (c.can.edit || x.log.by === c.uid) c.write([del], 'Segnata come non presa', [{ ...set, data: { ...set.data, at: x.log.at } }])
+    const take = L.takeOps(x.med, { id: x.id, day: c.today, time: x.time }, c.uid)
+    if (!x.log) c.write(take, `${x.med.name}: presa`, L.untakeOps(x.med, { id: x.id, ...take[0].data }))
+    else if (c.can.edit || x.log.by === c.uid) { const { id, ...data } = x.log; c.write(L.untakeOps(x.med, x.log), 'Segnata come non presa', [{ op: 'set', col: 'medlog', id, data }, ...(data.q && L.hasStock(x.med) ? [{ op: 'inc', col: 'meds', id: x.med.id, field: 'left', by: -data.q }] : [])]) }
     else c.say(`Confermata da ${c.by(x.log.by)}: può toglierla solo chi l’ha messa o chi ha accesso completo.`)
   }
   return <ul class="doses">{doses.map(x => {
@@ -199,47 +203,58 @@ function EditDeadline({ c, data: old }) {
 }
 
 // ---------- Medicine ----------
+function buyMed(c, m) {
+  const { s } = c
+  const old = s.shopping.find(i => L.sameItem(i.name, m.name))
+  if (old?.status === 'manca' || old?.status === 'carrello') return c.say(`${m.name} è già nella lista della spesa.`)
+  const id = old?.id || newId()
+  c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now() } }], `${m.name} aggiunta alla spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+}
+const inList = (c, m) => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, m.name))
 const daysText = m => !m.days?.length || m.days.length === 7 ? 'ogni giorno' : [1, 2, 3, 4, 5, 6, 0].filter(d => m.days.includes(d)).map(d => L.DAYS[d].toLowerCase()).join(', ')
 function Medicine({ c }) {
   const { s, today } = c, doses = L.dosesFor(s.meds, s.medlog, today)
   const week = [...Array(7)].map((_, i) => L.addDays(today, i - 6))
-  const buy = m => {
-    const old = s.shopping.find(i => L.sameItem(i.name, m.name))
-    if (old?.status === 'manca' || old?.status === 'carrello') return c.say(`${m.name} è già nella lista della spesa.`)
-    const id = old?.id || newId()
-    c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now() } }], `${m.name} aggiunta alla spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
-  }
   return <>
     <Head k="medicine" title="Medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} action={c.can.edit && ['Aggiungi', () => c.open('editMed')]} />
     <div class="over">
     {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
       <section><h2>Oggi</h2>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</section>
       <section><h2>Tutte le medicine</h2><ul class="meds">{s.meds.map(m => {
-        const ended = m.to && m.to < today
+        const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
           <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
           <p>{m.paused ? 'In pausa. ' : ended ? `Terminata il ${L.fmtDate(m.to)}. ` : ''}Alle {m.times.join(' e ')}, {daysText(m)}{m.to && !ended ? `, fino al ${L.fmtDate(m.to)}` : ''}.{m.note ? ` ${m.note}.` : ''}</p>
           <div class="mw"><ol aria-label="Ultimi 7 giorni">{week.map(d => {
             const x = L.dosesFor([m], s.medlog, d), k = x.filter(y => y.log).length
             return <li key={d} aria-label={`${L.fmtDate(d)}: ${x.length ? `${k} su ${x.length}` : 'non prevista'}`}><i style={{ '--p': x.length ? k / x.length : 0 }} class={x.length ? '' : 'no'} /><span>{L.DAYS[L.toDate(d).getDay()][0]}</span></li>
-          })}</ol>{c.can.edit && <button class="btn" onClick={() => buy(m)}><Icon n="cart" s={18} />Da ricomprare</button>}</div>
+          })}</ol></div>
+          {st && <div class={'stock' + (st.isLow ? ' low' : '')}><Icon n="box" s={20} /><span>{st.text}</span></div>}
+          {c.can.edit && <div class="mb">{st && <button class="btn" onClick={() => c.open('refill', m.id)}><Icon n="plus" s={18} />Ricarica</button>}<button class="btn" disabled={inList(c, m)} onClick={() => buyMed(c, m)}><Icon n={inList(c, m) ? 'check' : 'cart'} s={18} />{inList(c, m) ? 'In lista' : 'Da ricomprare'}</button></div>}
         </li>
       })}</ul></section></>}
     </div>
   </>
 }
 function EditMed({ c, data: old }) {
-  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, days: old.days || [], notify: old.notify || [] } : { name: '', dose: '', who: c.me.name, times: ['08:00'], days: [], from: c.today, to: '', notify: [], note: '', paused: false })
+  const left0 = L.hasStock(old) ? L.num(Math.max(0, old.left)) : ''
+  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, days: old.days || [], notify: old.notify || [], leftS: left0, perS: L.num(old.per || 1), low: old.low ?? 5 } : { name: '', dose: '', who: c.me.name, times: ['08:00'], days: [], from: c.today, to: '', notify: [], note: '', paused: false, leftS: '', perS: '1', low: 5 })
   const [err, setErr] = useState({}), up = p => set({ ...v, ...p })
   const save = e => {
     e.preventDefault()
     const times = [...new Set(v.times.filter(Boolean))].sort(), bad = {}
     if (!v.name.trim()) bad.name = 'Scrivi il nome della medicina.'
     if (!times.length) bad.times = 'Aggiungi almeno un orario.'
+    const left = qty(v.leftS), per = qty(v.perS)
+    if (Number.isNaN(left)) bad.left = 'Scrivi un numero, per esempio 28.'
+    if (!(per > 0 && per <= 10)) bad.per = 'Da 0,25 a 10.'
     if (v.to && v.from && v.to < v.from) bad.to = 'La fine viene prima dell’inizio.'
     setErr(bad); if (Object.keys(bad).length) return
-    const { id: _, ...rest } = v
-    c.write([{ op: 'set', col: 'meds', id: old?.id || newId(), data: { ...rest, name: v.name.trim(), dose: v.dose.trim(), who: v.who.trim(), note: v.note.trim().replace(/\.$/, ''), times } }], old ? 'Medicina aggiornata' : `${v.name.trim()} aggiunta`)
+    const { id: _, leftS, perS, left: __, ...rest } = v
+    const data = { ...rest, name: v.name.trim(), dose: v.dose.trim(), who: v.who.trim(), note: v.note.trim().replace(/\.$/, ''), times, per, low: +v.low }
+    // La scorta si riscrive solo se cambiata qui: intanto qualcuno può aver confermato una dose
+    if (!old || leftS !== left0) data.left = left
+    c.write([{ op: old ? 'patch' : 'set', col: 'meds', id: old?.id || newId(), data }], old ? 'Medicina aggiornata' : `${data.name} aggiunta`)
     c.close()
   }
   return <Sheet title={old ? 'Modifica medicina' : 'Nuova medicina'} onClose={c.close}><form onSubmit={save} noValidate>
@@ -251,11 +266,34 @@ function EditMed({ c, data: old }) {
     <fieldset><legend>Giorni</legend><Chips multi label="Giorni" value={v.days} onChange={days => up({ days })} options={[1, 2, 3, 4, 5, 6, 0].map(d => [d, L.DAYS[d]])} /><p class="hint">Nessuno selezionato vuol dire ogni giorno.</p></fieldset>
     <div class="two"><Field label="Dal">{id => <input id={id} type="date" value={v.from} onInput={e => up({ from: e.target.value })} />}</Field><Field label="Al (facoltativo)" error={err.to}>{id => <input id={id} type="date" value={v.to} onInput={e => up({ to: e.target.value })} />}</Field></div>
     <fieldset><legend>Chi riceve il promemoria</legend><Chips multi label="Chi riceve il promemoria" value={v.notify} onChange={notify => up({ notify })} options={c.s.members.map(m => [m.id, m.name])} /><p class="hint">Nessuno selezionato vuol dire tutti.</p></fieldset>
+    <fieldset class="sbox"><legend>Scorta</legend><div class="two"><Field label="Quante ne hai" error={err.left}>{id => <input id={id} inputMode="decimal" placeholder="Facoltativo" value={v.leftS} maxLength={6} onInput={e => up({ leftS: e.target.value })} />}</Field>
+      <Field label="Quante per volta" error={err.per}>{id => <input id={id} inputMode="decimal" value={v.perS} maxLength={4} onInput={e => up({ perS: e.target.value })} />}</Field></div>
+      {v.leftS.trim() && <Field label="Avvisa quando bastano per">{id => <select id={id} value={String(v.low)} onChange={e => up({ low: e.target.value })}>{[2, 3, 5, 7, 10, 14].map(n => <option value={String(n)} key={n}>{n} giorni</option>)}</select>}</Field>}
+      <p class="hint">Lascia vuoto per gocce o sciroppi. A ogni “Presa” il numero scende da solo.</p></fieldset>
     <Field label="Nota">{id => <input id={id} placeholder="Per esempio: dopo i pasti" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <label class="sw"><input type="checkbox" checked={!!v.paused} onChange={e => up({ paused: e.target.checked })} />In pausa, senza promemoria</label>
     <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi medicina'}</button>
     {old && <Confirm class="btn danger wide" text="Elimina medicina" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'meds', id: old.id }], `${old.name} eliminata`, [{ op: 'set', col: 'meds', id: old.id, data: old }]) }} />}
   </form></Sheet>
+}
+
+const qty = s => { const t = String(s ?? '').trim().replace(',', '.'); return t === '' ? null : /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : NaN }
+function RefillSheet({ c, data: id }) {
+  const m = c.s.meds.find(x => x.id === id), [v, set] = useKeep(c.slot + '.form', ''), [err, setErr] = useState('')
+  useEffect(() => { if (!m) c.close() }, [!m])
+  if (!m) return null
+  const st = L.stockInfo(m, c.s.medlog, c.today), n = qty(v)
+  const save = e => {
+    e.preventDefault()
+    if (!(n > 0)) return setErr('Scrivi quante ne hai aggiunte, per esempio 28.')
+    c.write([m.left < 0 ? { op: 'patch', col: 'meds', id, data: { left: n } } : { op: 'inc', col: 'meds', id, field: 'left', by: n }], `${m.name}: ora ne hai ${L.num(st.left + n)}`, [{ op: 'inc', col: 'meds', id, field: 'left', by: -n }]); c.close()
+  }
+  return <Sheet title="Ricarica scorta" onClose={c.close}><form onSubmit={save}>
+    <p>{m.name}: {st.left ? `ora ne hai ${L.num(st.left)}` : 'finita'}.</p>
+    <Field label="Quante ne aggiungi" error={err}>{f => <input id={f} data-focus inputMode="decimal" value={v} maxLength={6} onInput={e => { set(e.target.value); setErr('') }} />}</Field>
+    <Chips label="Quantità comuni" value={v} onChange={set} options={['10', '14', '20', '28', '30', '60'].map(x => [x, '+' + x])} />
+    {n > 0 && <p class="sumup">Totale <strong>{L.num(st.left + n)}</strong></p>}
+    <button class="btn prim wide">Aggiungi alla scorta</button></form></Sheet>
 }
 
 // ---------- Spesa ----------

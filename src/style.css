@@ -158,3 +158,8 @@ main{overflow-anchor:none}.over>section:first-child{padding-top:4px}.over .btn.p
 .app{--ring:light-dark(var(--tab),color-mix(in srgb,var(--tab) 50%,#fff))}
 nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700}nav [aria-current] svg{color:var(--ring);stroke-width:2.6;transform:scale(1.14)}nav.tap [aria-current] svg{animation:lamp .45s ease-in-out 3}
 @keyframes lamp{0%,100%{transform:scale(1.14)}50%{opacity:.25;transform:scale(.96)}}
+
+/* Scorta delle medicine */
+.stock{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 13px;border-radius:15px;background:light-dark(#fff,#2a2f45);font-weight:600;font-size:15px}.stock svg{flex:none;color:var(--act)}.stock.low{background:light-dark(#ffe1d8,#4a2a2c);color:light-dark(#8f2415,#ffc3b6)}.stock.low svg{color:inherit}
+.mb{display:flex;gap:8px;margin-top:10px}.mb .btn{flex:1;padding:0 10px}.mb .btn:disabled,.inl{color:var(--mut)}.inl{flex:none;display:flex;gap:5px;align-items:center;font-weight:600;font-size:15px;padding-right:8px}
+.sbox{background:var(--card);border-radius:20px;padding:14px;display:grid;gap:12px}.sbox legend{float:left;font-size:17px;margin:0}.sumup{font-size:17px}.sumup strong{font:700 26px Familjen,sans-serif}

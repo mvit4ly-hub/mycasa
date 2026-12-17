@@ -4,7 +4,7 @@ import { useState, useEffect } from 'preact/hooks'
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications as LN } from '@capacitor/local-notifications'
 import { App as Native } from '@capacitor/app'
-import { planNotifications } from './logic.js'
+import { planNotifications, takeOps } from './logic.js'
 
 export const native = Capacitor.isNativePlatform()
 
@@ -33,17 +33,26 @@ export function start(store, uid, back) {
     if (!on) return
     if (list.length) await LN.schedule({ notifications: list.map(n => ({
       id: n.id, title: n.title, body: n.body, channelId: n.kind === 'med' ? 'medicine' : 'scadenze',
-      actionTypeId: n.kind, schedule: { at: n.at, allowWhileIdle: true }, isExactNotification: n.kind === 'med',
+      ...(n.kind === 'stock' ? {} : { actionTypeId: n.kind }), schedule: { at: n.at, allowWhileIdle: true }, isExactNotification: n.kind === 'med',
       extra: { kind: n.kind, ref: n.ref, med: n.med, day: n.day, time: n.time },
     })) })
     last = sig
   }
   const later = () => { clearTimeout(timer); timer = setTimeout(() => { busy = busy.then(plan).catch(console.error) }, 1500) }
-  const unsub = store.subscribe(s => { state = s; later() })
+  // "Presa" toccato dalla notifica: se l'app si sta aprendo aspetta i dati, così la scorta scala una volta sola
+  const taps = []
+  const flush = () => {
+    if (!state) return
+    for (const x of taps.splice(0)) {
+      const m = state.meds.find(m => m.id === x.med)
+      if (m && !state.medlog.some(l => l.id === x.ref)) store.write(takeOps(m, { id: x.ref, day: x.day, time: x.time }, uid)).catch(console.error)
+    }
+  }
+  const unsub = store.subscribe(s => { state = s; later(); if (taps.length) setTimeout(flush) })
   const subs = [
     LN.addListener('localNotificationActionPerformed', ({ actionId, notification: { extra: x } }) => {
       if (!x) return
-      if (actionId === 'presa') store.write([{ op: 'set', col: 'medlog', id: x.ref, data: { med: x.med, date: x.day, time: x.time, by: uid, at: Date.now() } }]).catch(console.error)
+      if (actionId === 'presa') { taps.push(x); flush() }
       if (actionId === 'letto') store.write([{ op: 'patch', col: 'deadlines', id: x.ref, data: { ['acks.' + uid]: Date.now() } }]).catch(console.error)
     }),
     Native.addListener('resume', later),

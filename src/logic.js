@@ -96,6 +96,30 @@ export const dosesFor = (meds, log, day) => {
     .sort((a, b) => a.time.localeCompare(b.time) || a.med.name.localeCompare(b.med.name))
 }
 
+// Scorta: `left` è quanto resta (assente = non si conta), `per` la quantità per dose, `low` i giorni di anticipo
+const r2 = n => Math.round(n * 100) / 100
+export const num = n => r2(n).toLocaleString('it-IT')
+export const hasStock = m => typeof m?.left === 'number'
+export const takeOps = (m, { id, day, time }, uid, now = Date.now()) => {
+  const q = m.per || 1, data = { med: m.id, date: day, time, by: uid, at: now }
+  return hasStock(m) ? [{ op: 'set', col: 'medlog', id, data: { ...data, q } }, { op: 'inc', col: 'meds', id: m.id, field: 'left', by: -q }] : [{ op: 'set', col: 'medlog', id, data }]
+}
+// Si rimette solo quello che quella conferma aveva tolto
+export const untakeOps = (m, log) => [{ op: 'del', col: 'medlog', id: log.id },
+  ...(log.q && hasStock(m) ? [{ op: 'inc', col: 'meds', id: m.id, field: 'left', by: log.q }] : [])]
+export function stockInfo(m, log, today) {
+  if (!hasStock(m)) return null
+  const left = Math.max(0, r2(m.left)), per = m.per || 1, low = m.low ?? 5, off = m.paused || (m.to && m.to < today)
+  let rest = left, out = null
+  if (!off) for (let i = 0; i < 400 && !out; i++) {
+    const day = addDays(today, i)
+    for (const x of dosesFor([m], log, day)) if (!x.log) { rest = r2(rest - per); if (rest < 0) { out = day; break } }
+  }
+  const days = out ? daysBetween(today, out) : Infinity
+  return { left, days, out, isLow: !off && days <= low,
+    text: left === 0 ? 'Finita' : `${left === 1 ? 'Ne resta' : 'Ne restano'} ${num(left)}` + (off ? '' : !out ? (m.to ? ', bastano fino alla fine della cura' : '') : days === 0 ? ', non bastano per oggi' : days === 1 ? ', bastano solo per oggi' : `, bastano fino al ${fmtDate(addDays(out, -1))}`) }
+}
+
 // ---- Spesa ----
 export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Carne e pesce', 'Dispensa', 'Surgelati', 'Bevande', 'Pulizia casa', 'Igiene', 'Farmacia', 'Altro']
 const WORDS = [
@@ -148,6 +172,12 @@ export function planNotifications({ deadlines, meds, medlog }, uid, now = new Da
     for (const [day, title] of at) out.push({ key: `d_${d.id}_${day}`, at: toDate(day, '09:00'), title, body: what, kind: 'deadline', ref: d.id })
   }
   const dl = out.filter(n => n.at > now).sort((a, b) => a.at - b.at).slice(0, 100)
+  for (const m of meds) {
+    const s = stockInfo(m, medlog, today), low = m.low ?? 5
+    if (!s?.out || (m.notify?.length && !m.notify.includes(uid))) continue
+    for (const [n, title] of [[low, 'Scorta quasi finita'], [1, 'Da domani la scorta non basta']])
+      dl.push({ key: `s_${m.id}_${n}_${s.out}`, at: toDate(addDays(s.out, -n), '10:00'), title, body: `${m.name}: ${n === 1 ? 'ricordati di ricomprarla' : `bastano fino al ${fmtDate(addDays(s.out, -1))}`}`, kind: 'stock', ref: m.id })
+  }
   const ml = []
   for (let i = 0; i < MED_DAYS; i++) {
     const day = addDays(today, i)
@@ -159,5 +189,5 @@ export function planNotifications({ deadlines, meds, medlog }, uid, now = new Da
     }
   }
   // Android accetta al massimo 500 sveglie per app
-  return [...dl, ...ml.filter(n => n.at > now).slice(0, 350)].map(n => ({ ...n, id: hash(n.key) }))
+  return [...dl.filter(n => n.at > now), ...ml.filter(n => n.at > now).slice(0, 350)].map(n => ({ ...n, id: hash(n.key) }))
 }

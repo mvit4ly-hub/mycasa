@@ -63,7 +63,11 @@ service cloud.firestore {
       }
       match /meds/{id} {
         allow read: if isMember(fid);
-        allow write: if full(fid);
+        allow create, delete: if full(fid);
+        // Confermando una dose, chiunque scala la scorta: solo quel numero, e di poco
+        allow update: if full(fid) || (isMember(fid) && changed().hasOnly(['left'])
+          && resource.data.left is number && request.resource.data.left is number
+          && math.abs(request.resource.data.left - resource.data.left) <= 10);
       }
       match /medlog/{id} {
         allow read: if isMember(fid);
