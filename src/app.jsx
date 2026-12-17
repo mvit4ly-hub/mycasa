@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'preact/hooks'
 import { Icon, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
 import { PageScene } from './heads.jsx'
+import { PayArt, ShopArt, MedArt, Mesi } from './cards.jsx'
 import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
@@ -86,22 +87,22 @@ function Oggi({ c }) {
     <div class="over">
     {c.notice?.()}
     <div class="tiles">
-      <button class="t-pay" onClick={() => c.go('scadenze')}><span class="tk"><Icon n="cal" s={20} />Da pagare in 30 giorni</span><strong>{L.euro(sum)}</strong>
+      <button class="t-pay" onClick={() => c.go('scadenze')}><PayArt /><span class="tk"><Icon n="cal" s={20} />Da pagare in 30 giorni</span><strong class={sum >= 1000 ? 'lg' : ''}>{L.euro(sum)}</strong>
         <span>{next ? `${next.due < today ? 'In ritardo' : 'Prossima'}: ${next.title}, ${L.whenLabel(next.due, today).toLowerCase()}` : 'Nessuna scadenza aperta'}</span></button>
-      <button class="t-shop" onClick={() => c.go('spesa')}><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
-      <button class="t-med" onClick={() => c.go('medicine')}><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
+      <button class="t-shop" onClick={() => c.go('spesa')}><ShopArt /><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
+      <button class="t-med" onClick={() => c.go('medicine')}><MedArt /><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
     <Totale c={c} />
     <section class="tint az">
       <h2><Icon n="bell" />Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</h2>
-      {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={d.due < today ? 'late' : ''}>
+      {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={`s-${L.typeOf(d).g}${d.due < today ? ' late' : ''}`}>
         <button class="main" onClick={() => c.open('deadline', d.id)}><span class="ti"><Icon n={L.typeOf(d).icon} /></span><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, today)}{d.amount != null && <>, <b>{L.euro(d.amount)}</b></>}</span></span></button>
         <button class="read-ok" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: Date.now() } }], 'Lettura confermata', [{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: null } }])}><Icon n="check" s={18} />Ho letto</button>
       </li>)}</ul> : <p class="calm box">Tutto letto. I prossimi avvisi compaiono qui.</p>}
     </section>
     {seen.length > 0 && <section class="tint az"><h2><Icon n="cal" />In arrivo<span>{L.euro(seen.reduce((t, d) => t + (d.amount || 0), 0))}</span></h2><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
     {soon && reg}
-    {lows.length > 0 && <section class="tint ar"><h2><Icon n="box" />Scorte in esaurimento</h2><ul class="alerts lows">{lows.map(([m, st]) => <li key={m.id} class={st.days < 1 ? 'late' : ''}>
+    {lows.length > 0 && <section class="tint ar"><h2><Icon n="box" />Scorte in esaurimento</h2><ul class="alerts lows">{lows.map(([m, st]) => <li key={m.id} class={'s-salute' + (st.days < 1 ? ' late' : '')}>
       <button class="main" onClick={() => c.go('medicine')}><span class="ti"><Icon n="box" /></span><span class="tx"><strong>{m.name}</strong><span>{st.text}</span></span></button>
       {inList(c, m) ? <span class="inl"><Icon n="check" s={18} />In lista</span> : c.can.edit && <button class="read-ok" onClick={() => buyMed(c, m)}><Icon n="cart" s={18} />Alla spesa</button>}</li>)}</ul></section>}
     <section class="tint ar">
@@ -134,7 +135,7 @@ function Doses({ c, doses }) {
 // ---------- Scadenze ----------
 const DeadlineRow = ({ d, c }) => {
   const n = L.daysBetween(c.today, d.due)
-  return <li class={d.done ? 'done' : 'scad' + (n < 0 ? ' late' : n <= 7 ? ' soon' : '')}>
+  return <li class={`s-${L.typeOf(d).g} ` + (d.done ? 'done' : 'scad' + (n < 0 ? ' late' : n <= 7 ? ' soon' : ''))}>
     <button class="main" onClick={() => c.open('deadline', d.id)}><span class="ti"><Icon n={L.typeOf(d).icon} /></span>
       <span class="tx"><strong>{d.title}</strong><span>{d.done ? `Fatta il ${L.fmtDate(L.ymd(new Date(d.done)))} da ${c.by(d.doneBy)}` : `${L.whenLabel(d.due, c.today)}, ${L.fmtDate(d.due)}`}</span></span>
       {d.amount != null && <b>{L.euro(d.amount)}</b>}</button></li>
@@ -145,7 +146,7 @@ function Totale({ c }) {
   const mon = (m, month) => L.fmtDate(m + '-01', { month })
   return <section class="tint az"><h2><Icon n="wallet" />Totale spese{tot > 0 && <span class="tot">{L.euro(tot)}<small>nel {year}</small></span>}</h2>
     {top > 0 ? <button class="tobar" onClick={() => c.go('scadenze')} aria-label={`Spesa degli ultimi sei mesi: ${months.map(x => `${mon(x.m, 'long')} ${L.euro(x.sum)}`).join(', ')}. Apri Conti`}>
-      <span class="mbars">{months.map(x => <span class={'mb1' + (x === now ? ' cur' : '')} key={x.m}><b>{x.sum ? Math.round(x.sum).toLocaleString('it-IT') + ' €' : ''}</b><i style={{ height: x.sum / top * 84 + 'px' }} /><span>{mon(x.m, 'short')}</span></span>)}</span>
+      <Mesi top={top} months={months.map(x => ({ ...x, label: mon(x.m, 'short') }))} />
       <span class="cmp">Questo mese <b>{L.euro(now.sum)}</b>{prev.sum > 0 && <small>{/^[ao]/.test(mon(prev.m, 'long')) ? 'Ad' : 'A'} {mon(prev.m, 'long')} {L.euro(prev.sum)}</small>}</span></button>
       : <p class="calm box">Quando segni spese e bollette pagate, qui vedi quanto spendete ogni mese.</p>}
   </section>
@@ -293,7 +294,7 @@ function CarSheet({ c, data: id }) {
 // ---------- Registro (bombola del gas…) ----------
 const ThingRow = ({ c, t }) => {
   const x = L.thingInfo(t, c.s.thinglog, c.today)
-  return <li class={'reg' + (x.soon ? ' soon' : '')}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}{x.count > 0 && <span>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</span>}</span>{x.spent > 0 && <b>{L.euro(x.spent)}</b>}</button></li>
+  return <li class={`reg s-${L.kindOfEntry(t) === 'extra' ? 'altro' : L.kindOfEntry(t)}${x.soon ? ' soon' : ''}`}><button class="main" onClick={() => c.open('thing', t.id)}><span class="ti"><Icon n={t.icon || 'box'} /></span><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}{x.count > 0 && <span>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</span>}</span>{x.spent > 0 && <b>{L.euro(x.spent)}</b>}</button></li>
 }
 const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><span class="ti"><Icon n={L.entryIcon(l.name, l.cat)} /></span>
   <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date, l.date.startsWith(c.today.slice(0, 4)) ? undefined : { day: 'numeric', month: 'long', year: 'numeric' })}, {l.who ? `per ${l.who}` : `da ${c.by(l.by)}`}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
