@@ -4,7 +4,7 @@ import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onA
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, onSnapshot, query, where, writeBatch, setDoc, increment } from 'firebase/firestore'
 import config from './firebase-config.js'
 import { newCode } from './store-demo.js'
-import { ymd, addDays } from './logic.js'
+import { ymd, addDays, levelData } from './logic.js'
 
 const app = initializeApp(config)
 const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
@@ -39,8 +39,8 @@ export const account = {
     needNet()
     const ref = doc(db, 'invites', code), inv = await getDoc(ref)
     if (!inv.exists() || inv.data().expires < Date.now()) throw new Error('invito')
-    const { fid, role } = inv.data(), b = writeBatch(db)
-    b.set(doc(db, 'families', fid, 'members', uid), { name, role, code })
+    const { fid, role, simple = false } = inv.data(), b = writeBatch(db)
+    b.set(doc(db, 'families', fid, 'members', uid), { name, role, simple, code })
     b.set(doc(db, 'users', uid), { familyId: fid })
     b.delete(ref)
     b.delete(doc(db, 'families', fid, 'invites', code))
@@ -101,8 +101,8 @@ export function familyStore(fid, uid, { onOut, onError }) {
     async invite(role) {
       needNet()
       const code = newCode(), expires = Date.now() + WEEK, b = writeBatch(db)
-      b.set(doc(db, 'invites', code), { fid, role, expires })
-      b.set(path('invites', code), { role, expires })
+      b.set(doc(db, 'invites', code), { fid, ...levelData(role), expires })
+      b.set(path('invites', code), { ...levelData(role), expires })
       await b.commit()
       return code
     },

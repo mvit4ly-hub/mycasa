@@ -3,9 +3,13 @@
 export const ROLES = {
   completo: { label: 'Completo', text: 'Inserisce, modifica ed elimina tutto. Gestisce i familiari.' },
   lettura: { label: 'Lettura', text: 'Vede tutto e riceve gli avvisi. Conferma letture e medicine prese, spunta la spesa. Non aggiunge e non modifica.' },
+  semplice: { label: 'Semplice', text: 'Per chi vuole poche cose e grandi: solo le sue medicine, i tasti per chiamare casa e i soccorsi.' },
 }
 // I profili creati col vecchio ruolo "spesa" valgono come lettura
 export const roleOf = r => r === 'completo' ? 'completo' : 'lettura'
+// «Semplice» ha i permessi di Lettura e in più la schermata ridotta: si salva come `simple`
+export const levelOf = m => m?.simple ? 'semplice' : roleOf(m?.role)
+export const levelData = (k, role) => k === 'semplice' ? { role: role || 'lettura', simple: true } : { role: k, simple: false }
 export const can = role => ({ edit: roleOf(role) === 'completo' })
 
 export const GROUPS = { bollette: 'Bollette', auto: 'Auto', casa: 'Casa', altro: 'Altro' }

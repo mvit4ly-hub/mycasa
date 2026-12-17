@@ -1,5 +1,5 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
-import { ymd, addDays, addMonths, CATS } from './logic.js'
+import { ymd, addDays, addMonths, CATS, levelData } from './logic.js'
 const KEY = 'dicasa-demo-10'
 
 export function seed() {
@@ -74,7 +74,7 @@ function browserStore(KEY, seed) {
     write(ops) { for (const o of ops) s = applyOp(s, o); emit(); return Promise.resolve() },
     invite(role) {
       const code = newCode()
-      s = { ...s, family: { ...s.family, invites: [...s.family.invites, { id: code, role }] } }; emit()
+      s = { ...s, family: { ...s.family, invites: [...s.family.invites, { id: code, ...levelData(role) }] } }; emit()
       return Promise.resolve(code)
     },
     revoke(code) { s = { ...s, family: { ...s.family, invites: s.family.invites.filter(i => i.id !== code) } }; emit(); return Promise.resolve() },

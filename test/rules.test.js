@@ -24,7 +24,7 @@ beforeEach(async () => {
 })
 const join = (u, role, del = true) => {
   const d = db(u), b = writeBatch(d)
-  b.set(doc(d, 'families/f/members', u), { name: u, role, code: 'COD' })
+  b.set(doc(d, 'families/f/members', u), { name: u, role, simple: false, code: 'COD' })
   b.set(doc(d, 'users', u), { familyId: 'f' })
   if (del) { b.delete(doc(d, 'invites/COD')); b.delete(doc(d, 'families/f/invites/COD')) }
   return b.commit()
