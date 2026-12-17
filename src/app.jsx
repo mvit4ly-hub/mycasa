@@ -178,47 +178,46 @@ function Speso({ c, back = 0, setBack }) {
   </section>
 }
 function Scadenze({ c }) {
-  const [g, setG] = useState('tutte'), [q, setQ] = useState(''), [back, setBack] = useState(0)
+  const [q, setQ] = useState(''), [back, setBack] = useState(0)
   const { today } = c, f = q.trim().toLowerCase()
-  const list = c.s.deadlines.filter(d => (g === 'tutte' || L.typeOf(d).g === g) && (!f || `${d.title} ${d.ref} ${d.note} ${L.typeOf(d).label}`.toLowerCase().includes(f)))
+  const list = c.s.deadlines.filter(d => (!f || `${d.title} ${d.ref} ${d.note} ${L.typeOf(d).label}`.toLowerCase().includes(f)))
   const open = list.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)), done = list.filter(d => d.done).sort((a, b) => b.done - a.done)
   const groups = [['Scadute', d => d < 0], ['Entro 30 giorni', d => d >= 0 && d <= 30], ['Più avanti', d => d > 30]]
     .map(([t, fn]) => [t, open.filter(d => fn(L.daysBetween(today, d.due)))]).filter(x => x[1].length)
   const every = c.s.deadlines.filter(d => !d.done), late = every.filter(d => d.due < today).length
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
-  const found = f ? L.monthList(c.s, '', g).entries.filter(l => `${l.name} ${l.note || ''} ${l.who || ''}`.toLowerCase().includes(f)) : []
+  const found = f ? L.monthList(c.s, '').entries.filter(l => `${l.name} ${l.note || ''} ${l.who || ''}`.toLowerCase().includes(f)) : []
   return <>
     <Head c={c} k="scadenze" title="Conti e scadenze" sub={sub} />
     <div class="over">
     <div class="tools"><input type="search" placeholder="Cerca bolletta, spesa, targa" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />
-      <div class="quick due">{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={19} />Aggiungi scadenze</button>}<button class="btn prim" onClick={() => c.open('entry', back ? { date: dayIn(c, back) } : undefined)}><Icon n="plus" s={19} />Aggiungi spesa</button></div>
-      <Chips label="Categoria" value={g} onChange={setG} options={[['tutte', 'Tutte'], ...Object.entries(L.GROUPS)]} /></div>
-    {!f && (g === 'tutte' || back > 0) && <Speso c={c} back={back} setBack={setBack} />}
+      <div class="quick due">{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={19} />Aggiungi scadenze</button>}<button class="btn prim" onClick={() => c.open('entry', back ? { date: dayIn(c, back) } : undefined)}><Icon n="plus" s={19} />Aggiungi spesa</button></div></div>
+    {!f && <Speso c={c} back={back} setBack={setBack} />}
     {(back === 0 || f) && groups.map(([t, l]) => <Fold key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')} id={t} force={!!f} head={<><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></>}><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>)}
-    {!f ? <>{back === 0 && !open.length && g === 'tutte' && <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>}
-      <Mese c={c} back={back} g={g} onBack={() => setBack(0)} /></> : <>
+    {!f ? <>{back === 0 && !open.length && <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>}
+      <Mese c={c} back={back} onBack={() => setBack(0)} /></> : <>
       {found.length > 0 && <section class="tint"><h2><Icon n="book" />Spese trovate<span>{found.length}</span></h2><ul class="rows">{found.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
       {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già pagate<span>{done.length}</span></h2><ul class="rows">{done.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
-      {!open.length && !found.length && !done.length && <Empty icon="cal" title="Non trovo niente">Prova un’altra parola o un’altra categoria.</Empty>}</>}
+      {!open.length && !found.length && !done.length && <Empty icon="cal" title="Non trovo niente">Prova un’altra parola.</Empty>}</>}
     </div>
   </>
 }
 // Guardando un mese passato, le nuove spese partono con una data di quel mese (l'ultimo giorno)
 const dayIn = (c, back) => { const [y, m] = c.today.split('-').map(Number); return back ? L.ymd(new Date(y, m - back, 0)) : c.today }
 // Le spese di un mese, solo di quello: le stesse schede con le stesse funzioni in ogni mese
-function Mese({ c, back, g, onBack }) {
-  const [y, m] = c.today.split('-').map(Number), key = L.ymd(new Date(y, m - 1 - back, 1)).slice(0, 7), x = L.monthList(c.s, key, g), mon = t => L.fmtDate(t + '-01', { month: 'long' }), now = back === 0
+function Mese({ c, back, onBack }) {
+  const [y, m] = c.today.split('-').map(Number), key = L.ymd(new Date(y, m - 1 - back, 1)).slice(0, 7), x = L.monthList(c.s, key), mon = t => L.fmtDate(t + '-01', { month: 'long' }), now = back === 0
   const a = t => `${/^[ao]/.test(mon(t)) ? 'ad' : 'a'} ${mon(t)}`, sum = (l, k) => l.reduce((n, e) => n + (e[k] || 0), 0), Tot = ({ n }) => n > 0 && <span class="tot">{L.euro(n)}<small>{a(key)}</small></span>
-  const all = g === 'tutte', day = dayIn(c, back)
+  const day = dayIn(c, back)
   return <>
     {!now && x.open.length > 0 && <Fold class="tint hot" id="sospeso" head={<><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></>}><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
     <Fold class="tint" id="pagate" head={<><Icon n="check" />Scadenze pagate<Tot n={sum(x.paid, 'amount')} /></>}>{x.paid.length ? <ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul> : <p class="calm">Niente di pagato {a(key)}.</p>}</Fold>
-    {['tutte', 'casa', 'altro'].includes(g) && <Fold class="tint" id="registro" head={<><Icon n="book" />Spese generali<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
+    <Fold class="tint" id="registro" head={<><Icon n="book" />Spese generali<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
       {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}
-      {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}.</p>}</Fold>}
-    {(all || g === 'auto') && <Autos c={c} month={key} at={a(key)} day={day} />}
-    {(all || g === 'altro') && <Fold class="tint" id="mediche" head={<><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></>}>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
-      <div class="mb"><button class="btn" onClick={() => c.open('health', key.slice(0, 4))}><Icon n="users" s={18} />Riepilogo per persona</button></div></Fold>}
+      {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}.</p>}</Fold>
+    <Autos c={c} month={key} at={a(key)} day={day} />
+    <Fold class="tint" id="mediche" head={<><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></>}>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
+      <div class="mb"><button class="btn" onClick={() => c.open('health', key.slice(0, 4))}><Icon n="users" s={18} />Riepilogo per persona</button></div></Fold>
     {!now && <div class="torna"><button class="btn" onClick={onBack}>Torna {a(c.today.slice(0, 7))}</button></div>}</>
 }
 // ---------- Auto e carburante ----------
