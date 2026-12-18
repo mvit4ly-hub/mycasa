@@ -49,7 +49,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length, famiglia: L.choresFor(s.chores, s.members, uid, c.today).length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, chore: ChoreSheet, editChore: EditChore, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute, note: NoteSheet, editNote: EditNote }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, newItem: NewItem, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, chore: ChoreSheet, editChore: EditChore, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute, note: NoteSheet, editNote: EditNote }[sheet.kind]
   if (me.simple) return <div class="app is-simple"><div class="shell"><Simple c={c} toggle={x => toggleDose(c, x)} /></div>
     <div class="toasts" role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div></div>
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
@@ -565,6 +565,8 @@ function Spesa({ c }) {
   const patch = (i, data, msg) => c.write([{ op: 'patch', col: 'shopping', id: i.id, data }], msg)
   const add = e => {
     e.preventDefault()
+    // A campo vuoto il pulsante apre la scheda di un prodotto nuovo
+    if (!text.trim()) return c.open('newItem')
     const ops = [], dup = [], now = Date.now(), seen = []
     for (const raw of L.splitItems(text)) {
       const { name, qty } = L.parseItem(raw), ex = s.shopping.find(i => L.sameItem(i.name, name))
@@ -589,7 +591,7 @@ function Spesa({ c }) {
         : !fresh && total > 0 && <button class="add" aria-label="Vado io a fare la spesa" onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" s={20} />Vado io</button>}
     </Head>
     <div class="over">
-    {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
+    {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim"><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <ListaBtn c={c} k="spesa" figs={['🍎', '🥖', '🥛', '🧀']} />}
     {SHOPS.map(([k, icon, title, vuoto]) => {
@@ -687,6 +689,21 @@ function OtherSheet({ c }) {
     <fieldset><legend>Dove</legend><Chips label="Dove" value={cat} onChange={cat => up({ cat })} options={L.ELSEWHERE.map(k => [k, k === 'Altri negozi' ? 'Altro negozio' : k])} /></fieldset>
     <div class="two"><Field label="Quantità">{f => <input id={f} placeholder="Facoltativo" value={v.qty} maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field><Field label="Nota">{f => <input id={f} placeholder="Misura, modello" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field></div>
     <button class="btn prim wide">Aggiungi alla lista</button></form></Sheet>
+}
+function NewItem({ c }) {
+  const [v, set] = useKeep(c.slot + '.nuovo', { name: '', qty: '', note: '', cat: '' }), [err, setErr] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }, cat = v.cat || L.guessCat(v.name)
+  const save = e => {
+    e.preventDefault(); const name = v.name.trim().replace(/^./, x => x.toUpperCase()); if (!name) return setErr('Scrivi che cosa serve.')
+    const old = c.s.shopping.find(i => L.sameItem(i.name, name)), id = old?.id || newId()
+    if (old && old.status !== 'dispensa') return setErr('È già nella lista della spesa.')
+    setFold(L.shopFold(cat), true); c.close()
+    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now() } }], `${name}: nella spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+  }
+  return <Sheet title="Nuovo prodotto" onClose={c.close}><form onSubmit={save} noValidate>
+    <div class="two"><Field label="Prodotto" error={err}>{f => <input id={f} data-focus value={v.name} placeholder="Pane, mele" maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field><Field label="Quantità">{f => <input id={f} value={v.qty} placeholder="2, 500 g" maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field></div>
+    <Field label="Reparto">{f => <select id={f} value={cat} onChange={e => up({ cat: e.target.value })}>{L.CATS.map(x => <option key={x}>{x}</option>)}</select>}</Field>
+    <Field label="Nota">{f => <input id={f} value={v.note} placeholder="Marca, formato, alternativa" maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
+    <button class="btn prim wide">Aggiungi alla spesa</button></form></Sheet>
 }
 function ItemSheet({ c, data: id }) {
   const i = c.s.shopping.find(x => x.id === id), [v, set] = useKeep(c.slot + '.form', i || {}), up = p => set({ ...v, ...p })
