@@ -562,3 +562,6 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-height:1.4;resize:vertical;min-height:170px}textarea.carta::placeholder{color:#5a5d70}.tinte.sei{grid-template-columns:repeat(6,1fr)}.tinte.sei button{color:#23263a;border:1px solid rgb(0 0 0/.12)}
 .s-nota{white-space:pre-line;display:block}@container (min-width:560px){.fogli{columns:3}}
 .azioni-nota{display:grid;gap:8px;margin-top:12px}.azioni-nota .btn{width:100%}
+
+/* La pagina sta già in mezzo alle barre del telefono: niente spazio doppio (bordi.js) */
+[data-dentro] body{--safe-area-inset-top:0px;--safe-area-inset-bottom:0px}

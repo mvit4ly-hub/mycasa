@@ -278,3 +278,10 @@ test('lista medicine', () => {
   for (const x of l) assert.equal(L.guessMedCat(x.name), x.cat, x.name)
   assert.equal(L.guessCat('Paracetamolo'), 'Farmacia'); assert.equal(L.guessMedCat('Sciroppo tosse bambini'), 'Bambini'); assert.equal(L.missingOf([], l).length, l.length); assert.equal(L.guessMedCat('Pippo'), 'Altre medicine'); assert.deepEqual(L.usualMedsOf({ usualMeds: [] }), [])
 })
+
+test('spazio per le barre del telefono', async () => {
+  const { giaDentro } = await import('../src/bordi.js')
+  assert.equal(giaDentro(825, 754, 71), true) // Redmi: pagina già in mezzo alle barre
+  assert.equal(giaDentro(915, 915, 48), false) // pagina a tutto schermo
+  assert.equal(giaDentro(825, 754, 0), false); assert.equal(giaDentro(915, 890, 72), false)
+})
