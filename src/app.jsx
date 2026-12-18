@@ -585,7 +585,7 @@ function Spesa({ c }) {
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
-    {c.can.edit && <div class="usual"><button class="btn" onClick={() => c.open('usual')}><Icon n="list" s={20} />Scegli dalla lista predefinita</button></div>}
+    {c.can.edit && <div class="usual"><button onClick={() => c.open('usual')}><span class="u-ic"><Icon n="list" s={22} /></span><strong>Lista prodotti</strong><span class="u-fig" aria-hidden="true">{['🍎', '🥖', '🥛', '🧀'].map(x => <i key={x}>{x}</i>)}</span><Icon n="next" s={20} /></button></div>}
     {SHOPS.map(([k, icon, title, vuoto]) => {
       const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = k === 'altri' && c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
@@ -619,8 +619,8 @@ function UsualSheet({ c }) {
     <Field label="Prodotto" error={form.err}>{id => <input id={id} value={form.name} maxLength={60} onInput={e => setForm({ ...form, name: e.target.value, err: '' })} />}</Field>
     <Field label="Reparto">{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{L.CATS.map(x => <option key={x}>{x}</option>)}</select>}</Field>
     <button class="btn prim wide">Salva</button>
-    <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was} tolto dalla lista predefinita`); setForm(null) }}>Togli dalla lista predefinita</button></form></Sheet>
-  return <Sheet title="Lista predefinita" onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : <button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : `Aggiungi ${picked.length === 1 ? '1 prodotto' : picked.length + ' prodotti'}`}</button>}>
+    <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was} tolto dalla lista prodotti`); setForm(null) }}>Togli dalla lista prodotti</button></form></Sheet>
+  return <Sheet title="Lista prodotti" onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : <button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : `Aggiungi ${picked.length === 1 ? '1 prodotto' : picked.length + ' prodotti'}`}</button>}>
     <div class="ust"><input type="search" aria-label="Cerca o aggiungi un prodotto" placeholder="Cerca o aggiungi" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon n="edit" s={18} />{edit ? 'Fatto' : 'Modifica'}</button></div>
     {!edit && <p class="hint">Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.</p>}
     {edit && <p class="hint">Tocca un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo qui sopra.</p>}

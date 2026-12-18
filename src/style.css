@@ -426,7 +426,7 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 .over>.moving{position:relative;z-index:6;box-shadow:0 14px 34px rgb(10 16 50/.32);outline:2px solid light-dark(#2848c4,#8ea5ff)}
 
 /* Lista predefinita della spesa */
-.usual{padding:12px 18px 0}.usual .btn{width:100%;min-height:50px;gap:8px}
+.usual{padding:12px 18px 0}
 .ust{display:flex;gap:8px}.ust input{flex:1;min-width:0;border-radius:22px;padding-inline:16px}.ust .btn{flex:none;gap:6px;border-radius:22px;padding:0 14px}.ust+.hint{margin-top:10px}.ust~.btn.wide{margin-top:12px}
 
 .usl{position:static;margin:0 0 6px;padding:0!important;background:none;border-radius:0}.usl>[data-fold]{margin:12px 0 0!important;padding:13px 12px!important}.usl .shut{padding-bottom:13px!important}.usl>.moving{position:relative}
@@ -540,3 +540,10 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 .muove .tinta{animation:tinta 1s both}@keyframes tinta{from{opacity:0}}.muove .tinta.prima{animation:tinta 1s reverse both}.muove .hi{animation:tinta .6s both}
 @media(prefers-reduced-motion:reduce){.muove .mondo{animation-duration:.01s}}
 .montagne{opacity:1;fill:color-mix(in srgb,var(--f) 34%,#8fbdf2)}.sera .montagne{fill:color-mix(in srgb,var(--f) 62%,#b5678c)}.notte .montagne{fill:color-mix(in srgb,var(--f) 70%,#4a5fb8)}.w-neve:is(.mattina,.giorno) .montagne{fill:#b9cbe8;opacity:1}
+
+/* Lista prodotti: pulsante con le figurine che saltellano una alla volta */
+.usual button{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:8px 12px 8px 10px;border-radius:20px;color:#fff;text-align:left;background:linear-gradient(100deg,#2440b4,#3f63ea 70%,#5b82ff);box-shadow:0 5px 14px rgb(36 64 180/.28);transition:transform .12s}.usual button:active{transform:scale(.98)}
+.usual strong{flex:1;font:700 18px/1.15 Familjen,sans-serif}.usual button svg{color:#fff;flex:none}.u-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:rgb(255 255 255/.18)}
+.u-fig{display:flex}.u-fig i{display:grid;place-items:center;width:36px;height:36px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgb(10 20 70/.3);font-style:normal;font-size:20px;line-height:1;animation:u-salta 5s ease-in-out infinite}.u-fig i:nth-child(2){animation-delay:.25s}.u-fig i:nth-child(3){animation-delay:.5s}.u-fig i:nth-child(4){animation-delay:.75s}@keyframes u-salta{0%,12%,100%{transform:none}6%{transform:translateY(-6px) rotate(-8deg)}}
+.usual strong{white-space:nowrap}.u-fig i{width:34px;height:34px;margin-left:-10px}.u-fig i:first-child{margin-left:0}
+@container (max-width:430px){.u-fig i:nth-child(4){display:none}}@container (max-width:345px){.usual button{gap:8px}.usual strong{font-size:17px}.u-fig i:nth-child(3){display:none}}
