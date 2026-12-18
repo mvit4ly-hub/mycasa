@@ -101,6 +101,11 @@ service cloud.firestore {
         allow read: if isMember(fid);
         allow write: if full(fid);
       }
+      // Carte fedeltà
+      match /cards/{id} {
+        allow read: if isMember(fid);
+        allow write: if full(fid);
+      }
       // Faccende: tutti possono segnarle fatte; nome, giorni e turni li decide chi ha accesso completo
       match /chores/{id} {
         allow read: if isMember(fid);

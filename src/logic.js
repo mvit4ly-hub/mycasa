@@ -3,7 +3,7 @@ import { agendaOf, evTitle, evAge, myEvents, planAgenda, choresFor, limitInfo, d
 export * from './agenda.js'
 
 // Elenchi salvati: aggiungendone uno qui, tutti gli archivi lo leggono
-export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores']
+export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores', 'cards']
 export const blank = () => ({ family: null, shopper: null, ...Object.fromEntries(LISTS.map(k => [k, []])) })
 
 export const ROLES = {
@@ -411,6 +411,7 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
   if (page === 'spesa') {
     const who = s.shopper && s.shopper.by !== uid && s.members.find(m => m.id === s.shopper.by)?.name
     if (cart.length && !miss.length) add('Preso tutto? Chiudi la spesa!', 'close')
+    if (cart.length && s.cards?.length) add(s.cards.length === 1 ? `Alla cassa ricordati la carta ${s.cards[0].name}` : 'Alla cassa ricordati la carta fedeltà!', s.cards.length === 1 ? 'card' : null, s.cards[0].id)
     if (who && miss.length) add(`${who} fa la spesa: manca qualcosa?`)
     if (pharm.length) add(pharm.length === 1 ? `In farmacia: ${pharm[0].name}` : `In farmacia ci sono ${pharm.length} cose da prendere`)
     if (miss.length) add(miss.length === 1 ? `Manca solo: ${miss[0].name}` : `Mancano ${miss.length} cose da comprare`)

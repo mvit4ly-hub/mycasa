@@ -20,8 +20,10 @@
     "@capacitor/local-notifications": "^8.3.1",
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource-variable/figtree": "^5.3.1",
+    "bwip-js": "^4.11.4",
     "firebase": "^13.5.1",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.1",

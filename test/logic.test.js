@@ -243,3 +243,7 @@ test('limite di spesa', () => {
   assert.deepEqual([50, 80, 100, 100.5].map(p => L.limitInfo(s(p), '2026-12').state), ['ok', 'near', 'near', 'over'])
   assert.equal(L.limitInfo(s(50), '2026-12').left, 50); assert.equal(L.limitInfo(s(50), '2026-12').due, 20); assert.equal(L.limitInfo({ ...s(1), family: {} }, '2026-12'), null)
 })
+test('carte fedeltà: tipo di codice e numero', async () => {
+  const C = await import('../src/codes.js')
+  assert.equal(C.guessFormat('8001234567897'), 'EAN13'); assert.equal(C.guessFormat('8001234567895'), 'Code128'); assert.equal(C.cleanCode(' 800 1234-567897 '), '8001234567897'); assert.equal(C.cleanCode('AB-12'), 'AB-12'); assert.equal(C.showCode('8001234567897'), '8 001234 567897')
+})

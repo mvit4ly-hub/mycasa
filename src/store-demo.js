@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS, levelData, blank, toDate } from './logic.js'
-const KEY = 'dicasa-demo-11'
+const KEY = 'dicasa-demo-12'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -44,6 +44,7 @@ export function seed() {
       { id: 'padel', kind: 'sport', title: 'Padel', date: D(-12), time: '19:00', who: 'Luca', place: 'Centro sportivo', note: '', remind: 60, repeat: 'w' },
       { id: 'neve', kind: 'viaggio', title: 'Weekend in montagna', date: D(16), to: D(18), time: '', who: '', place: '', note: '', remind: 2880, repeat: '' },
     ].map(e => ({ notify: [], skip: [], to: '', by: 'marta', at: now, ...e })),
+    cards: [['sup', 'Supermercato', '8001234567897', 'EAN13', 'verde', ''], ['far', 'Farmacia', 'FA20418833', 'Code128', 'rosso', 'Marta'], ['bri', 'Fai da te', '2900417755', 'ITF', 'arancio', 'Luca']].map(([id, name, num, format, color, who]) => ({ id, name, num, format, color, who, note: '', by: 'marta', at: now })),
     chores: [
       ['spazz', 'Spazzatura', { days: [toDate(t).getDay(), toDate(D(3)).getDay()], due: t, time: '20:30' }, 'marta', [['luca', 4]]],
       ['lava', 'Lavatrice', { every: 3, due: t }, '', [['marta', 3], ['marta', 6]]],
