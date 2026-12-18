@@ -479,10 +479,10 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 :is(.mattina,.giorno).w-neve{background:linear-gradient(#5f7fb4 34%,#dbe7f6);--f:#dbe6f7;--n:#f3f8ff}.sera.w-neve{background:linear-gradient(#3a3679 34%,#c99fb4);--f:#b9b4dd;--n:#dcdaf2}.notte.w-neve{background:linear-gradient(#161f4e 34%,#4a5b98);--f:#8797cc;--n:#bac6ec}
 .w-man{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.6s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.w-foglie{display:none}.w-lampo{opacity:1}}
-.sky:not(.pagina) :is(.hi h1,.nm){font-size:clamp(21px,6.9cqw,34px)}.sky:not(.pagina) .hi h1{white-space:nowrap}
+.sky:not(.pagina) .hi h1{white-space:nowrap}
 :is(.mattina,.giorno).w-nebbia{background:linear-gradient(#5f6e88 34%,#cdd4dd)}
 /* Fiocchi sparsi, non in fila */
 .w-neve .fall{inset:-190px 0 0;background:radial-gradient(circle at 12% 20%,#fff 2.4px,transparent 3px) 0 0/83px 95px,radial-gradient(circle at 70% 60%,#fff 1.8px,transparent 2.4px) 0 0/61px 95px,radial-gradient(circle at 40% 85%,rgb(255 255 255/.8) 1.4px,transparent 2px) 0 0/47px 63.333px,radial-gradient(circle at 85% 10%,rgb(255 255 255/.85) 2px,transparent 2.6px) 0 0/109px 190px;animation:w-fiocchi 9s linear infinite}@keyframes w-fiocchi{to{transform:translate(0,190px)}}
 /* Saluto della home e titoli delle pagine: carattere tondo ma pulito */
 @font-face{font-family:Fredoka;src:url('@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2') format('woff2');font-weight:300 700;font-display:swap}
-.sky :is(.hi h1,.nm){font-family:Fredoka,Familjen,sans-serif;font-weight:600;line-height:1.15}.sky:not(.pagina) :is(.hi h1,.nm){font-size:clamp(21px,7.1cqw,36px)}.sky:not(.pagina) .nm{padding-bottom:3px}.pagina .hi h1{font-size:clamp(24px,7.9cqw,36px)}
+.sky :is(.hi h1,.nm){font-family:Fredoka,Familjen,sans-serif;font-weight:600;line-height:1.15}.sky :is(.hi h1,.nm){font-size:clamp(22px,7.7cqw,36px)}.sky:not(.pagina) .nm{padding-bottom:3px}.sky:not(.pagina) .hd{gap:6px}.hi .wx:not(.add){padding:0 11px 0 8px;gap:5px}.wx b{font-size:19px}
