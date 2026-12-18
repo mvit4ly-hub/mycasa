@@ -247,3 +247,10 @@ test('carte fedeltà: tipo di codice e numero', async () => {
   const C = await import('../src/codes.js')
   assert.equal(C.guessFormat('8001234567897'), 'EAN13'); assert.equal(C.guessFormat('8001234567895'), 'Code128'); assert.equal(C.cleanCode(' 800 1234-567897 '), '8001234567897'); assert.equal(C.cleanCode('AB-12'), 'AB-12'); assert.equal(C.showCode('8001234567897'), '8 001234 567897')
 })
+test('altri negozi: ferramenta e ricambi', () => {
+  const g = n => [n, L.guessCat(n)]
+  for (const n of ['Viti da legno', 'Silicone', 'Carta vetrata', 'Guarnizioni']) assert.deepEqual(g(n), [n, 'Ferramenta'])
+  for (const n of ['Olio motore', 'Tergicristalli', 'Batteria auto', 'Filtro olio']) assert.deepEqual(g(n), [n, 'Ricambi auto'])
+  for (const [n, c] of [['Olio', 'Dispensa'], ['Vitello', 'Altro'], ['Vino', 'Bevande'], ['Carta igienica', 'Igiene'], ['Dado', 'Dispensa']]) assert.equal(L.guessCat(n), c, n)
+  assert.equal(L.shopFold('Ferramenta'), 'altri'); assert.equal(L.shopFold('Altro'), 'negozio'); assert.equal(L.shopFold('Farmacia'), 'farmacia')
+})

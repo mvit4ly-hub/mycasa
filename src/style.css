@@ -457,3 +457,4 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 .own{margin-top:12px;font-weight:600}.ed{margin-top:16px}
 .foto{display:grid;gap:8px}.foto label{position:relative;cursor:pointer}.foto input{position:absolute;inset:0;opacity:0;min-height:0;width:100%;height:100%;cursor:pointer}.foto label:focus-within{outline:3px solid var(--act);outline-offset:2px}
 .tinte{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.tinte button{aspect-ratio:1;max-height:48px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.over .incart>.btn:not(.prim){background:light-dark(#fff,var(--t2));border-color:transparent}

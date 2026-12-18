@@ -263,18 +263,26 @@ export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow
 }
 
 // ---- Spesa ----
-export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Carne e pesce', 'Dispensa', 'Surgelati', 'Bevande', 'Pulizia casa', 'Igiene', 'Farmacia', 'Altro']
+export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Carne e pesce', 'Dispensa', 'Surgelati', 'Bevande', 'Pulizia casa', 'Igiene', 'Farmacia', 'Ferramenta', 'Ricambi auto', 'Altri negozi', 'Altro']
+// Reparti che non si trovano al supermercato: nella spesa hanno una tabella loro
+export const ELSEWHERE = ['Ferramenta', 'Ricambi auto', 'Altri negozi']
+export const shopFold = cat => cat === 'Farmacia' ? 'farmacia' : ELSEWHERE.includes(cat) ? 'altri' : 'negozio'
+const SHOP_WORDS = [
+  ['Ricambi auto', /olio (del |per il )?motore|tergicrist|antigelo|liquido (lavavetri|(dei )?freni|radiatore)|candel[ae] (dell.)?auto|batteria (dell.)?auto|pastiglie (dei )?freni|adblue|pneumatic|gomme (auto|invernali|estive)|filtro (dell.|del )?(olio|aria|abitacolo|gasolio)|catene (da )?neve|ricambi/i],
+  ['Ferramenta', /\bvit[ei]\b|chiod[oi]\b|tassell|bullon|trapan|martell|cacciavit|brugol|silicone|vernic|pittura|pennell|carta ?vetr|nastro isolante|lucchett|prolunga|serratur|cernier|guarnizion|rubinett|stucco|fascett|interruttor|ferrament/i],
+]
 // Lista predefinita di partenza: ogni famiglia poi la cambia come vuole (si salva in family.usual)
 export const STAPLES = Object.entries({
   'Frutta e verdura': 'Mele,Banane,Arance,Limoni,Insalata,Pomodori,Zucchine,Carote,Patate,Cipolle,Aglio',
   'Pane e forno': 'Pane,Fette biscottate,Cracker', 'Latte e uova': 'Latte,Uova,Yogurt,Burro,Mozzarella,Parmigiano',
   'Carne e pesce': 'Petto di pollo,Macinato,Prosciutto,Tonno,Pesce', Dispensa: 'Pasta,Riso,Farina,Zucchero,Sale,Olio,Passata,Legumi,Caffè,Biscotti',
   Surgelati: 'Verdure surgelate,Bastoncini di pesce', Bevande: 'Acqua,Succo di frutta', 'Pulizia casa': 'Detersivo piatti,Detersivo lavatrice,Sacchetti spazzatura,Scottex',
-  Igiene: 'Carta igienica,Sapone,Shampoo,Dentifricio',
+  Igiene: 'Carta igienica,Sapone,Shampoo,Dentifricio', Ferramenta: 'Viti,Tasselli,Silicone,Nastro isolante', 'Ricambi auto': 'Olio motore,Tergicristalli,Liquido lavavetri',
 }).flatMap(([cat, l]) => l.split(',').map(name => ({ name, cat })))
 // Figurine: prima per nome del prodotto, altrimenti quella del reparto
-export const CAT_EMOJI = { 'Frutta e verdura': '🥬', 'Pane e forno': '🥖', 'Latte e uova': '🥛', 'Carne e pesce': '🥩', Dispensa: '🍝', Surgelati: '🧊', Bevande: '🥤', 'Pulizia casa': '🧽', Igiene: '🧴', Farmacia: '💊', Altro: '🛒' }
+export const CAT_EMOJI = { 'Frutta e verdura': '🥬', 'Pane e forno': '🥖', 'Latte e uova': '🥛', 'Carne e pesce': '🥩', Dispensa: '🍝', Surgelati: '🧊', Bevande: '🥤', 'Pulizia casa': '🧽', Igiene: '🧴', Farmacia: '💊', Ferramenta: '🔩', 'Ricambi auto': '🚗', 'Altri negozi': '🏬', Altro: '🛒' }
 const EMOJI = [
+  [/\bvit[ei]\b|tassell|chiod|bullon/, '🔩'], [/silicone/, '🧴'], [/nastro/, '🩹'],  [/olio (del |per il )?motore/, '🛢️'], [/tergicrist|liquido lavavetri/, '🚗'], [/martell/, '🔨'], [/trapan|cacciavit|brugol/, '🪛'], [/vernic|pittura|pennell/, '🖌️'], [/lucchett|serratur/, '🔒'], [/chiave/, '🔑'],
   [/surgelat/, '🧊'], [/bastoncin/, '🐟'], [/gelat/, '🍦'], [/\bmel[ae]\b/, '🍎'], [/banan/, '🍌'], [/aranc|mandarin|clementin/, '🍊'], [/limon/, '🍋'], [/insalata|lattuga|rucola|spinac/, '🥬'], [/pomodor|passata|pelati/, '🍅'], [/zucchin|cetriol/, '🥒'], [/carot/, '🥕'], [/patat/, '🥔'], [/cipoll/, '🧅'], [/\baglio/, '🧄'],
   [/\bper[ae]\b/, '🍐'], [/\buva\b/, '🍇'], [/fragol/, '🍓'], [/kiwi/, '🥝'], [/pesch[ae]|albicocc/, '🍑'], [/anguri|cocomer/, '🍉'], [/melone/, '🍈'], [/ananas/, '🍍'], [/ciliegi/, '🍒'], [/peperon/, '🫑'], [/melanzan/, '🍆'], [/broccol|cavol/, '🥦'], [/fungh/, '🍄'], [/mais/, '🌽'], [/avocado/, '🥑'], [/basilic|prezzemol/, '🌿'],
   [/fette biscott/, '🍞'], [/cracker|grissin/, '🥨'], [/cornett|brioche/, '🥐'], [/pizza|focacc/, '🍕'], [/panetton|pandoro|torta/, '🍰'], [/\bpan[ei]/, '🥖'], [/latte\b/, '🥛'], [/uov[ao]/, '🥚'], [/yogurt/, '🍶'], [/burro|margarin/, '🧈'], [/mozzarell|parmigian|formagg|ricott|grana|pecorin|stracchin|mascarpon/, '🧀'],
@@ -299,6 +307,8 @@ const WORDS = [
 ].map(([c, w]) => [c, w.split(' ')])
 const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ')
 export const guessCat = name => {
+  const shop = SHOP_WORDS.find(([, re]) => re.test(name))
+  if (shop) return shop[0]
   const ws = norm(name).split(/[\s']+/)
   // Conta la prima parola riconosciuta: "passata di pomodoro" → Dispensa
   for (const w of ws) for (const [c, list] of WORDS)
