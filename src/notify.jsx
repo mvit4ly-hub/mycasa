@@ -22,6 +22,7 @@ let channels
 const setup = () => channels ??= (async () => {
   await LN.createChannel({ id: 'medicine', name: 'Medicine', importance: 5, visibility: 0, vibration: true })
   await LN.createChannel({ id: 'scadenze', name: 'Scadenze', importance: 4, visibility: 0 })
+  await LN.createChannel({ id: 'agenda', name: 'Agenda e faccende', importance: 4, visibility: 0 })
   await LN.registerActionTypes({ types: [{ id: 'med', actions: [{ id: 'presa', title: 'Presa' }] }, { id: 'deadline', actions: [{ id: 'letto', title: 'Ho letto' }] }] })
 })()
 
@@ -37,8 +38,8 @@ export function start(store, uid, back) {
     await setup(); await clear(false)
     if (!on) return
     if (list.length) await LN.schedule({ notifications: list.map(n => ({
-      id: n.id, title: n.title, body: n.body, channelId: n.kind === 'med' ? 'medicine' : 'scadenze',
-      ...(n.kind === 'stock' ? {} : { actionTypeId: n.kind }), schedule: { at: n.at, allowWhileIdle: true }, isExactNotification: n.kind === 'med',
+      id: n.id, title: n.title, body: n.body, channelId: { med: 'medicine', agenda: 'agenda' }[n.kind] || 'scadenze',
+      ...(['med', 'deadline'].includes(n.kind) ? { actionTypeId: n.kind } : {}), schedule: { at: n.at, allowWhileIdle: true }, isExactNotification: n.kind === 'med' || n.kind === 'agenda',
       extra: { kind: n.kind, ref: n.ref, med: n.med, day: n.day, time: n.time },
     })) })
     last = sig

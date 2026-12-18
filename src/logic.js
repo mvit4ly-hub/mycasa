@@ -1,4 +1,10 @@
 // Regole dell'app senza interfaccia: date, ricorrenze, spesa, notifiche.
+import { agendaOf, evTitle, evAge, myEvents, planAgenda, choresFor, limitInfo, dayLabel } from './agenda.js'
+export * from './agenda.js'
+
+// Elenchi salvati: aggiungendone uno qui, tutti gli archivi lo leggono
+export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores']
+export const blank = () => ({ family: null, shopper: null, ...Object.fromEntries(LISTS.map(k => [k, []])) })
 
 export const ROLES = {
   completo: { label: 'Completo', text: 'Inserisce, modifica ed elimina tutto. Gestisce i familiari.' },
@@ -106,7 +112,7 @@ export const myDoses = (doses, members, me) => doses.filter(x => isMine(x.med, m
 // Sul telefono con la versione semplice suonano tutte e solo le proprie medicine: niente scadenze, scorte o dosi degli altri
 export const alertsFor = (state, uid) => {
   const me = state.members?.find(m => m.id === uid)
-  return !me?.simple ? state : { ...state, deadlines: [], things: [], meds: state.meds.filter(m => isMine(m, state.members, me)).map(({ left, ...m }) => ({ ...m, notify: [] })) }
+  return !me?.simple ? state : { ...state, deadlines: [], things: [], chores: [], events: myEvents(state.events, me), meds: state.meds.filter(m => isMine(m, state.members, me)).map(({ left, ...m }) => ({ ...m, notify: [] })) }
 }
 // ok: presa; late: passata da un'ora; ora: da un'ora prima; dopo: più tardi
 export const doseState = (x, hm) => { const min = t => t.slice(0, 2) * 60 + +t.slice(3), d = min(hm) - min(x.time); return x.log ? 'ok' : d > 60 ? 'late' : d >= -60 ? 'ora' : 'dopo' }
@@ -164,7 +170,7 @@ export const entryIcon = (name, cat) => { const k = KINDS[cat] ? cat : guessKind
 export const singles = (log, q = '') => log.filter(l => !l.thing && (!q || `${l.name} ${l.note || ''}`.toLowerCase().includes(q))).sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at)
 // ---- Spese mediche: per chi e riepilogo dell'anno ----
 export const sameWho = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase()
-export const peopleOf = s => [...s.members.map(m => m.name), ...s.meds.map(m => m.who), ...s.thinglog.map(l => l.who)].map(n => (n || '').trim()).filter((n, i, a) => n && a.findIndex(x => sameWho(x, n)) === i)
+export const peopleOf = s => [...s.members.map(m => m.name), ...s.meds.map(m => m.who), ...s.thinglog.map(l => l.who), ...(s.events || []).map(e => e.who)].map(n => (n || '').trim()).filter((n, i, a) => n && a.findIndex(x => sameWho(x, n)) === i)
 export function healthYear({ things = [], thinglog }, year) {
   const byId = new Map(things.map(t => [t.id, t]))
   const all = thinglog.filter(l => l.price > 0 && kindOfEntry(byId.get(l.thing) || l) === 'salute').map(l => ({ ...l, name: byId.get(l.thing)?.name || l.name }))
@@ -238,16 +244,20 @@ export function monthList({ deadlines, fuel, thinglog, things = [] }, month, g =
 }
 
 // ---- Cosa dice il cagnolino ---- dal più importante; [testo, sezione da aprire]
-export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me }) {
+export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me, events = [], chores = [], limit }) {
   const out = []
   const late = doses.filter(x => !x.log && x.time < hm), mine = late.filter(x => !x.med.who || sameItem(x.med.who, me)), other = late.find(x => !mine.includes(x))
   if (mine.length) out.push([mine.length === 1 ? `Devi prendere: ${mine[0].med.name}!` : `Hai ${mine.length} medicine da prendere!`, 'medicine'])
   if (other) out.push([`${other.med.who} ha preso la medicina?`, 'medicine'])
   if (overdue.length) out.push([overdue.length === 1 ? `${overdue[0].title}: è scaduta!` : `Ci sono ${overdue.length} cose scadute!`, 'scadenze'])
+  for (const { e, date } of events.slice(0, 2)) out.push([e.kind === 'compleanno' ? `Oggi è il ${evTitle(e).toLowerCase().startsWith('compleanno') ? 'c' + evTitle(e).slice(1) : evTitle(e)}${evAge(e, date) > 0 ? `: ${evAge(e, date)} anni` : ''}. Auguri!` : `Oggi${e.time ? ` alle ${e.time}` : ''}: ${evTitle(e)}${e.who && !sameItem(e.who, me) ? ` per ${e.who}` : ''}`, 'agenda'])
+  if (limit?.state === 'over') out.push([`Avete superato il limite del mese di ${euro(-limit.left)}`, 'scadenze'])
   if (alerts.length) out.push([alerts.length === 1 ? 'C’è un avviso da leggere' : `Ci sono ${alerts.length} avvisi da leggere`, 'oggi'])
   if (snow) out.push(['Nevica! Copriti bene', 'meteo']); else if (rain >= 50 && hour < 20) out.push(['Oggi prendi l’ombrello!', 'meteo'])
   if (lows.length) out.push([`Sta finendo: ${lows[0].name}`, 'medicine'])
   if (things.length) out.push([isService(things[0]) ? `È quasi ora: ${things[0].name}` : `Sta per finire: ${things[0].name}?`, 'scadenze'])
+  if (chores.length) out.push([chores.length === 1 ? `Da fare oggi: ${chores[0].name}` : `Hai ${chores.length} faccende da fare`, 'faccende'])
+  if (limit?.state === 'near') out.push([`Attenzione: restano ${euro(limit.left)} per questo mese`, 'scadenze'])
   if (miss) out.push([miss === 1 ? 'Manca una cosa da comprare' : `Mancano ${miss} cose da comprare`, 'spesa'])
   return out.length ? out : [[hour >= 21 || hour < 5 ? 'Tutto a posto, buonanotte!' : 'Tutto a posto, bau!', 'oggi']]
 }
@@ -366,7 +376,7 @@ export function planNotifications(state, uid, now = new Date()) {
     }
   }
   // Android accetta al massimo 500 sveglie per app
-  return [...dl.filter(n => n.at > now), ...ml.filter(n => n.at > now).slice(0, 350)].map(n => ({ ...n, id: hash(n.key) }))
+  return [...dl.filter(n => n.at > now), ...planAgenda(alertsFor(state, uid), uid, now), ...ml.filter(n => n.at > now).slice(0, 280)].map(n => ({ ...n, id: hash(n.key) }))
 }
 
 // ---- Otto nelle altre pagine ---- consigli su quello che si sta guardando: [testo, scheda o pagina, dato della scheda]
@@ -384,6 +394,9 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
     for (const d of next.filter(d => daysBetween(today, d.due) <= 14).slice(0, 2)) add(`${d.title} scade ${inDays(daysBetween(today, d.due))}${cost(d)}`, 'deadline', d.id)
     for (const t of s.things.filter(t => thingInfo(t, s.thinglog, today).soon).slice(0, 1)) add(isService(t) ? `È quasi ora: ${t.name}` : `Sta per finire: ${t.name}?`, 'thing', t.id)
     const sum = r2(next.filter(d => daysBetween(today, d.due) <= 30).reduce((n, d) => n + (d.amount || 0), 0)), spent = monthSpend(s, today.slice(0, 7)).total
+    const lim = limitInfo(s, today.slice(0, 7))
+    if (lim?.state === 'over') add(`Limite del mese superato di ${euro(-lim.left)}`, edit ? 'limit' : null)
+    else if (lim) add(`${lim.state === 'near' ? 'Attenzione: restano solo' : 'Per questo mese restano'} ${euro(lim.left)} da spendere`, edit ? 'limit' : null)
     if (sum) add(`Tieni da parte ${euro(sum)} per i prossimi 30 giorni`)
     if (spent) add(`Questo mese avete speso ${euro(spent)}`)
     if (!open.length) add(edit ? 'Nessuna scadenza: aggiungi la prima bolletta!' : 'Niente da pagare, bau!', edit ? 'editDeadline' : null)
@@ -405,6 +418,8 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
     if (!miss.length && !cart.length) add('Lista vuota. E i miei croccantini?')
   }
   if (page === 'famiglia') {
+    for (const x of agendaOf(s.events, today, addDays(today, 7)).filter(x => x.day > today || !x.e.time || x.e.time >= hm).slice(0, 2)) add(`${dayLabel(x.day, today)}${x.e.time ? ` alle ${x.e.time}` : ''}: ${evTitle(x.e)}${x.e.who && !sameItem(x.e.who, me) ? ` per ${x.e.who}` : ''}`, 'event', { id: x.e.id, date: x.date })
+    for (const ch of choresFor(s.chores, s.members, uid, today).slice(0, 2)) add(`Da fare: ${ch.name}`, 'chore', ch.id)
     for (const m of s.members) {
       const n = open.filter(d => needsAck(d, m.id, today)).length
       if (n) add(m.id === uid ? `Hai ${n === 1 ? 'un avviso' : n + ' avvisi'} da leggere` : `${m.name} deve leggere ${n === 1 ? 'un avviso' : n + ' avvisi'}`, m.id === uid ? 'oggi' : null)

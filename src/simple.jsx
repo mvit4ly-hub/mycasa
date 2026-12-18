@@ -25,6 +25,7 @@ function Exit({ onExit }) {
 export function Simple({ c, toggle }) {
   const doses = L.myDoses(L.dosesFor(c.s.meds, c.s.medlog, c.today), c.s.members, c.me), left = doses.filter(x => !x.log).length
   const people = c.s.members.filter(m => m.id !== c.uid && m.phone), nums = c.s.family.numbers || [], day = L.fmtDate(c.today, { weekday: 'long', day: 'numeric', month: 'long' })
+  const plans = L.agendaOf(L.myEvents(c.s.events, c.me), c.today, L.addDays(c.today, 7)).slice(0, 5)
   const permit = useCallPermission()
   const Call = ({ m }) => <a class="s-call" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Avatar m={m} /><span>{m.name}</span><Icon n="phone" s={30} /></a>
   return <main class="simple">
@@ -33,6 +34,8 @@ export function Simple({ c, toggle }) {
     <section><h2>Le mie medicine</h2>
       <p class="s-sum">{!doses.length ? 'Oggi niente medicine.' : !left ? 'Per oggi le hai prese tutte.' : left === 1 ? 'Oggi te ne manca 1.' : `Oggi te ne mancano ${left}.`}</p>
       {doses.length > 0 && <ul>{[...doses].sort((a, b) => !!a.log - !!b.log || a.time.localeCompare(b.time)).map(x => <Dose key={x.id} c={c} x={x} toggle={toggle} />)}</ul>}</section>
+    {plans.length > 0 && <section><h2>In programma</h2><ul>{plans.map(x => <li key={x.e.id + x.date} class="sd"><div class="sd-t"><Icon n={L.evKind(x.e)[1]} s={34} /><b class="sd-g">{L.evWhen(x, c.today)}</b></div>
+      <strong>{L.evTitle(x.e)}</strong>{x.e.time && <span class="sd-d">Alle {x.e.time}</span>}{x.e.place && <span class="sd-d">{x.e.place}</span>}{x.e.note && <span class="sd-n">{x.e.note}</span>}</li>)}</ul></section>}
     <section><h2>Chiama</h2>{permit && people.length + nums.length > 0 && <div class="notice"><p><strong>Chiamare con un tocco</strong>Serve il permesso di Android, una volta sola.</p><button class="btn" onClick={permit}>Permetti</button></div>}{people.length + nums.length ? <div class="s-calls">{people.map(m => <Call key={m.id} m={m} />)}{nums.map(m => <Call key={m.id} m={m} />)}</div> : <p class="s-sum">Qui compaiono i numeri dei familiari. Si scrivono nella versione completa, pagina Famiglia.</p>}</section>
     <section class="s-sos"><h2>Soccorso</h2><a href="tel:112"><b>112</b><span>Emergenza</span><Icon n="phone" s={34} /></a><a href="tel:118"><b>118</b><span>Ambulanza</span><Icon n="phone" s={34} /></a></section>
     <Exit onExit={() => c.write([{ op: 'patch', col: 'members', id: c.uid, data: { simple: false } }], 'Sei uscito dalla versione semplice')} />

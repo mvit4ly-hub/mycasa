@@ -4,7 +4,7 @@ import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onA
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, onSnapshot, query, where, writeBatch, setDoc, increment } from 'firebase/firestore'
 import config from './firebase-config.js'
 import { newCode } from './store-demo.js'
-import { ymd, addDays, levelData } from './logic.js'
+import { ymd, addDays, levelData, LISTS, blank } from './logic.js'
 
 const app = initializeApp(config)
 const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
@@ -51,13 +51,14 @@ export const account = {
 export function familyStore(fid, uid, { onOut, onError }) {
   const path = (c, id) => c === 'family' ? doc(db, 'families', fid)
     : c === 'shopper' ? doc(db, 'families', fid, 'state', 'shopper') : doc(db, 'families', fid, c, id)
-  let s = { family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], things: [], thinglog: [], cars: [], fuel: [], shopper: null }
+  let s = blank()
   const subs = new Set(), stops = [], got = new Set()
   let started = false, invitesOn = false, invites = [], closed = false
+  const ready = () => ['family', ...LISTS].every(x => got.has(x))
   const put = (k, v) => {
     if (closed) return
     got.add(k); s = { ...s, [k]: v }
-    if (['family', 'members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel'].every(x => got.has(x))) subs.forEach(f => f(s))
+    if (ready()) subs.forEach(f => f(s))
   }
   const fail = e => { if (!closed && e.code !== 'permission-denied') onError(e) }
   const list = (c, q = collection(db, 'families', fid, c)) =>
@@ -66,8 +67,8 @@ export function familyStore(fid, uid, { onOut, onError }) {
   const start = () => {
     started = true
     stops.push(onSnapshot(path('family'), d => d.exists() && put('family', { ...d.data(), invites }), fail))
-    stops.push(onSnapshot(path('shopper'), d => { const v = d.data(); s = { ...s, shopper: v?.by ? v : null }; subs.forEach(f => got.size > 9 && f(s)) }, fail))
-    for (const c of ['members', 'deadlines', 'meds', 'shopping', 'things', 'thinglog', 'cars', 'fuel']) list(c)
+    stops.push(onSnapshot(path('shopper'), d => { const v = d.data(); s = { ...s, shopper: v?.by ? v : null }; if (ready()) subs.forEach(f => f(s)) }, fail))
+    for (const c of LISTS) if (c !== 'medlog') list(c)
     list('medlog', query(collection(db, 'families', fid, 'medlog'), where('date', '>=', addDays(ymd(new Date()), -14))))
   }
   const watchInvites = () => {

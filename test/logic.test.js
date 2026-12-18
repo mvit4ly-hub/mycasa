@@ -209,3 +209,37 @@ test('figurine dei prodotti', () => {
   for (const k of L.CATS) assert.ok(L.CAT_EMOJI[k], k)
   assert.ok(L.STAPLES.filter(x => L.emojiOf(x.name) === '🛒').length === 0, L.STAPLES.filter(x => L.emojiOf(x.name) === '🛒').map(x => x.name).join())
 })
+test('agenda: ripetizioni, viaggi, salti e avvisi', () => {
+  const e = o => ({ id: 'e', kind: 'impegno', title: 'X', date: '2026-01-31', to: '', time: '', who: '', repeat: '', remind: 60, ...o })
+  assert.deepEqual(L.occurrences(e({ repeat: 'm' }), '2026-02-01', '2026-04-30'), ['2026-02-28', '2026-03-31', '2026-04-30'])
+  assert.deepEqual(L.occurrences(e({ date: '2026-12-01', repeat: 'w', skip: ['2026-12-15'], to: '2026-12-29' }), '2026-12-09', '2027-02-01'), ['2026-12-22', '2026-12-29'])
+  assert.deepEqual(L.occurrences(e({ date: '2026-12-01', repeat: 'w2' }), '2026-12-15', '2026-12-29'), ['2026-12-15', '2026-12-29'])
+  assert.deepEqual(L.occurrences(e({ date: '2024-02-29', repeat: 'y' }), '2027-01-01', '2028-12-31'), ['2027-02-28', '2028-02-29'])
+  assert.deepEqual(L.occurrences(e({ date: '2026-12-20', repeat: 'y' }), '2026-12-01', '2027-12-31'), ['2026-12-20', '2027-12-20'])
+  const trip = e({ date: '2026-12-16', to: '2026-12-20' })
+  assert.equal(L.agendaOf([trip], '2026-12-18', '2026-12-25')[0].day, '2026-12-18'); assert.equal(L.agendaOf([trip], '2026-12-21', '2026-12-25').length, 0)
+  assert.equal(L.evTitle({ kind: 'compleanno', title: 'Sara' }), 'Compleanno di Sara'); assert.equal(L.evAge({ kind: 'compleanno', born: 2017 }, '2026-12-21'), 9)
+  const now = new Date(2026, 11, 18, 10), s = { deadlines: [], meds: [], medlog: [], members: [{ id: 'a', name: 'Anna' }, { id: 'b', name: 'Bea' }] }
+  const n = L.planNotifications({ ...s, events: [e({ id: '1', date: '2026-12-18', time: '17:00' }), e({ id: '2', date: '2026-12-20', remind: 1440 }), e({ id: '3', date: '2026-12-20', remind: -1 }), e({ id: '4', date: '2026-12-19', time: '08:00', notify: ['b'] })] }, 'a', now)
+  assert.deepEqual(n.map(x => [x.at.getDate(), x.at.getHours(), x.body]), [[18, 16, 'Alle 17:00'], [19, 9, 'Domani']])
+  s.members[0].simple = true
+  assert.deepEqual(L.planNotifications({ ...s, events: [e({ id: '1', date: '2026-12-19', who: 'Bea' }), e({ id: '2', date: '2026-12-19', who: 'anna' })] }, 'a', now).map(x => x.ref), ['2'])
+})
+test('faccende: giorni fissi, turni, annullo', () => {
+  const ms = [{ id: 'a' }, { id: 'b' }, { id: 'c' }], t = '2026-12-18' // venerdì
+  const ch = { id: 'x', name: 'Spazzatura', days: [1, 5], every: 0, due: t, turns: ['a', 'c'], turn: 'a', log: [], time: '20:00' }, after = { ...ch, ...L.doChore(ch, ms, 'b', t)[0].data }
+  assert.deepEqual([after.due, after.turn, after.log[0].by], ['2026-12-21', 'c', 'b']); assert.ok(L.doneToday(after, t)); assert.equal(L.doneToday(after, '2026-12-19'), null)
+  const back = { ...after, ...L.undoChore(after)[0].data }; assert.deepEqual([back.due, back.turn, back.log.length], [t, 'a', 0])
+  assert.equal(L.nextDue({ ...ch, due: '2026-12-21' }, t), '2026-12-25') // fatta in anticipo: quel lunedì è già coperto
+  assert.equal(L.nextDue({ every: 3, due: '2026-12-14' }, t), '2026-12-21'); assert.equal(L.nextDue({ every: 0, due: '' }, t), '')
+  assert.equal(L.turnOf({ turns: ['z', 'c'], turn: 'z' }, ms), 'c'); assert.equal(L.turnOf({ turns: [] }, ms), '')
+  assert.equal(L.choresFor([ch], ms, 'b', t).length, 0); assert.equal(L.choresFor([ch, { ...ch, turns: [] }], ms, 'b', t).length, 1)
+  const st = { deadlines: [], meds: [], medlog: [], members: ms, chores: [ch] }, now = new Date(2026, 11, 18, 10)
+  assert.equal(L.planNotifications(st, 'a', now).length, 1); assert.equal(L.planNotifications(st, 'b', now).length, 0)
+  assert.deepEqual(L.choreWeek([after], t), [['b', 1]])
+})
+test('limite di spesa', () => {
+  const s = p => ({ family: { limit: 100 }, deadlines: [{ due: '2026-12-30', amount: 20, done: null }], fuel: [], things: [], thinglog: [{ name: 'Pane', cat: 'spesa', price: p, date: '2026-12-02' }] })
+  assert.deepEqual([50, 80, 100, 100.5].map(p => L.limitInfo(s(p), '2026-12').state), ['ok', 'near', 'near', 'over'])
+  assert.equal(L.limitInfo(s(50), '2026-12').left, 50); assert.equal(L.limitInfo(s(50), '2026-12').due, 20); assert.equal(L.limitInfo({ ...s(1), family: {} }, '2026-12'), null)
+})

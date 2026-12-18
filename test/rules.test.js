@@ -121,3 +121,10 @@ test('carburante: ognuno segna il suo, le auto solo completo', async () => {
   await no(updateDoc(F('pia', 'fuel', '1'), { euro: 1 })); await no(deleteDoc(F('pia', 'fuel', '1')))
   await ok(deleteDoc(F('luca', 'fuel', '1'))); await no(getDoc(F('x', 'cars', 'p')))
 })
+
+test('agenda, faccende e limite', async () => {
+  await ok(setDoc(F('marta', 'events', 'e'), { title: 'Dentista' })); await ok(getDoc(F('luca', 'events', 'e'))); await no(setDoc(F('luca', 'events', 'z'), { title: 'X' })); await no(deleteDoc(F('luca', 'events', 'e'))); await no(getDoc(F('x', 'events', 'e')))
+  await ok(setDoc(F('marta', 'chores', 'c'), { name: 'Piatti', due: '2026-12-18', turn: '', log: [] })); await no(setDoc(F('luca', 'chores', 'z'), { name: 'X' }))
+  await ok(updateDoc(F('luca', 'chores', 'c'), { due: '2026-12-19', turn: 'marta', log: [{ by: 'luca', day: '2026-12-18' }] })); await no(updateDoc(F('luca', 'chores', 'c'), { name: 'Altro' })); await no(updateDoc(F('x', 'chores', 'c'), { turn: '' }))
+  await ok(updateDoc(F('marta'), { limit: 900 })); await no(updateDoc(F('luca'), { limit: 1 }))
+})

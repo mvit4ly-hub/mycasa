@@ -427,3 +427,22 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 @container (max-width:335px){.ugr{gap:5px}.ugr span{font-size:11px}.ugr i{font-size:25px}}
 @container (min-width:560px){.ugr{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .usl h2 em{background:#2848c4!important}.ugr b{width:18px;height:18px;top:3px;right:3px}
+
+/* Agenda e faccende: viola come la pagina Famiglia, anche nella home */
+.over .vi{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70);--ico:light-dark(#5540b0,#bfaeff)}
+.i-cake{--i:light-dark(#d6408c,#ff8fc6)}.i-school{--i:light-dark(#c58a00,#ffd62e)}.i-ball{--i:light-dark(#17845a,#4fcf98)}.i-plane{--i:light-dark(#0b87c9,#6cc9ff)}.i-broom{--i:light-dark(#a8641f,#f0b878)}.i-shirt{--i:light-dark(#0b87c9,#6cc9ff)}.i-leaf{--i:light-dark(#17845a,#4fcf98)}.i-dish{--i:light-dark(#7a5ad6,#c3aeff)}.i-target{--i:light-dark(#d3263a,#ff8793)}
+.cal-h{margin:0 -8px 2px}.cal-h h3{flex:1;text-align:center;font-size:18px}.cal-h .ico:disabled{opacity:.25}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cal>span{text-align:center;font-size:13px;font-weight:600;color:var(--mut);padding-bottom:2px}
+.cal button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:44px;border-radius:13px;font-size:16px;font-weight:550;font-variant-numeric:tabular-nums;line-height:1}
+.cal .old{color:var(--mut)}.cal .dt{background:light-dark(#fff,var(--t2));font-weight:750}.cal [aria-pressed=true]{background:light-dark(#5540b0,#bfaeff);color:light-dark(#fff,#1c1538)}
+.cal i{display:flex;gap:3px;height:6px}.cal i b{width:6px;height:6px;border-radius:3px;background:var(--i)}.cal [aria-pressed=true] i b{background:currentColor}
+.tint .cal~.sub{margin-top:12px}.tint .sub.f0{margin-top:2px;padding-top:4px;border-top:0}
+.fac li{display:flex;align-items:center;gap:4px;margin-left:-8px}.fac .main{flex:1;gap:10px}.fac .av{width:30px;height:30px;font-size:15px}.tint .fac .ok .tx strong{text-decoration:line-through;color:var(--mut)}
+.fac .tick[aria-checked=true]{color:#fff}.fac .tick[aria-checked=true]::before{background:light-dark(#5540b0,#7d66dd);border-color:light-dark(#5540b0,#7d66dd)}
+.conta{display:grid;gap:8px;margin-top:8px}.conta li{display:grid;grid-template-columns:30px minmax(60px,auto) 1fr 20px;align-items:center;gap:10px}.conta .av{width:30px;height:30px;font-size:15px}.conta i{height:10px;border-radius:5px;background:var(--t2)}.conta i b{display:block;height:100%;border-radius:5px;background:light-dark(#5540b0,#bfaeff)}.conta strong{text-align:right;font-variant-numeric:tabular-nums}
+.sk{margin-bottom:10px}.nx-h{margin-top:-8px}.sk+h3{margin-top:14px}
+/* Limite di spesa */
+.lim0{display:grid;justify-items:center;margin-top:10px}.lim{display:block;width:100%;margin:10px 0 2px;padding:10px 12px 12px;border-radius:18px;background:light-dark(#fff,var(--t2));font-size:14px;color:var(--mut)}
+.lt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline}.lim .lt b{font-size:17px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.lim i{display:block;height:10px;border-radius:5px;margin-top:7px;background:light-dark(#dde5f8,#232c55);overflow:hidden}.lim i b{display:block;height:100%;border-radius:5px;background:light-dark(#17845a,#4fcf98);transition:width .4s}
+.lim.near i b{background:light-dark(#e8900c,#ffd62e)}.lim.over i b{background:light-dark(#d3263a,#ff7a88)}.lim.over .lt b{color:var(--red)}.lim small{display:block;margin-top:7px;font-size:13px}
+.simple .sd-g{font-size:28px;line-height:1.15}

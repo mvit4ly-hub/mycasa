@@ -29,7 +29,7 @@ service cloud.firestore {
     match /families/{fid} {
       allow get: if isMember(fid);
       allow create: if signedIn() && request.resource.data.owner == me();
-      allow update: if full(fid) && changed().hasOnly(['name', 'place', 'lat', 'lon', 'numbers', 'usual']);
+      allow update: if full(fid) && changed().hasOnly(['name', 'place', 'lat', 'lon', 'numbers', 'usual', 'limit']);
 
       match /members/{uid} {
         allow get: if signedIn() && (me() == uid || isMember(fid));
@@ -95,6 +95,17 @@ service cloud.firestore {
         allow create: if isMember(fid) && request.resource.data.by == me();
         allow update: if full(fid) || (isMember(fid) && resource.data.by == me() && request.resource.data.by == me());
         allow delete: if full(fid) || (isMember(fid) && resource.data.by == me());
+      }
+      // Agenda: la scrive chi ha accesso completo, la vedono tutti
+      match /events/{id} {
+        allow read: if isMember(fid);
+        allow write: if full(fid);
+      }
+      // Faccende: tutti possono segnarle fatte; nome, giorni e turni li decide chi ha accesso completo
+      match /chores/{id} {
+        allow read: if isMember(fid);
+        allow create, delete: if full(fid);
+        allow update: if full(fid) || (isMember(fid) && changed().hasOnly(['due', 'turn', 'log']));
       }
       match /shopping/{id} {
         allow read: if isMember(fid);

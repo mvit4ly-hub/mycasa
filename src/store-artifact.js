@@ -1,12 +1,11 @@
 // Archivio della versione dentro Claude: stessi dati e stessa interfaccia di quello Firebase.
 // Qui i familiari sono profili scelti sul dispositivo, senza un accesso personale.
 import { applyOp } from './store-demo.js'
-import { ymd, addDays } from './logic.js'
+import { ymd, addDays, LISTS, blank } from './logic.js'
 
-const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel']
 export function artifactStore(db, { onStatus }) {
   const path = (c, id) => c === 'family' ? 'family/main' : c === 'shopper' ? 'state/shopper' : `${c}/${id}`
-  let s = { family: null, members: [], deadlines: [], meds: [], medlog: [], shopping: [], things: [], thinglog: [], cars: [], fuel: [], shopper: null }
+  let s = blank()
   const subs = new Set(), got = new Set(), queue = new Map(), stops = []
   let sure = new Set(), timer = setTimeout(() => onStatus('slow'), 10000)
   const put = (k, v, cached) => {
