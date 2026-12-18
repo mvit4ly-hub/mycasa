@@ -120,9 +120,8 @@ const Mercato = ({ dark, wx }) => <><defs><Lg id="v-muro" c={['#fdf3dc', '#ecd8b
   {wx === 'neve' && <Bianco d="M2 50h122" />}
   <g transform="translate(75 54) scale(.68)">{OggSpesa}{wx === 'neve' && <Bianco d="M112 55h116" w={9} />}</g>
 </>
-// Parco: staccionata, albero con l'altalena, la cuccia di Otto e la famiglia
-const Parco = ({ dark, wx }) => <><defs><Lg id="k-tetto" c={['#e65a43', '#a83420']} /><Lg id="k-legno" c={['#fff', '#dfe4ee']} /></defs>
-  <g><path d="M-1020 138H280M-1020 150H280" stroke="#e9edf6" stroke-width="3.6" /><path d="M-1020 140H280M-1020 152H280" stroke="#8b95b5" stroke-width="1" opacity=".6" />{[...Array(100)].map((_, i) => <path key={i} d={`M${-1022 + i * 13} 160v-24l3.5-4.5 3.5 4.5v24z`} fill="url(#k-legno)" stroke="#a9b2ca" stroke-width=".5" />)}</g>
+// Parco: albero, la cuccia di Otto e la famiglia
+const Parco = ({ dark, wx }) => <><defs><Lg id="k-tetto" c={['#e65a43', '#a83420']} /></defs>
   <g transform="translate(-34 0)"><ellipse cx="24" cy="162" rx="32" ry="3" fill="#000" opacity=".2" /><path d="M6 138l18-18 18 18v24H6z" fill="#e3a968" /><path d="M6 146h36M6 154h36" stroke="#a66a35" stroke-width="1" opacity=".6" /><path d="M14 162v-14a10 10 0 0 1 20 0v14z" fill="#3a2418" /><path d="M24 112L0 136l4 5 20-20 20 20 4-5z" fill="url(#k-tetto)" />{wx === 'neve' && <Bianco d="M3 135l21-21 21 21" w={5} />}<rect x="13" y="130" width="22" height="8.5" rx="1.5" fill="#fff3d8" stroke="#a66a35" stroke-width=".7" /><Scritta x={24.5} y={136.8} s={7} c="#7a4420">OTTO</Scritta></g>
   <g transform="translate(14 -14) scale(1.08)"><Ombra x={22} r={17} y={162} /><Albero />{wx === 'neve' && <path d="M-3 84c0-9 6-14 12-14 2-7 8-10 14-10 7 0 12 4 13 10 7 1 12 7 11 14 0 6-7 7-10 2-3 6-9 5-12 0-3 6-10 6-13 0-4 5-15 5-15-2z" fill="url(#h-snow)" />}</g>
   {dark && <Lampione x={232} dark={dark} />}
