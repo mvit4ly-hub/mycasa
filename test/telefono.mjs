@@ -38,7 +38,7 @@ const shot = (await device.screenshot()).length; ok(shot > 40000, `la pagina è 
 // Lo strumento di prova resta ad aspettare una navigazione che non c'è: si riapre l'app
 sh(`am force-stop ${PKG}`); await wait(2); sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`); await wait(4)
 page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
-await page.locator('nav button').nth(2).click(); await page.getByRole('button', { name: 'Aggiungi una medicina' }).click()
+await page.locator('nav button').nth(2).click(); await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
 await page.getByLabel('Nome').fill('Pastiglia di prova')
 const at = new Date(Date.now() + 150000), hm = await page.evaluate(t => new Date(t).toTimeString().slice(0, 5), at.getTime())
 await page.getByLabel('Orario 1').fill(hm); await page.getByRole('button', { name: 'Aggiungi medicina' }).click()

@@ -454,7 +454,7 @@ function buyMed(c, m) {
   const old = s.shopping.find(i => L.sameItem(i.name, m.name))
   if (old?.status === 'manca' || old?.status === 'carrello') return c.say(`${m.name} è già nella lista della spesa.`)
   const id = old?.id || newId()
-  c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now() } }], `${m.name} aggiunta alla spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+  c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now() } }], `${m.name}: nella spesa, in Farmacia`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
 }
 const inList = (c, m) => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, m.name))
 const daysText = m => !m.days?.length || m.days.length === 7 ? 'ogni giorno' : [1, 2, 3, 4, 5, 6, 0].filter(d => m.days.includes(d)).map(d => L.DAYS[d].toLowerCase()).join(', ')
@@ -462,15 +462,18 @@ function Medicine({ c }) {
   const { s, today } = c, doses = L.dosesFor(s.meds, s.medlog, today), [q, setQ] = useKeep(c.slot + '.cerca', ''), f = q.trim().toLowerCase()
   const found = s.meds.filter(m => !f || `${m.name} ${m.who || ''} ${m.note || ''}`.toLowerCase().includes(f))
   const week = [...Array(7)].map((_, i) => L.addDays(today, i - 6))
+  // Dopo due lettere: le voci della lista medicine, prima quelle che iniziano così
+  const hints = c.can.edit && f.length > 1 ? L.usualMedsOf(s.family).filter(x => x.name.toLowerCase().includes(f) && !found.some(m => L.sameItem(m.name, x.name))).sort((a, b) => b.name.toLowerCase().startsWith(f) - a.name.toLowerCase().startsWith(f) || a.name.localeCompare(b.name)).slice(0, 8) : []
   return <>
     <Head c={c} k="medicine" title="Promemoria medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
-    {(c.can.edit || s.meds.length > 0) && <div class="quick">{s.meds.length > 0 && <input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} onInput={e => setQ(e.target.value)} />}{c.can.edit && <button class="btn prim" onClick={() => c.open('editMed')}><Icon n="plus" s={20} />{s.meds.length ? 'Aggiungi' : 'Aggiungi una medicina'}</button>}</div>}
+    {(c.can.edit || s.meds.length > 0) && <div class="quick"><input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
+    {hints.length > 0 && <div class="again"><p class="hint">Tocca per metterla nella spesa, in Farmacia</p><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'cart'} s={16} />{m.name}</button>)}</div></div>}
     {c.can.edit && <ListaBtn c={c} k="medicine" figs={['💊', '🩹', '🌡️', '🍊']} />}
     {c.notice?.()}
-    {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
+    {s.meds.length === 0 ? !f && <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
       {!f && <Fold class="tint" id="dosi" head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</Fold>}
-      <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Medicine trovate' : 'Tutte le medicine'}<span>{found.length}</span></>}>{!found.length && <p class="calm">Nessuna medicina con questo nome.</p>}<ul class="meds">{found.map(m => {
+      <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Medicine trovate' : 'Tutte le medicine'}<span>{found.length}</span></>}>{!found.length && <p class="calm">Nessun promemoria con questo nome.</p>}<ul class="meds">{found.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
           <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
