@@ -1,11 +1,11 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
-import { ymd, addDays, addMonths, CATS, levelData, blank, toDate } from './logic.js'
+import { ymd, addDays, addMonths, guessCat, levelData, blank, toDate } from './logic.js'
 const KEY = 'dicasa-demo-15'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
   const dl = (id, type, title, n, amount, o = {}) => ({ id, type, title, due: D(n), amount, repeat: 0, remind: 7, ref: '', note: '', acks: {}, done: null, createdAt: now, ...o })
-  const sp = (name, qty, cat, status, by, note = '') => ({ id: name.toLowerCase().replace(/\W/g, ''), name, qty, cat: CATS[cat], status, by, note, at: now })
+  const sp = (name, qty, status, by, note = '') => ({ id: name.toLowerCase().replace(/\W/g, ''), name, qty, cat: guessCat(name), status, by, note, at: now })
   return {
     family: { name: 'Famiglia di prova', limit: 900, invites: [], numbers: [{ id: 'med', name: 'Medico', phone: '06 000 0001' }] },
     members: [{ id: 'marta', name: 'Marta', role: 'completo', phone: '333 000 0001' }, { id: 'luca', name: 'Luca', role: 'lettura', phone: '333 000 0002' }, { id: 'nonna', name: 'Nonna Pia', role: 'lettura', phone: '333 000 0003', simple: true }],
@@ -28,10 +28,10 @@ export function seed() {
       .filter(([m, h]) => (i || h === '08:00') && !(i === 3 && m === 'm2'))
       .map(([m, h]) => ({ id: `${m}_${D(-i)}_${h.replace(':', '')}`, med: m, date: D(-i), time: h, by: m === 'm2' ? 'luca' : 'nonna', ...(m === 'm1' ? { q: 1 } : {}), at: now - i * 864e5 }))),
     shopping: [
-      sp('Mele', '1 kg', 0, 'manca', 'marta'), sp('Insalata', '', 0, 'manca', 'luca'), sp('Pane', '', 1, 'carrello', 'marta'),
-      sp('Latte', '2', 2, 'carrello', 'marta'), sp('Uova', '6', 2, 'manca', 'luca'), sp('Petto di pollo', '500 g', 3, 'manca', 'marta', 'Se c’è, quello a fette'),
-      sp('Passata', '3', 4, 'manca', 'marta'), sp('Detersivo piatti', '', 7, 'manca', 'luca'), sp('Tergicristalli', '2', 11, 'manca', 'luca', 'Per la Panda'), sp('Tasselli', '', 10, 'manca', 'luca', 'Da 6 mm'), sp('Cerotti', '1 scatola', 9, 'manca', 'marta'),
-      sp('Caffè', '', 4, 'dispensa', 'marta'), sp('Yogurt', '', 2, 'dispensa', 'luca'), sp('Pasta', '', 4, 'dispensa', 'marta'), sp('Acqua', '', 6, 'dispensa', 'marta'),
+      sp('Mele', '1 kg', 'manca', 'marta'), sp('Insalata', '', 'manca', 'luca'), sp('Pane', '', 'carrello', 'marta'),
+      sp('Latte', '2', 'carrello', 'marta'), sp('Uova', '6', 'manca', 'luca'), sp('Petto di pollo', '500 g', 'manca', 'marta', 'Se c’è, quello a fette'),
+      sp('Passata', '3', 'manca', 'marta'), sp('Detersivo piatti', '', 'manca', 'luca'), sp('Tergicristalli', '2', 'manca', 'luca', 'Per la Panda'), sp('Tasselli', '', 'manca', 'luca', 'Da 6 mm'), sp('Cerotti', '1 scatola', 'manca', 'marta'),
+      sp('Caffè', '', 'dispensa', 'marta'), sp('Yogurt', '', 'dispensa', 'luca'), sp('Pasta', '', 'dispensa', 'marta'), sp('Acqua', '', 'dispensa', 'marta'),
     ],
     things: [{ id: 'gas', name: 'Bombola del gas', icon: 'flame', cat: 'casa' }, { id: 'parr', name: 'Parrucchiere', icon: 'cut', cat: 'persona' }],
     thinglog: [...[-12, -47, -80].map(n => ({ id: 'parr_' + D(n), thing: 'parr', cat: 'persona', name: 'Parrucchiere', date: D(n), price: 38, by: 'marta', at: now + n })), ...[[-8, 'Lavandino del bagno', 129.9, 'marta', ''], [-15, 'Riparazione lavatrice', 75, 'luca', 'Cambiata la pompa'], [-5, 'Dentista', 90, 'marta', 'Pulizia', 'Marta'], [-21, 'Visita oculista', 110, 'nonna', '', 'Nonna Pia'], [-34, 'Analisi', 42.5, 'marta', '', 'Nonna Pia'], [-400, 'Occhiali', 180, 'luca', '', 'Luca'], [-11, 'Veterinario', 45, 'luca', 'Vaccino di Otto'], [-2, 'Supermercato', 64.8, 'luca', ''], [-9, 'Supermercato', 82.35, 'marta', ''], [-24, 'Supermercato', 71.2, 'marta', ''], [-38, 'Supermercato', 93.1, 'luca', ''], [-70, 'Supermercato', 88.4, 'marta', ''], [-100, 'Supermercato', 76.9, 'luca', ''], [-130, 'Supermercato', 68.5, 'marta', ''], [-155, 'Supermercato', 79.6, 'marta', ''], [-3, 'Regalo', 35, 'marta', 'Compleanno di Sara']].map(([n, name, price, by, note, who]) => ({ id: 'e' + -n, thing: null, who: who || '', name, date: D(n), price, note, by, at: now + n })), ...[[-57, 'nonna'], [-118, 'marta'], [-176, 'nonna']].map(([n, by]) => ({ id: 'gas_' + D(n), thing: 'gas', date: D(n), price: 32, by, at: now }))],

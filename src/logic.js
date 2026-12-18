@@ -1,4 +1,5 @@
 // Regole dell'app senza interfaccia: date, ricorrenze, spesa, notifiche.
+import { PRODOTTI } from './prodotti.js'
 import { agendaOf, evTitle, evAge, myEvents, planAgenda, choresFor, limitInfo, dayLabel } from './agenda.js'
 export * from './agenda.js'
 export * from './salute.js'
@@ -264,24 +265,19 @@ export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow
 }
 
 // ---- Spesa ----
-export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Carne e pesce', 'Dispensa', 'Surgelati', 'Bevande', 'Pulizia casa', 'Igiene', 'Farmacia', 'Ferramenta', 'Ricambi auto', 'Altri negozi', 'Altro']
+export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Salumi e formaggi', 'Carne e pesce', 'Freschi pronti', 'Dispensa', 'Sughi e conserve', 'Colazione e dolci', 'Snack e aperitivo', 'Surgelati', 'Bevande', 'Pulizia casa', 'Casa e cucina', 'Igiene', 'Bambini', 'Animali', 'Farmacia', 'Ferramenta', 'Ricambi auto', 'Altri negozi', 'Altro']
 // Reparti che non si trovano al supermercato: nella spesa hanno una tabella loro
 export const ELSEWHERE = ['Ferramenta', 'Ricambi auto', 'Altri negozi']
 export const shopFold = cat => cat === 'Farmacia' ? 'farmacia' : ELSEWHERE.includes(cat) ? 'altri' : 'negozio'
 const SHOP_WORDS = [
+  ['Farmacia', /acqua ossigenata|soluzione fisiologica|garz[ae] steril/i],
   ['Ricambi auto', /olio (del |per il )?motore|tergicrist|antigelo|liquido (lavavetri|(dei )?freni|radiatore)|candel[ae] (dell.)?auto|batteria (dell.)?auto|pastiglie (dei )?freni|adblue|pneumatic|gomme (auto|invernali|estive)|filtro (dell.|del )?(olio|aria|abitacolo|gasolio)|catene (da )?neve|ricambi/i],
   ['Ferramenta', /\bvit[ei]\b|chiod[oi]\b|tassell|bullon|trapan|martell|cacciavit|brugol|silicone|vernic|pittura|pennell|carta ?vetr|nastro isolante|lucchett|prolunga|serratur|cernier|guarnizion|rubinett|stucco|fascett|interruttor|ferrament/i],
 ]
 // Lista predefinita di partenza: ogni famiglia poi la cambia come vuole (si salva in family.usual)
-export const STAPLES = Object.entries({
-  'Frutta e verdura': 'Mele,Banane,Arance,Limoni,Insalata,Pomodori,Zucchine,Carote,Patate,Cipolle,Aglio',
-  'Pane e forno': 'Pane,Fette biscottate,Cracker', 'Latte e uova': 'Latte,Uova,Yogurt,Burro,Mozzarella,Parmigiano',
-  'Carne e pesce': 'Petto di pollo,Macinato,Prosciutto,Tonno,Pesce', Dispensa: 'Pasta,Riso,Farina,Zucchero,Sale,Olio,Passata,Legumi,Caffè,Biscotti',
-  Surgelati: 'Verdure surgelate,Bastoncini di pesce', Bevande: 'Acqua,Succo di frutta', 'Pulizia casa': 'Detersivo piatti,Detersivo lavatrice,Sacchetti spazzatura,Scottex',
-  Igiene: 'Carta igienica,Sapone,Shampoo,Dentifricio', Ferramenta: 'Viti,Tasselli,Silicone,Nastro isolante', 'Ricambi auto': 'Olio motore,Tergicristalli,Liquido lavavetri',
-}).flatMap(([cat, l]) => l.split(',').map(name => ({ name, cat })))
+export const STAPLES = PRODOTTI.map(({ name, cat }) => ({ name, cat }))
 // Figurine: prima per nome del prodotto, altrimenti quella del reparto
-export const CAT_EMOJI = { 'Frutta e verdura': '🥬', 'Pane e forno': '🥖', 'Latte e uova': '🥛', 'Carne e pesce': '🥩', Dispensa: '🍝', Surgelati: '🧊', Bevande: '🥤', 'Pulizia casa': '🧽', Igiene: '🧴', Farmacia: '💊', Ferramenta: '🔩', 'Ricambi auto': '🚗', 'Altri negozi': '🏬', Altro: '🛒' }
+export const CAT_EMOJI = { 'Frutta e verdura': '🥬', 'Pane e forno': '🥖', 'Latte e uova': '🥛', 'Salumi e formaggi': '🧀', 'Carne e pesce': '🥩', 'Freschi pronti': '🥟', Dispensa: '🍝', 'Sughi e conserve': '🥫', 'Colazione e dolci': '🍪', 'Snack e aperitivo': '🥜', Surgelati: '🧊', Bevande: '🥤', 'Pulizia casa': '🧽', 'Casa e cucina': '💡', Igiene: '🧴', Bambini: '🍼', Animali: '🐶', Farmacia: '💊', Ferramenta: '🔩', 'Ricambi auto': '🚗', 'Altri negozi': '🏬', Altro: '🛒' }
 const EMOJI = [
   [/\bvit[ei]\b|tassell|chiod|bullon/, '🔩'], [/silicone/, '🧴'], [/nastro/, '🩹'],  [/olio (del |per il )?motore/, '🛢️'], [/tergicrist|liquido lavavetri/, '🚗'], [/martell/, '🔨'], [/trapan|cacciavit|brugol/, '🪛'], [/vernic|pittura|pennell/, '🖌️'], [/lucchett|serratur/, '🔒'], [/chiave/, '🔑'],
   [/surgelat/, '🧊'], [/bastoncin/, '🐟'], [/gelat/, '🍦'], [/\bmel[ae]\b/, '🍎'], [/banan/, '🍌'], [/aranc|mandarin|clementin/, '🍊'], [/limon/, '🍋'], [/insalata|lattuga|rucola|spinac/, '🥬'], [/pomodor|passata|pelati/, '🍅'], [/zucchin|cetriol/, '🥒'], [/carot/, '🥕'], [/patat/, '🥔'], [/cipoll/, '🧅'], [/\baglio/, '🧄'],
@@ -292,24 +288,43 @@ const EMOJI = [
   [/acqua/, '💧'], [/succo|aranciat/, '🧃'], [/birra/, '🍺'], [/vino|prosecc|spumant/, '🍷'], [/cola|bibit/, '🥤'], [/piatti/, '🍽️'], [/lavatric|ammorbident/, '🧺'], [/sacchett|spazzatur/, '🗑️'], [/scottex|tovagliol|igienica|fazzolett/, '🧻'], [/candeggin|sgrassator|deters/, '🧴'], [/spugn/, '🧽'], [/lampadin/, '💡'], [/\bpile\b|batteri/, '🔋'],
   [/sapon|bagnoschium/, '🧼'], [/dentifric|spazzolin/, '🪥'], [/rasoi/, '🪒'], [/pannolin/, '🍼'], [/shampoo|balsam|crema|deodorant/, '🧴'], [/cerott|garze/, '🩹'], [/termometr/, '🌡️'], [/croccant|crocchett|\bcan[ei]\b/, '🐶'], [/\bgatt|lettier/, '🐱'], [/fiori/, '💐'],
 ]
-export const emojiOf = (name, cat) => EMOJI.find(([re]) => re.test((name || '').toLowerCase()))?.[1] || CAT_EMOJI[cat] || '🛒'
+const BY_NAME = new Map(PRODOTTI.map(x => [x.name.toLowerCase(), x]))
+export const emojiOf = (name, cat) => BY_NAME.get((name || '').toLowerCase().trim())?.pic || EMOJI.find(([re]) => re.test((name || '').toLowerCase()))?.[1] || CAT_EMOJI[cat] || '🛒'
+// Ricerca senza badare ad accenti e maiuscole; prima quello che comincia così
+const flat = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'")
+export const found = (name, q) => flat(name).includes(flat(q.trim()))
+export const byStart = q => (a, b) => flat(b.name).startsWith(flat(q.trim())) - flat(a.name).startsWith(flat(q.trim()))
+export const missingOf = list => STAPLES.filter(x => !list.some(y => sameItem(x.name, y.name)))
 export const usualOf = family => family?.usual || STAPLES
 const WORDS = [
-  ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio'],
-  ['Pulizia casa', 'detersivo detersivi ammorbidente candeggina spugn sacchetti scottex pellicola alluminio sgrassatore lavastoviglie brillantante lampadin pile tovagliol'],
-  ['Igiene', 'shampoo bagnoschiuma dentifricio spazzolin sapone deodorante igienica assorbent pannolin rasoi cotton fazzolett crema balsamo'],
+  ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio ghiacciol sofficini'],
+  ['Animali', 'croccantini crocchette lettiera antiparassit mangime'],
+  ['Bambini', 'pannolin omogeneizzat biberon ciuccio'],
+  ['Pulizia casa', 'detersivo detersivi ammorbidente candeggina spugn sacchetti sgrassatore lavastoviglie brillantante anticalcare smacchiator insetticida scopa'],
+  ['Casa e cucina', 'scottex pellicola alluminio lampadin pile tovagliol candele accendin fiori terriccio'],
+  ['Igiene', 'shampoo bagnoschiuma dentifricio spazzolin sapone deodorante igienica assorbent pannolon rasoi cotton fazzolett crema balsamo collutorio salviett'],
   ['Farmacia', 'cerott tachipirina ibuprofene termometro disinfettante garze medicin farmaco sciroppo'],
-  ['Latte e uova', 'latte uova uovo yogurt burro mozzarella parmigiano grana formaggi ricotta panna mascarpone stracchino pecorino philadelphia'],
-  ['Carne e pesce', 'pollo carne macinato bistecc salsicc prosciutto salame tonno pesce salmone merluzzo tacchino maiale manzo bresaola mortadella pancetta wurstel gamber orata'],
-  ['Pane e forno', 'pane pizza focaccia grissini cracker piadin panini brioche cornett lievito'],
-  ['Bevande', 'acqua vino birra succo cola aranciata spumante prosecco bibit'],
-  ['Dispensa', 'pasta riso farina zucchero sale olio aceto caffè caffe tè passata pelati legumi ceci fagioli lenticchie biscott marmellata cioccolat nutella cereali miele spaghetti penne dado maionese spezie pepe panettone pandoro'],
-  ['Frutta e verdura', 'mel pere pera banan aranc mandarin limon uva fragol kiwi insalata lattuga pomodor zucchin melanzan peperon carot patat cipoll aglio spinaci broccol cavol finocchi sedano basilico prezzemolo funghi zucca frutta verdura avocado cetriol rucola clementin'],
+  ['Salumi e formaggi', 'prosciutto salame salumi bresaola mortadella pancetta speck guanciale wurstel mozzarella parmigiano grana formaggi ricotta mascarpone stracchino pecorino philadelphia gorgonzola provol scamorza burrata feta asiago fontina emmental'],
+  ['Latte e uova', 'latte uova uovo yogurt burro margarina panna besciamella kefir budin'],
+  ['Carne e pesce', 'pollo carne macinato bistecc salsicc pesce salmone merluzzo tacchino maiale manzo vitello agnello hamburger gamber orata branzino calamar cozze vongole polpo seppie'],
+  ['Freschi pronti', 'gnocchi tortellin raviol lasagn tofu hummus'],
+  ['Pane e forno', 'pane pizza focaccia grissini cracker piadin panini brioche cornett lievito taralli gallette'],
+  ['Bevande', 'acqua vino birra succo cola aranciata spumante prosecco bibit amaro liquor'],
+  ['Colazione e dolci', 'caffè caffe tè camomilla tisan biscott marmellata cioccolat nutella cereali muesli miele merendin panettone pandoro torta caramelle cacao colomba'],
+  ['Snack e aperitivo', 'patatine arachidi pistacchi mandorle noci nocciole popcorn barrett salatini datteri'],
+  ['Sughi e conserve', 'passata pelati sugo ragù pesto legumi ceci fagioli lenticchie tonno acciugh olive capperi maionese ketchup senape mais'],
+  ['Dispensa', 'pasta riso farina zucchero sale olio aceto spaghetti penne fusilli dado spezie pepe origano farro orzo polenta'],
+  ['Frutta e verdura', 'mel pere pera banan aranc mandarin limon uva fragol kiwi insalata lattuga pomodor zucchin melanzan peperon carot patat cipoll aglio spinaci broccol cavol finocchi sedano basilico prezzemolo funghi zucca frutta verdura avocado cetriol rucola clementin ananas mango carciof radicchio asparagi'],
 ].map(([c, w]) => [c, w.split(' ')])
 const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ')
 export const guessCat = name => {
+  const n = norm(name), same = BY_NAME.get(n)
+  if (same) return same.cat
   const shop = SHOP_WORDS.find(([, re]) => re.test(name))
   if (shop) return shop[0]
+  // "Olio di semi bio" va con "Olio di semi": vince il prodotto più lungo con cui comincia
+  const near = PRODOTTI.filter(x => n.startsWith(x.name.toLowerCase() + ' ')).sort((a, b) => b.name.length - a.name.length)[0]
+  if (near) return near.cat
   const ws = norm(name).split(/[\s']+/)
   // Conta la prima parola riconosciuta: "passata di pomodoro" → Dispensa
   for (const w of ws) for (const [c, list] of WORDS)

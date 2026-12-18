@@ -37,7 +37,7 @@ test('lista della spesa', () => {
   assert.deepEqual(L.parseItem('mele 1,5 kg'), { name: 'Mele', qty: '1,5 kg' })
   assert.deepEqual(L.parseItem('2 gelati'), { name: 'Gelati', qty: '2' })
   assert.deepEqual(L.splitItems('pane, mele 1,5 kg, uova'), ['pane', 'mele 1,5 kg', 'uova'])
-  for (const [n, c] of Object.entries({ Mele: 'Frutta e verdura', Melanzane: 'Frutta e verdura', 'Passata di pomodoro': 'Dispensa', Pane: 'Pane e forno', Panettone: 'Dispensa', Sale: 'Dispensa', Salame: 'Carne e pesce', Salmone: 'Carne e pesce', 'Carta igienica': 'Igiene', Latte: 'Latte e uova', Detersivo: 'Pulizia casa', Panna: 'Latte e uova', Boh: 'Altro' }))
+  for (const [n, c] of Object.entries({ Mele: 'Frutta e verdura', Melanzane: 'Frutta e verdura', 'Passata di pomodoro': 'Sughi e conserve', Pane: 'Pane e forno', Panettone: 'Colazione e dolci', Sale: 'Dispensa', Salame: 'Salumi e formaggi', 'Acqua ossigenata': 'Farmacia', 'Olio di semi bio': 'Dispensa', 'Latte detergente': 'Igiene', Salmone: 'Carne e pesce', 'Carta igienica': 'Igiene', Latte: 'Latte e uova', Detersivo: 'Pulizia casa', Panna: 'Latte e uova', Boh: 'Altro' }))
     assert.equal(L.guessCat(n), c, n)
 })
 const med = { id: 'm', name: 'Pillola', who: 'Nonna', times: ['08:00', '20:00'], days: [], from: '2026-12-01', to: '', notify: ['u'] }
@@ -199,13 +199,15 @@ test('ordine delle tabelle', async () => {
   assert.deepEqual(applyOrder(['a', 'b', 'c', 'd'], ['d', 'b']), ['a', 'd', 'c', 'b'])
 })
 test('lista predefinita della spesa', () => {
-  assert.ok(L.STAPLES.length > 40 && L.STAPLES.every(x => L.CATS.includes(x.cat))); for (const x of L.STAPLES) assert.equal(L.STAPLES.filter(y => L.sameItem(x.name, y.name)).length, 1, x.name)
+  assert.ok(L.STAPLES.length > 350 && L.CATS.filter(k => !['Farmacia', 'Altri negozi', 'Altro'].includes(k)).every(k => L.STAPLES.some(x => x.cat === k)) && L.STAPLES.every(x => L.CATS.includes(x.cat))); for (const x of L.STAPLES) assert.equal(L.STAPLES.filter(y => L.sameItem(x.name, y.name)).length, 1, x.name)
+  for (const x of L.STAPLES) assert.equal(L.guessCat(x.name), x.cat, x.name)
+  assert.ok(L.found('Caffè', 'caffe') && L.found('Tè', 'te')); assert.equal(L.missingOf([{ name: 'mele' }]).length, L.STAPLES.length - 1)
   assert.deepEqual(L.usualOf({ usual: [] }), []); assert.equal(L.usualOf({ usual: null }), L.STAPLES)
   const o = L.shopOps([{ id: 'a', name: 'Latte', status: 'dispensa' }], [{ name: 'latte', cat: 'x' }, { name: 'Pane', cat: 'Pane e forno' }], 'u', () => 'n', 5)
   assert.deepEqual(o.map(x => [x.op, x.id]), [['patch', 'a'], ['set', 'n']]); assert.equal(o[1].data.status, 'manca')
 })
 test('figurine dei prodotti', () => {
-  for (const [n, e] of Object.entries({ Mele: '🍎', 'Petto di pollo': '🍗', 'Fette biscottate': '🍞', 'Verdure surgelate': '🧊', 'Carta igienica': '🧻', 'Detersivo piatti': '🍽️', Melanzane: '🍆', Pane: '🥖', Panna: '🥛', Croccantini: '🐶', Parmigiano: '🧀' })) assert.equal(L.emojiOf(n, L.guessCat(n)), e, n)
+  for (const [n, e] of Object.entries({ Mele: '🍎', 'Petto di pollo': '🍗', 'Fette biscottate': '🍞', 'Verdure surgelate': '🥦', 'Carta igienica': '🧻', 'Detersivo piatti': '🍽️', Melanzane: '🍆', Pane: '🥖', Panna: '🥛', Croccantini: '🐶', Parmigiano: '🧀' })) assert.equal(L.emojiOf(n, L.guessCat(n)), e, n)
   for (const k of L.CATS) assert.ok(L.CAT_EMOJI[k], k)
   assert.ok(L.STAPLES.filter(x => L.emojiOf(x.name) === '🛒').length === 0, L.STAPLES.filter(x => L.emojiOf(x.name) === '🛒').map(x => x.name).join())
 })
@@ -251,7 +253,7 @@ test('altri negozi: ferramenta e ricambi', () => {
   const g = n => [n, L.guessCat(n)]
   for (const n of ['Viti da legno', 'Silicone', 'Carta vetrata', 'Guarnizioni']) assert.deepEqual(g(n), [n, 'Ferramenta'])
   for (const n of ['Olio motore', 'Tergicristalli', 'Batteria auto', 'Filtro olio']) assert.deepEqual(g(n), [n, 'Ricambi auto'])
-  for (const [n, c] of [['Olio', 'Dispensa'], ['Vitello', 'Altro'], ['Vino', 'Bevande'], ['Carta igienica', 'Igiene'], ['Dado', 'Dispensa']]) assert.equal(L.guessCat(n), c, n)
+  for (const [n, c] of [['Olio', 'Dispensa'], ['Vitello', 'Carne e pesce'], ['Vino', 'Bevande'], ['Carta igienica', 'Igiene'], ['Dado', 'Dispensa']]) assert.equal(L.guessCat(n), c, n)
   assert.equal(L.shopFold('Ferramenta'), 'altri'); assert.equal(L.shopFold('Altro'), 'negozio'); assert.equal(L.shopFold('Farmacia'), 'farmacia')
 })
 test('schede salute', () => {

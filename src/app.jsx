@@ -559,7 +559,7 @@ function Spesa({ c }) {
   const old = s.shopping.filter(i => i.status === 'dispensa').sort((a, b) => b.at - a.at)
   const f = text.trim().toLowerCase(), busy = n => s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n))
   // Mentre si scrive: suggerimenti da quello già comprato e dalla lista predefinita
-  const again = f.length < 2 ? [] : [...old, ...L.usualOf(s.family).filter(u => !old.some(i => L.sameItem(i.name, u.name)))].filter(i => i.name.toLowerCase().includes(f) && !busy(i.name)).slice(0, 8)
+  const again = f.length < 2 ? [] : [...old, ...L.usualOf(s.family).filter(u => !old.some(i => L.sameItem(i.name, u.name)))].filter(i => L.found(i.name, f) && !busy(i.name)).sort(L.byStart(f)).slice(0, 12)
   const total = miss.length + cart.length
   const fresh = s.shopper && Date.now() - s.shopper.at < 6 * 36e5 ? s.shopper : null
   const patch = (i, data, msg) => c.write([{ op: 'patch', col: 'shopping', id: i.id, data }], msg)
@@ -615,7 +615,7 @@ function UsualSheet({ c, data: kind = 'spesa' }) {
   // Le medicine con un promemoria compaiono per prime, senza doverle riscrivere
   const mine = med ? [...new Set(c.s.meds.map(m => m.name))].map(name => ({ name, cat: 'In uso' })) : [], all = [...mine, ...list.filter(x => !mine.some(m => L.sameItem(m.name, x.name)))]
   const there = n => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n)), picked = all.filter(x => sel.includes(x.name) && !there(x.name))
-  const shown = (edit ? list : all).filter(x => !f || x.name.toLowerCase().includes(f.toLowerCase())), groups = ['In uso', ...K.cats].map(k => [k, shown.filter(x => x.cat === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length)
+  const shown = (edit ? list : all).filter(x => !f || L.found(x.name, f)), groups = ['In uso', ...K.cats].map(k => [k, shown.filter(x => x.cat === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length)
   const put = (v, msg) => c.write([{ op: 'patch', col: 'family', data: { [K.key]: v } }], msg, [{ op: 'patch', col: 'family', data: { [K.key]: c.s.family[K.key] || null } }])
   const create = () => { const name = f[0].toUpperCase() + f.slice(1), cat = K.guess(name); put([...list, { name, cat }], `${name}: in “${cat}”`); setFold(K.pre + cat, true); if (!edit) setSel([...sel, name]); setQ('') }
   const add = () => {
@@ -633,10 +633,13 @@ function UsualSheet({ c, data: kind = 'spesa' }) {
     <Field label={K.reparto}>{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{K.cats.map(x => <option key={x}>{x}</option>)}</select>}</Field>
     <button class="btn prim wide">Salva</button>
     <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was}: fuori dalla ${K.title.toLowerCase()}`); setForm(null) }}>Togli dalla {K.title.toLowerCase()}</button></form></Sheet>
+  // Chi ha già modificato la sua lista può prendere i prodotti nuovi senza perdere le modifiche
+  const extra = !med && c.s.family[K.key] ? L.missingOf(list) : []
   return <Sheet title={K.title} onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : <>{med && picked.length === 1 && <button class="btn" onClick={() => { setSel([]); c.open('editMed', { name: picked[0].name }) }}><Icon n="bell" s={20} />Promemoria</button>}<button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : med && picked.length === 1 ? 'Nella spesa' : `Aggiungi ${picked.length === 1 ? `1 ${K.uno}` : `${picked.length} ${K.tanti}`}`}</button></>}>
     <div class="ust"><input type="search" aria-label={`Cerca o aggiungi ${med ? 'una medicina' : 'un prodotto'}`} placeholder="Cerca o aggiungi" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon n="edit" s={18} />{edit ? 'Fatto' : 'Modifica'}</button></div>
     <p class="hint">{edit ? `Tocca ${med ? 'una medicina per cambiarla o toglierla. Per aggiungerne una, scrivila' : 'un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo'} qui sopra.` : K.hint}</p>
     {f && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
+    {extra.length > 0 && !f && (edit || list.length < 150) && <button class="btn wide" onClick={() => put([...list, ...extra], extra.length === 1 ? `${extra[0].name}: di nuovo nella lista` : `${extra.length} prodotti aggiunti alla lista`)}><Icon n="plus" s={18} />Aggiungi {extra.length === 1 ? 'il prodotto che manca' : `i ${extra.length} prodotti che mancano`}</button>}
     <div class="over usl">{groups.map(([k, l]) => { const n = l.filter(x => sel.includes(x.name) && !there(x.name)).length
       return <Fold key={k} class="tint" id={K.pre + k} force={!!f} head={<><i class="cem" aria-hidden="true">{K.catPic[k]}</i>{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}><div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <i aria-hidden="true">{K.pic(x.name, x.cat)}</i>
         return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}>{pic}<span>{x.name}</span><b><Icon n="edit" s={12} /></b></button>
