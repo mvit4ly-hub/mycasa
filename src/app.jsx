@@ -6,7 +6,7 @@ import { Simple } from './simple.jsx'
 import { callNow } from './calls.js'
 import { Fold, setFold } from './fold.jsx'
 import { PayArt, ShopArt, MedArt } from './cards.jsx'
-import { useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
+import { TRY, tryWeather, useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
 import { Carte, CardSheet, EditCard } from './carte.jsx'
@@ -762,6 +762,7 @@ function WeatherSheet({ c }) {
   return <Sheet title={w.sample ? 'Meteo di esempio' : f.place} onClose={c.close}>
     <div class="now"><Wx code={w.code} s={74} /><div><strong>{w.temp}°</strong><span>{wordOf(w.code)}{t && `, da ${t.min}° a ${t.max}°`}</span></div></div>
     {t?.rain >= 40 && <p class="umb">Oggi può piovere: probabilità {t.rain}%.</p>}
+    {w.sample && <div class="wtry"><Chips label="Prova il tempo" value={w.code} onChange={n => { tryWeather(n); c.close() }} options={TRY} /></div>}
     <ul class="fore">{days.map(d => <li key={d.date}><span>{wday(d.date, c.today)}</span><Wx code={d.code} s={34} /><small>{d.rain >= 20 ? d.rain + '%' : ''}</small><span class="mm">{d.min}° <b>{d.max}°</b></span></li>)}</ul>
     <p class="hint">Dati <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a>. La percentuale è la probabilità di pioggia.</p>
     {c.can.edit && !w.sample && <button class="btn wide" onClick={() => c.open('place')}>Cambia comune</button>}

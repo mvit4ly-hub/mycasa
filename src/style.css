@@ -461,3 +461,25 @@ nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:backgrou
 
 /* Il carrello sta dentro la tabella del suo negozio */
 .got{margin-top:14px;padding-top:12px;border-top:2px dashed var(--t2)}.got h3{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:2px}.got h3 svg{color:var(--i)}.got h3 span{margin-left:auto;font:500 14px Figtree,sans-serif;color:var(--mut)}
+
+/* Home: il paesaggio segue il meteo */
+.wtry{margin-bottom:12px}
+.w-sole:is(.mattina,.giorno){background:linear-gradient(#1f6fe5 34%,#a8e0ff);--f:#8fd48f;--n:#4cba78}.w-sole.mattina{background:linear-gradient(#3a78e6 34%,#ffd9a8)}
+:is(.mattina,.giorno):is(.w-sole,.w-poco) .sun::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(rgb(255 224 122/.75) 0 12deg,transparent 12deg 30deg);mask:radial-gradient(circle,transparent 32px,#000 33px,transparent 49px);animation:w-raggi 26s linear infinite}@keyframes w-raggi{to{transform:rotate(360deg)}}
+.w-fiori{position:absolute;left:4px;bottom:24px;width:104px;overflow:visible}
+:is(.mattina,.giorno).w-nuvole{background:linear-gradient(#5b7096 34%,#bcc8d8);--f:#86a78f;--n:#5c8a70}.w-nuvole .cl{animation-duration:9s}.w-nuvole .tree{animation-duration:2s}
+.w-foglie{position:absolute;inset:0;overflow:hidden}.w-foglie svg{position:absolute;left:-24px;width:15px;animation:w-foglia 9s linear infinite}@keyframes w-foglia{0%{transform:translate(0,-10px) rotate(0)}50%{transform:translate(52cqw,26px) rotate(300deg)}100%{transform:translate(calc(100cqw + 60px),64px) rotate(720deg)}}
+:is(.mattina,.giorno).w-nebbia{background:linear-gradient(#7d8ba3 30%,#d5dbe3);--f:#b3c2bd;--n:#8fa89c}.sera.w-nebbia{background:linear-gradient(#4b4670 34%,#b79fb0);--f:#8b7f9e;--n:#625a80}.notte.w-nebbia{background:linear-gradient(#20284c 34%,#5d6893)}
+.w-nebbia .house{opacity:.82}.w-nebbie i{position:absolute;left:-30%;width:160%;height:46px;border-radius:50%;background:radial-gradient(closest-side,rgb(255 255 255/.82),transparent);animation:w-neb 13s ease-in-out infinite alternate}.w-nebbie i:nth-child(1){bottom:26px}.w-nebbie i:nth-child(2){bottom:66px;animation-duration:19s;animation-direction:alternate-reverse;opacity:.8}.w-nebbie i:nth-child(3){bottom:112px;animation-duration:24s;opacity:.55}.notte .w-nebbie{opacity:.5}@keyframes w-neb{from{transform:translateX(-12%)}to{transform:translateX(14%)}}
+:is(.mattina,.giorno).w-pioggia{--f:#5f9478;--n:#3d7a5e}:is(.mattina,.giorno).w-temporale{background:linear-gradient(#262f52 34%,#66749a);--f:#4a7465;--n:#2f5d4b}.sera.w-temporale{background:linear-gradient(#1d1a45 34%,#5b4a78)}.w-temporale .cl{filter:brightness(.5)!important}.w-pioggia .cl{filter:brightness(.74)}
+.fall.lento{opacity:.5;background-size:auto;transform:scale(1.5);animation-duration:1.1s}.w-temporale .fall{animation-duration:.45s}.w-temporale .fall.lento{animation:none;opacity:.28}
+.w-onda{transform-box:fill-box;transform-origin:center;animation:w-onda 1.5s ease-out infinite}@keyframes w-onda{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.w-lampo{position:absolute;left:34%;bottom:88px;width:38px;opacity:0;animation:w-lampo 7s linear infinite}@keyframes w-lampo{0%,60%,71%,100%{opacity:0}61%,66%{opacity:1}68%{opacity:.5}}
+.w-luce{position:absolute;inset:0;background:#fff;opacity:0;animation:w-luce 7s linear infinite}@keyframes w-luce{0%,60%,70%,100%{opacity:0}61.5%{opacity:.26}}
+:is(.mattina,.giorno).w-neve{background:linear-gradient(#5f7fb4 34%,#dbe7f6);--f:#dbe6f7;--n:#f3f8ff}.sera.w-neve{background:linear-gradient(#3a3679 34%,#c99fb4);--f:#b9b4dd;--n:#dcdaf2}.notte.w-neve{background:linear-gradient(#161f4e 34%,#4a5b98);--f:#8797cc;--n:#bac6ec}
+.w-man{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.6s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.w-foglie{display:none}.w-lampo{opacity:1}}
+.sky:not(.pagina) :is(.hi h1,.nm){font-size:clamp(21px,6.9cqw,34px)}.sky:not(.pagina) .hi h1{white-space:nowrap}
+:is(.mattina,.giorno).w-nebbia{background:linear-gradient(#5f6e88 34%,#cdd4dd)}
+/* Fiocchi sparsi, non in fila */
+.w-neve .fall{inset:-190px 0 0;background:radial-gradient(circle at 12% 20%,#fff 2.4px,transparent 3px) 0 0/83px 95px,radial-gradient(circle at 70% 60%,#fff 1.8px,transparent 2.4px) 0 0/61px 95px,radial-gradient(circle at 40% 85%,rgb(255 255 255/.8) 1.4px,transparent 2px) 0 0/47px 63.333px,radial-gradient(circle at 85% 10%,rgb(255 255 255/.85) 2px,transparent 2.6px) 0 0/109px 190px;animation:w-fiocchi 9s linear infinite}@keyframes w-fiocchi{to{transform:translate(0,190px)}}

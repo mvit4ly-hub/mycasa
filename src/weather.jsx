@@ -20,7 +20,10 @@ export const parse = r => ({
   temp: Math.round(r.current.temperature_2m) + 0, code: r.current.weather_code,
   days: r.daily.time.map((date, i) => ({ date, code: r.daily.weather_code[i], max: Math.round(r.daily.temperature_2m_max[i]) + 0, min: Math.round(r.daily.temperature_2m_min[i]) + 0, rain: r.daily.precipitation_probability_max?.[i] ?? null })),
 })
-const sample = () => { const t = ymd(new Date()); return { temp: 9, code: 2, sample: true, days: [[2, 12, 5, 10], [61, 10, 6, 80], [3, 9, 4, 25], [0, 11, 2, 0], [1, 12, 3, 5], [80, 11, 5, 65]].map(([code, max, min, rain], i) => ({ date: addDays(t, i), code, max, min, rain })) } }
+export const TRY = [[0, 'Sole'], [2, 'Poco nuvoloso'], [3, 'Nuvoloso'], [45, 'Nebbia'], [63, 'Pioggia'], [95, 'Temporale'], [73, 'Neve']]
+let tried = 2
+export const tryWeather = n => { tried = n; dispatchEvent(new Event('mycasa-prova')) }
+const sample = () => { const t = ymd(new Date()); return { temp: { 0: 17, 73: -1, 45: 5 }[tried] ?? 9, code: tried, sample: true, days: [[tried, 12, 5, tried > 50 ? 80 : 10], [61, 10, 6, 80], [3, 9, 4, 25], [0, 11, 2, 0], [1, 12, 3, 5], [80, 11, 5, 65]].map(([code, max, min, rain], i) => ({ date: addDays(t, i), code, max, min, rain })) } }
 
 // null = niente da mostrare. Un dato vecchio di oltre 6 ore non si mostra come attuale.
 export function useWeather(family, isSample) {
@@ -48,6 +51,8 @@ export function useWeather(family, isSample) {
     const t = setInterval(load, 3e5); document.addEventListener('visibilitychange', load); addEventListener('online', load); addEventListener('mycasa-meteo', load)
     return () => { on = false; clearInterval(t); clearTimeout(again); removeEventListener('mycasa-meteo', load); document.removeEventListener('visibilitychange', load); removeEventListener('online', load) }
   }, [at, isSample])
+  const [, redraw] = useState(0)
+  useEffect(() => { if (!isSample) return; const f = () => redraw(n => n + 1); addEventListener('mycasa-prova', f); return () => removeEventListener('mycasa-prova', f) }, [isSample])
   return isSample ? sample() : w
 }
 
