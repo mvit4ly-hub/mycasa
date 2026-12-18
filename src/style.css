@@ -422,7 +422,7 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 /* Tabelle che si spostano tenendo premuto il titolo. In colonna, così l'ordine si può cambiare. */
 .over{display:flex;flex-direction:column}.over>*{flex:none}.over>[data-fold]{margin-top:16px!important}.over>:is(.torna,.acts){order:99}.tab-famiglia .over{padding-top:4px}
 .foldb{touch-action:pan-y;-webkit-touch-callout:none}.fold{user-select:none;-webkit-user-select:none}
-.sorting [data-fold]>:not(h2){display:none}.sorting [data-fold]{padding-bottom:16px!important}.sorting [data-fold]>h2{margin-bottom:0!important}
+.sorting [data-fold]:not([data-fisso])>:not(h2){display:none}.sorting [data-fold]:not([data-fisso]){padding-bottom:16px!important}.sorting [data-fold]:not([data-fisso])>h2{margin-bottom:0!important}
 .over>.moving{position:relative;z-index:6;box-shadow:0 14px 34px rgb(10 16 50/.32);outline:2px solid light-dark(#2848c4,#8ea5ff)}
 
 /* Lista predefinita della spesa */
@@ -565,3 +565,4 @@ textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-h
 
 /* La pagina sta già in mezzo alle barre del telefono: niente spazio doppio (bordi.js) */
 [data-dentro] body{--safe-area-inset-top:0px;--safe-area-inset-bottom:0px}
+[data-fisso]>h2{user-select:none;-webkit-user-select:none}
