@@ -1,13 +1,12 @@
-// Scene animate in cima a ogni sezione, alte come quella della home.
-import { Sky, Clouds, Dog, Hills, Albero, AlberoLuci } from './scene.jsx'
-import { Lg, Rg } from './luci.jsx'
+// I posti del paese: banca, farmacia, mercato e parco. Davanti, gli oggetti animati di ogni sezione.
+import { Lg, Rg, Albero } from './luci.jsx'
 
 const Ombra = ({ x, r, y = 159 }) => <ellipse cx={x} cy={y} rx={r} ry="4" fill="#000" opacity=".22" />
 const Coin = ({ i }) => <g class="p-coin" style={{ animationDelay: -i * 1.2 + 's' }}><circle cx="172" cy="34" r="11" fill="#a97400" /><circle cx="171.2" cy="33.4" r="10.6" fill="url(#c-gold)" /><circle cx="171.2" cy="33.4" r="7.6" fill="none" stroke="#b98200" stroke-width="1.2" /><path d="M175 29.5a5 5 0 1 0 0 8M166.5 32h6M166.5 35h5" fill="none" stroke="#8f6200" stroke-width="1.7" stroke-linecap="round" /></g>
 const NUMS = [[37, 99], [61, 99], [85, 99], [37, 115], [61, 115], [85, 115], [37, 131], [61, 131], [85, 131]]
 const Foglio = ({ from }) => <g font-family="Figtree,sans-serif" font-size="10" font-weight="600" text-anchor="middle" fill="#5b6582">{NUMS.map(([x, y], i) => <text key={i} x={x} y={y + 4}>{from + i}</text>)}</g>
 // Calendario che volta pagina e salvadanaio di porcellana con le monete che cadono
-const Conti = <>
+const OggConti = <>
   <defs><Rg id="c-gold" c={['#fff6bd', '#ffd23a', '#d99a00']} /><Lg id="c-paper" c={['#ffffff', '#e8ecf6']} /><Lg id="c-red" c={['#f2674c', '#c13c26']} /><Lg id="c-ring" x2={1} y2={0} c={['#737d95', '#eef1f7', '#6a7389']} /><Rg id="c-pig" cx=".34" cy=".22" r=".95" c={['#ffe1e8', '#ffa9ba', '#ef7d95', '#c9566f']} /><Rg id="c-pig2" c={['#ffb9c7', '#e6748d', '#b94a63']} /><Lg id="c-curl" x1={0} y1={1} x2={1} y2={0} c={['#d5dbea', '#fff']} /></defs>
   <Ombra x={62} r={52} /><Ombra x={173} r={48} />
   <path d="M22 58h84a7 7 0 0 1 7 7v85a7 7 0 0 1-7 7H22z" fill="#b5bfd6" /><rect x="17" y="60" width="93" height="97" rx="7" fill="#d3daea" /><rect x="14" y="58" width="93" height="97" rx="7" fill="url(#c-paper)" /><Foglio from={10} />
@@ -24,7 +23,7 @@ const Conti = <>
     <path d="M159 80q13-3 26 0" stroke="#7a2a3e" stroke-width="4.6" stroke-linecap="round" fill="none" /><path d="M139 100c5-10 15-15 25-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75" /><circle cx="136" cy="109" r="2.4" fill="#fff" opacity=".7" /></g>
 </>
 // Flacone di plastica ambrata, sveglia di metallo che suona e capsula che saltella
-const Medicine = <>
+const OggMedicine = <>
   <defs><Lg id="m-amber" x2={1} y2={0} c={['#c86b06', '#ffb347', '#ffcb75', '#f09222', '#b35a00']} /><Lg id="m-cap" x2={1} y2={0} c={['#c9d0df', '#ffffff', '#f3f5fa', '#b4bdd0']} /><Lg id="m-label" x2={1} y2={0} c={['#dfe4ee', '#fff', '#fff', '#d3d9e6']} /><Lg id="m-white" c={['#fff', '#eef1f7', '#b9c2d4']} /><Lg id="m-blue" c={['#7f9dff', '#2f51d6', '#162c86']} /><Rg id="m-steel" c={['#9db4ff', '#3458e0', '#152a80']} /><Rg id="m-bell" c={['#fff7c9', '#ffd033', '#b98000']} /><Rg id="m-face" cx=".5" cy=".4" r=".7" c={['#fff', '#f7f8fc', '#ccd4e4']} /></defs>
   <ellipse class="p-ombra" cx="36" cy="158" rx="26" ry="3.5" fill="#000" opacity=".2" /><Ombra x={114} r={38} /><Ombra x={193} r={34} />
   <g class="p-jump"><g transform="rotate(-28 36 140)"><rect x="8" y="128" width="54" height="25" rx="12.5" fill="url(#m-white)" /><path d="M35 128h14.5a12.5 12.5 0 0 1 0 25H35z" fill="url(#m-blue)" /><path d="M35 128v25" stroke="#0f2068" stroke-width="1.2" opacity=".5" /><path d="M18 133.5h13M39 133.5h11" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".85" /></g></g>
@@ -41,7 +40,7 @@ const Medicine = <>
 const Wheel = ({ x }) => <g class="p-wheel" style={{ transformOrigin: `${x}px 150px` }}><circle cx={x} cy="150" r="7.5" fill="#20263f" /><circle cx={x} cy="150" r="4" fill="url(#f-steel)" /><path d={`M${x} 146v8M${x - 4} 150h8`} stroke="#59627d" stroke-width="1.3" /></g>
 const Mela = ({ x, y, r = 9, c = 'f-red' }) => <g><circle cx={x} cy={y} r={r} fill={`url(#${c})`} /><ellipse cx={x - r * .35} cy={y - r * .42} rx={r * .26} ry={r * .18} fill="#fff" opacity=".8" transform={`rotate(-30 ${x - r * .35} ${y - r * .42})`} />{c === 'f-red' && <path d={`M${x} ${y - r + 1}q0-4 3-5`} fill="none" stroke="#5f3a1c" stroke-width="1.7" stroke-linecap="round" />}</g>
 // Banco del mercato e carrello che arriva, si riempie e riparte
-const Spesa = <>
+const OggSpesa = <>
   <defs><Rg id="f-red" c={['#ff9a7d', '#e23a27', '#9c1512']} /><Rg id="f-org" c={['#ffe0a0', '#ff9f2e', '#d26a00']} /><Rg id="f-lem" c={['#fffbc4', '#ffdc3a', '#cf9c00']} /><Lg id="f-green" c={['#b6ec84', '#63b545', '#2f7a33']} /><Lg id="f-wood" c={['#e6b27a', '#c38448', '#975c2b']} /><Lg id="f-post" x2={1} y2={0} c={['#d89c60', '#9d622f']} /><Lg id="f-cloth" c={['#ff7e62', '#e04d35', '#b93520']} /><Lg id="f-white" c={['#fff', '#f2f2f5', '#cfd3de']} /><Lg id="f-steel" x2={1} c={['#fff', '#aab4c8', '#6d7893']} /><Lg id="f-bread" x2={1} y2={0} c={['#f7cf8c', '#d98f3f', '#a45f1f']} /><Lg id="f-milk" x2={1} y2={0} c={['#fff', '#eef3fa', '#c4cfdf']} /></defs>
   <Ombra x={170} r={64} /><path d="M113 80h6v78h-6zM221 80h6v78h-6z" fill="url(#f-post)" /><path d="M119 82h102v36H119z" fill="#000" opacity=".16" />
   <g><Mela x={130} y={113} /><Mela x={147} y={113} /><Mela x={138} y={101} /><Mela x={166} y={113} c="f-org" /><Mela x={183} y={113} c="f-org" /><Mela x={174} y={101} c="f-org" /><path d="M198 122c-5-12 0-24 4-29 3 3 4 6 5 9 2-5 5-8 8-10 5 8 7 20 3 30z" fill="url(#f-green)" /><path d="M203 118c0-8 0-14-1-20M208 119c1-8 3-15 6-20" fill="none" stroke="#d9f7b5" stroke-width="1.6" stroke-linecap="round" /></g>
@@ -61,9 +60,9 @@ const Viso = ({ pelle, scuro, iride, labbra, anziano }) => <><ellipse cx="-16.5"
 // Mano aperta che saluta, polso in 0,0
 const Mano = ({ f }) => <g fill={`url(#${f})`}><path d="M-4.5 1c-2-5-1.5-9 0-10h8c2 2 2 7 0 10z" /><g stroke={f === 'p-sk2' ? '#b87a50' : '#eebb94'} stroke-width="2.7" stroke-linecap="round"><path d="M-3.5-8l-1.6-6M-.8-8.5l-.4-7.3M2-8.5l1-6.8M4-6.5l2.8-4.8M-4.5-4l-4-2.5" /></g></g>
 // Nonna, papà e bambino che salutano, con i cuori che salgono
-const Famiglia = <>
-  <defs><AlberoLuci /><Rg id="p-cuore" c={['#ffc2cc', '#ff6f88', '#d63a58']} /><Rg id="p-sk1" c={['#ffe4cc', '#f3c3a0', '#d49a75']} /><Rg id="p-sk2" c={['#eebb90', '#cf9364', '#a1663d']} /><Lg id="p-lilla" c={['#c8b3ff', '#9a7cea', '#6c4fc0']} /><Lg id="p-senape" c={['#ffdc62', '#f0b01e', '#bd7f00']} /><Lg id="p-menta" c={['#74e6b4', '#34b37f', '#1b7c57']} /><Rg id="p-grigi" c={['#fff', '#dfe3ea', '#a9b0be']} /><Rg id="p-neri" c={['#5a4b52', '#2b2126', '#120c0f']} /><Rg id="p-casta" c={['#b56c3f', '#7a3f20', '#472010']} /></defs>
-  <Ombra x={22} r={17} /><Albero /><Ombra x={80} r={24} /><Ombra x={143} r={30} /><Ombra x={203} r={22} />
+const OggFamiglia = <>
+  <defs><Rg id="p-cuore" c={['#ffc2cc', '#ff6f88', '#d63a58']} /><Rg id="p-sk1" c={['#ffe4cc', '#f3c3a0', '#d49a75']} /><Rg id="p-sk2" c={['#eebb90', '#cf9364', '#a1663d']} /><Lg id="p-lilla" c={['#c8b3ff', '#9a7cea', '#6c4fc0']} /><Lg id="p-senape" c={['#ffdc62', '#f0b01e', '#bd7f00']} /><Lg id="p-menta" c={['#74e6b4', '#34b37f', '#1b7c57']} /><Rg id="p-grigi" c={['#fff', '#dfe3ea', '#a9b0be']} /><Rg id="p-neri" c={['#5a4b52', '#2b2126', '#120c0f']} /><Rg id="p-casta" c={['#b56c3f', '#7a3f20', '#472010']} /></defs>
+  <Ombra x={80} r={24} /><Ombra x={143} r={30} /><Ombra x={203} r={22} />
   <Heart x={112} y={62} d={0} /><Heart x={172} y={52} d={-1.6} /><Heart x={222} y={74} d={-3.1} />
   <g class="p-nod"><g class="p-arm" style={{ transformOrigin: '64px 124px' }}><path d="M68 124L53 112" stroke="#7d60d2" stroke-width="11" stroke-linecap="round" /><path d="M53 112l-3-12" stroke="#8d70de" stroke-width="9.5" stroke-linecap="round" /><g transform="translate(49 95) rotate(-10)"><Mano f="p-sk1" /></g></g>
     <circle cx="80" cy="62" r="9.5" fill="url(#p-grigi)" /><path d="M74 58q6-4 12 0M73 63q7-4 14 0" fill="none" stroke="#9aa2b2" stroke-width="1" /><path d="M60 92c-2-18 7-27 20-27s22 9 20 27c-2 6-38 6-40 0z" fill="url(#p-grigi)" />
@@ -75,8 +74,58 @@ const Famiglia = <>
     <path d="M183 160v-21c0-12 8-18 20-18s20 6 20 18v21z" fill="url(#p-menta)" /><path d="M197 114h12v9q-6 6-12 0z" fill="#d49a75" /><path d="M195 121q8 9 16 0" fill="none" stroke="#14694a" stroke-width="2" /><path d="M203 133l2.7 5.5 6 .8-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6-.8z" fill="#ffe14d" /><path d="M190 136q-2 12-1 24" stroke="#14694a" stroke-width="1.3" fill="none" opacity=".55" />
     <g transform="translate(203 103) scale(.93)"><path d="M-18 2C-20-18-9-23 0-23s20 5 18 25z" fill="url(#p-casta)" /><Viso pelle="p-sk1" scuro="#d49a75" iride="#4c7a3f" labbra="#c0504a" /><path d="M-18 1C-20-17-9-24 1-24c12 0 19 8 17 25-2-3-3-6-4-9-2 0-4-1-5-3-1 2-3 3-5 3-2 0-3-1-4-3-2 3-4 4-7 4-2 0-4 0-5 0-2 2-4 5-6 8z" fill="url(#p-casta)" /><path d="M-11-16q7-5 14-4" fill="none" stroke="#dc9a68" stroke-width="1.6" stroke-linecap="round" opacity=".75" /><g fill="#c57f58"><circle cx="-8" cy="5" r=".6" /><circle cx="-10" cy="6.5" r=".6" /><circle cx="8" cy="5" r=".6" /><circle cx="10" cy="6.5" r=".6" /></g></g></g>
 </>
-const ART = { scadenze: Conti, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }
-// `action`: [testo, cosa fa, icona, etichetta per chi usa la lettura schermo]
-export const PageScene = ({ k, says, onTap, children }) => <Sky class="sky pagina"><Clouds n={3} />{children}
-  <Hills plain />
-  <svg class="house" viewBox="-5 -2 245 172" aria-hidden="true">{ART[k]}</svg><Dog page={k} says={says} onTap={onTap} /></Sky>
+
+const Scritta = ({ x, y, s = 11, c = '#fff', children }) => <text x={x} y={y} font-family="Familjen,Figtree,sans-serif" font-size={s} font-weight="700" letter-spacing="1" text-anchor="middle" fill={c}>{children}</text>
+const Lampione = ({ x, dark }) => <g>{dark && <circle class="h-luce" cx={x} cy="92" r="24" fill="url(#h-glow)" />}<ellipse cx={x} cy="162" rx="7" ry="2" fill="#000" opacity=".25" /><path d={`M${x - 4} 162l1.5-5h5l1.5 5zM${x - 1.3} 158V100h2.6v58z`} fill="#2b3350" /><path d={`M${x - 5} 100h10l1.5-14h-13z`} fill={dark ? '#ffe89a' : '#dcecf8'} stroke="#2b3350" stroke-width="1.5" /><path d={`M${x - 8} 86h16l-5-6h-6z`} fill="#2b3350" /><circle cx={x} cy="79" r="1.8" fill="#2b3350" /></g>
+const Vetrina = ({ x, y, w, h, children }) => <g><rect x={x - 2.5} y={y - 2.5} width={w + 5} height={h + 5} rx="1.5" fill="#fff" /><rect x={x} y={y} width={w} height={h} fill="url(#h-win)" />{children}<path d={`M${x + 3} ${y + h * .7}l${h * .5}-${h * .55}`} stroke="#fff" stroke-width="2.2" opacity=".5" stroke-linecap="round" /></g>
+const Tenda = ({ x, y, w, n, c }) => <g>{[...Array(n)].map((_, i) => { const p = w / n; return <path key={i} d={`M${x + i * p} ${y}h${p}v9a${p / 2} 4.5 0 0 1-${p} 0z`} fill={i % 2 ? '#fff' : c} /> })}<path d={`M${x} ${y}h${w}`} stroke="#000" stroke-width="1.2" opacity=".25" /><path d={`M${x} ${y + 9}h${w}v4H${x}z`} fill="#000" opacity=".12" /></g>
+const Bianco = ({ d, w = 7 }) => <path d={d} fill="none" stroke="#fff" stroke-width={w} stroke-linecap="round" stroke-linejoin="round" />
+// Banca di paese con colonne; davanti il calendario e il salvadanaio
+const Banca = ({ dark, wx }) => <><defs><Lg id="b-muro" c={['#f4f7ff', '#d3dcf0']} /><Lg id="b-col" x2={1} y2={0} c={['#b9c5e0', '#ffffff', '#f0f4fd', '#9fadcd']} /><Lg id="b-tetto" c={['#4a6ce0', '#2744ae', '#182e80']} /></defs>
+  <Lampione x={-14} dark={dark} /><ellipse cx="76" cy="163" rx="82" ry="4" fill="#000" opacity=".18" />
+  <path d="M14 86h124v70H14z" fill="url(#b-muro)" /><path d="M114 86h24v70h-24z" fill="#8fa0c6" opacity=".35" />
+  {dark && <circle class="h-luce" cx="76" cy="126" r="44" fill="url(#h-glow)" />}
+  <path d="M62 156v-40a14 14 0 0 1 28 0v40z" fill="url(#h-door)" /><path d="M66 117a10 10 0 0 1 20 0z" fill="url(#h-win)" /><path d="M76 104v52M67 124h6v12h-6zM79 124h6v12h-6zM67 140h6v12h-6zM79 140h6v12h-6z" fill="none" stroke="#14256e" stroke-width="1.2" /><circle cx="73.5" cy="138" r="1.3" fill="#ffd62e" /><circle cx="78.5" cy="138" r="1.3" fill="#ffd62e" />
+  <Vetrina x={32} y={112} w={15} h={26}><path d="M39.5 112v26M32 125h15" stroke="#fff" stroke-width="1.6" /></Vetrina><Vetrina x={105} y={112} w={15} h={26}><path d="M112.5 112v26M105 125h15" stroke="#fff" stroke-width="1.6" /></Vetrina>
+  {[17, 49, 93, 125].map(x => <g key={x}><rect x={x} y="98" width="10" height="56" fill="url(#b-col)" /><path d={`M${x + 3.3} 101v50M${x + 6.6} 101v50`} stroke="#8c9cc2" stroke-width=".8" opacity=".6" /><path d={`M${x - 2} 94h14v4h-14zM${x - 2} 152h14v4h-14z`} fill="#fff" /><path d={`M${x - 2} 97h14M${x - 2} 155h14`} stroke="#9fadcd" stroke-width="1" /></g>)}
+  <path d="M10 82h132v13H10z" fill="#eef2fc" /><path d="M10 93h132v2H10z" fill="#9fadcd" /><Scritta x={76} y={92.5} c="#2443b4">BANCA</Scritta>
+  <path d="M5 82l71-38 71 38z" fill="url(#b-tetto)" /><path d="M24 79l52-28 52 28z" fill="#f6f8ff" /><path d="M24 79l52-28 52 28" fill="none" stroke="#9fadcd" stroke-width="1.4" /><circle cx="76" cy="69" r="8" fill="url(#c-gold)" stroke="#a97400" stroke-width="1" /><path d="M79 66a4 4 0 1 0 0 6M72 68h5M72 70.5h4" fill="none" stroke="#8f6200" stroke-width="1.3" stroke-linecap="round" /><path d="M9 80l67-36" stroke="#9db4ff" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M8 156h136v3H8z" fill="#fff" /><path d="M4 159h144v4H4z" fill="#dfe5f2" /><path d="M8 159h136M4 163h144" stroke="#8c9cc2" stroke-width=".9" />
+  {wx === 'neve' && <Bianco d="M6 80l70-37 70 37" w={8} />}
+  <g transform="translate(128 78) scale(.53)">{OggConti}</g>
+</>
+// Farmacia con la croce verde accesa; davanti flacone, capsula e sveglia
+const Farmacia = ({ dark, wx }) => <><defs><Lg id="r-muro" c={['#fffdfb', '#f0e2dc']} /><Lg id="r-ins" c={['#e8475a', '#b81d31']} /><Lg id="r-croce" c={['#7dffa8', '#12b955']} /><Rg id="r-luce" cx=".5" cy=".5" r=".5" c={[[0, '#4dff93', .7], [1, '#4dff93', 0]]} /></defs>
+  <Lampione x={-14} dark={dark} /><ellipse cx="76" cy="163" rx="80" ry="4" fill="#000" opacity=".18" />
+  <path d="M8 66h136v96H8z" fill="url(#r-muro)" /><path d="M122 66h22v96h-22z" fill="#c39a8e" opacity=".28" /><path d="M8 156h136v6H8z" fill="#b98f84" /><path d="M4 60h144v8H4z" fill="#fff" /><path d="M4 66h144v2.5H4z" fill="#cfa89e" /><path d="M4 60h144" stroke="#fff" stroke-width="1.5" />
+  {dark && <circle class="h-luce" cx="62" cy="132" r="46" fill="url(#h-glow)" />}
+  <rect x="14" y="73" width="124" height="17" rx="2" fill="url(#r-ins)" /><path d="M16 75h120" stroke="#ff9aa8" stroke-width="1.2" stroke-linecap="round" /><Scritta x={76} y={86}>FARMACIA</Scritta>
+  <Vetrina x={17} y={104} w={50} h={44}><path d="M17 121h50M17 135h50" stroke="#fff" stroke-width="2" />{[[21, 112, '#2f51d6'], [29, 110, '#f09222'], [37, 113, '#17845a'], [46, 110, '#d3263a'], [56, 112, '#7a5ad6'], [21, 126, '#d3263a'], [31, 127, '#17845a'], [41, 125, '#f09222'], [51, 127, '#2f51d6'], [60, 126, '#d6408c']].map(([x, y, k]) => <g key={x + y}><path d={`M${x - 2.5} ${y + 1}h5v${(y < 120 ? 121 : 135) - y - 2}h-5z`} fill={k} /><path d={`M${x - 1.5} ${y - 2}h3v3h-3z`} fill="#fff" /></g>)}<path d="M27 148v-7h10v7zM46 148v-9h12v9z" fill="#fff" /><path d="M52 141v5M49.5 143.5h5" stroke="#d3263a" stroke-width="1.6" /></Vetrina>
+  <path d="M78 162v-58h34v58z" fill="#fff" /><path d="M81 162v-55h28v55z" fill="url(#h-win)" /><path d="M95 107v55" stroke="#fff" stroke-width="2.4" /><path d="M92 130v8M98 130v8" stroke="#8f9ab2" stroke-width="2" stroke-linecap="round" /><path d="M84 124l9-11M100 130l7-9" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round" />
+  <Tenda x={12} y={93} w={104} n={10} c="#d3263a" />
+  <path d="M126 162v-50h12v50z" fill="#e9d6cf" /><path d="M128 114h8v20h-8z" fill="#fff" /><path d="M129.5 118h5M129.5 122h5M129.5 126h3" stroke="#b98f84" stroke-width="1" />
+  <g><circle class="croce" cx="124" cy="46" r="27" fill="url(#r-luce)" /><path d="M123 60v-4h2v4z" fill="#5b6582" /><path d="M118 30h12v10h10v12h-10v10h-12V52h-10V40h10z" fill="#0d5c2b" /><path d="M120 32h8v10h10v8h-10v10h-8V50h-10v-8h10z" fill="url(#r-croce)" /><path d="M124 36v20M114 46h20" stroke="#eafff1" stroke-width="2" stroke-linecap="round" opacity=".85" /></g>
+  {wx === 'neve' && <Bianco d="M8 59h104M136 59h8" />}
+  <g transform="translate(103 69) scale(.59)">{OggMedicine}</g>
+</>
+// Bottega di alimentari e, sulla piazza, il banco del mercato
+const Mercato = ({ dark, wx }) => <><defs><Lg id="v-muro" c={['#fdf3dc', '#ecd8b0']} /><Lg id="v-ins" c={['#2fa06f', '#126443']} /><Lg id="v-tetto" c={['#d98a5a', '#a85a34']} /></defs>
+  <Lampione x={-16} dark={dark} /><ellipse cx="64" cy="163" rx="74" ry="4" fill="#000" opacity=".18" />
+  <path d="M0 62h126v100H0z" fill="url(#v-muro)" /><path d="M106 62h20v100h-20z" fill="#a67c42" opacity=".22" /><path d="M0 156h126v6H0z" fill="#b0905c" /><path d="M-6 64l8-14h122l8 14z" fill="url(#v-tetto)" /><path d="M-1 59h128M2 54h122" stroke="#7d3c1e" stroke-width="1" stroke-dasharray="6 2.5" opacity=".55" /><path d="M-6 64h138v2.5H-6z" fill="#7d3c1e" opacity=".5" />
+  {dark && <circle class="h-luce" cx="60" cy="130" r="46" fill="url(#h-glow)" />}
+  <rect x="6" y="71" width="114" height="17" rx="2" fill="url(#v-ins)" /><path d="M8 73h110" stroke="#8fe0bb" stroke-width="1.2" stroke-linecap="round" /><Scritta x={63} y={83.5} s={10.5}>ALIMENTARI</Scritta>
+  <Vetrina x={10} y={104} w={42} h={42}><path d="M10 120h42" stroke="#fff" stroke-width="2" /><path d="M16 104v5M26 104v4M36 104v5" stroke="#8a6a4c" stroke-width=".8" /><path d="M13 109h6v9q-3 3-6 0z" fill="#b5483a" /><path d="M23 108h6v7q-3 3-6 0z" fill="#d8725c" /><path d="M33 109h6v9q-3 3-6 0z" fill="#b5483a" /><circle cx="46" cy="114" r="4.5" fill="#f4c04a" /><path d="M13 146v-9h14v9zM31 146v-13h7v13zM42 146v-10h7v10z" fill="#e0a25c" /><path d="M13 140h14M31 137h7M42 140h7" stroke="#fff" stroke-width="1.6" /></Vetrina>
+  <path d="M62 162v-58h28v58z" fill="#fff" /><path d="M65 162v-55h22v55z" fill="#1f7a53" /><path d="M68 110h16v28H68z" fill="url(#h-win)" /><circle cx="84" cy="144" r="1.6" fill="#ffd62e" /><path d="M71 130l9-13" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round" />
+  <Vetrina x={98} y={106} w={20} h={26}><path d="M108 106v26M98 119h20" stroke="#fff" stroke-width="1.6" /></Vetrina><Tenda x={4} y={92} w={118} n={12} c="#17845a" />
+  {wx === 'neve' && <Bianco d="M2 50h122" />}
+  <g transform="translate(75 54) scale(.68)">{OggSpesa}{wx === 'neve' && <Bianco d="M112 55h116" w={9} />}</g>
+</>
+// Parco: staccionata, albero con l'altalena, la cuccia di Otto e la famiglia
+const Parco = ({ dark, wx }) => <><defs><Lg id="k-tetto" c={['#e65a43', '#a83420']} /><Lg id="k-legno" c={['#fff', '#dfe4ee']} /></defs>
+  <g><path d="M-1020 138H280M-1020 150H280" stroke="#e9edf6" stroke-width="3.6" /><path d="M-1020 140H280M-1020 152H280" stroke="#8b95b5" stroke-width="1" opacity=".6" />{[...Array(100)].map((_, i) => <path key={i} d={`M${-1022 + i * 13} 160v-24l3.5-4.5 3.5 4.5v24z`} fill="url(#k-legno)" stroke="#a9b2ca" stroke-width=".5" />)}</g>
+  <g transform="translate(-34 0)"><ellipse cx="24" cy="162" rx="32" ry="3" fill="#000" opacity=".2" /><path d="M6 138l18-18 18 18v24H6z" fill="#e3a968" /><path d="M6 146h36M6 154h36" stroke="#a66a35" stroke-width="1" opacity=".6" /><path d="M14 162v-14a10 10 0 0 1 20 0v14z" fill="#3a2418" /><path d="M24 112L0 136l4 5 20-20 20 20 4-5z" fill="url(#k-tetto)" />{wx === 'neve' && <Bianco d="M3 135l21-21 21 21" w={5} />}<rect x="13" y="130" width="22" height="8.5" rx="1.5" fill="#fff3d8" stroke="#a66a35" stroke-width=".7" /><Scritta x={24.5} y={136.8} s={7} c="#7a4420">OTTO</Scritta></g>
+  <g transform="translate(14 -14) scale(1.08)"><Ombra x={22} r={17} y={162} /><Albero />{wx === 'neve' && <path d="M-3 84c0-9 6-14 12-14 2-7 8-10 14-10 7 0 12 4 13 10 7 1 12 7 11 14 0 6-7 7-10 2-3 6-9 5-12 0-3 6-10 6-13 0-4 5-15 5-15-2z" fill="url(#h-snow)" />}</g>
+  {dark && <Lampione x={232} dark={dark} />}
+  <g transform="translate(22 14) scale(.91)">{OggFamiglia}</g>
+</>
+export const ART = { scadenze: Banca, medicine: Farmacia, spesa: Mercato, famiglia: Parco }

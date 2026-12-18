@@ -318,10 +318,10 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .rg .alerts+.rows,.rg .alerts li.reg+li.reg{border-top:1px solid var(--t2)}
 
 /* Testate animate, alte come la home */
-.pagina{background:linear-gradient(color-mix(in srgb,var(--tab) 94%,#000),color-mix(in srgb,var(--tab) 74%,#fff));--f:color-mix(in srgb,var(--tab) 66%,#fff);--n:color-mix(in srgb,var(--tab) 80%,#000)}
-.pagina .hd{align-items:flex-start;min-height:42px}.pagina h1{text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pagina .add{min-height:42px;height:42px}.pagina .bar{max-width:46%}.pagina .cl{opacity:.3}
+
+.pagina .hd{align-items:flex-start;min-height:42px}.pagina h1{text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pagina .add{min-height:42px;height:42px}.pagina .bar{max-width:46%}
 .s-spesa{--c:light-dark(#8a9a1c,#cfe04a)}
-.pagina .house [class]{transform-box:view-box}
+.scena [class]{transform-box:view-box}
 .p-flip{transform-origin:61px 84px;animation:flip 5s ease-in infinite}@keyframes flip{0%,30%{transform:none;opacity:1}46%{transform:scaleY(.03);opacity:1}47%,99%{transform:scaleY(.03);opacity:0}100%{transform:none;opacity:1}}
 .p-tick{transform-origin:85px 128px;animation:tick 5s ease-out infinite}@keyframes tick{0%,50%{transform:scale(0)}58%{transform:scale(1.3)}63%,100%{transform:none}}
 .p-coin{animation:coin 2.4s ease-in infinite}@keyframes coin{0%{transform:translateY(-44px);opacity:0}14%{opacity:1}72%{transform:translateY(62px);opacity:1}73%,100%{transform:translateY(62px);opacity:0}}
@@ -331,7 +331,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .p-bob{transform-origin:113px 158px;animation:sway 3.2s ease-in-out infinite alternate}.p-beat{transform-origin:113px 119px;animation:beat 1.4s ease-in-out infinite}@keyframes beat{0%,40%,100%{transform:none}12%,30%{transform:scale(1.22)}20%{transform:scale(1.02)}}
 .p-ring{transform-origin:193px 156px;animation:ring 3.6s linear infinite}@keyframes ring{0%,44%,100%{transform:none}4%,12%,20%,28%,36%{transform:rotate(-7deg)}8%,16%,24%,32%,40%{transform:rotate(7deg)}}.p-wave{animation:wave 3.6s linear infinite}@keyframes wave{0%,46%,100%{opacity:0}4%,14%,26%,36%{opacity:1}9%,20%,31%{opacity:.35}}
 .p-awn{transform-origin:170px 58px;animation:awn 3s ease-in-out infinite alternate}@keyframes awn{from{transform:skewX(-1.5deg)}to{transform:skewX(2deg)}}
-.p-cart{animation:cart 14s ease-in-out infinite}@keyframes cart{0%{transform:translateX(-270px)}16%,80%{transform:none}81%{transform:translateX(-4px)}100%{transform:translateX(290px)}}.p-wheel{animation:wheel 14s ease-in-out infinite}@keyframes wheel{0%{transform:rotate(-1800deg)}16%,80%{transform:none}81%{transform:rotate(-20deg)}100%{transform:rotate(1900deg)}}
+.p-cart{animation:cart 14s ease-in-out infinite}@keyframes cart{0%{transform:translateX(-420px)}16%,80%{transform:none}81%{transform:translateX(-4px)}100%{transform:translateX(330px)}}.p-wheel{animation:wheel 14s ease-in-out infinite}@keyframes wheel{0%{transform:rotate(-1800deg)}16%,80%{transform:none}81%{transform:rotate(-20deg)}100%{transform:rotate(1900deg)}}
 .p-in{animation:in-a 14s infinite}.p-in.b{animation-name:in-b}.p-in.c{animation-name:in-c}@keyframes in-a{0%,20%{transform:translateY(-46px);opacity:0}23%{opacity:1}26%,100%{transform:none;opacity:1}}@keyframes in-b{0%,32%{transform:translateY(-46px);opacity:0}35%{opacity:1}38%,100%{transform:none;opacity:1}}@keyframes in-c{0%,44%{transform:translateY(-46px);opacity:0}47%{opacity:1}50%,100%{transform:none;opacity:1}}
 .p-heart{animation:heart 4.8s ease-out infinite}@keyframes heart{0%{transform:translateY(14px);opacity:0}20%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
 .p-arm{animation:arm .5s ease-in-out infinite alternate}.p-arm.r{animation-duration:.42s}@keyframes arm{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}.p-nod{animation:nod 2s ease-in-out infinite alternate}.p-nod.b{animation-delay:-.9s}.p-nod.c{animation-duration:1.5s}@keyframes nod{to{transform:translateY(-3px)}}
@@ -513,11 +513,10 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 .fronde{transform-origin:22px 112px;animation:fronde 3.1s ease-in-out infinite alternate}@keyframes fronde{from{transform:skewX(-2deg) scale(1,1.01)}to{transform:skewX(3deg) scale(1.015,.99)}}
 .c-ruota{transform-box:fill-box;transform-origin:center;animation:c-ruota 26s ease-in-out infinite}@keyframes c-ruota{0%,64%{transform:none}72%,76%{transform:rotate(740deg)}86%,100%{transform:none}}
 .h-luce{animation:h-luce 4s ease-in-out infinite alternate}@keyframes h-luce{from{opacity:.75}to{opacity:1}}
-.pagina .cl{opacity:.42}
 .p-min{transform-origin:193px 121px;animation:c-giro 60s linear infinite}.p-sec{transform-origin:193px 121px;animation:c-giro 8s steps(60) infinite}@keyframes c-giro{to{transform:rotate(360deg)}}
 .p-bat{transform-origin:193px 92px;animation:p-bat 3.6s linear infinite}@keyframes p-bat{0%,44%,100%{transform:none}3%,9%,15%,21%,27%,33%,39%{transform:rotate(-26deg)}6%,12%,18%,24%,30%,36%{transform:rotate(26deg)}}
 .p-ombra{transform-origin:36px 158px;animation:p-ombra 1.5s ease-in-out infinite}@keyframes p-ombra{0%,20%,84%,100%{transform:none}55%{transform:scale(.68)}}
-.pagina .house .p-nod .p-eye{transform-origin:center}
+.scena .p-nod .p-eye{transform-origin:center}
 .sky[data-fermo] *,.sky[data-fermo] ::before{animation-play-state:paused!important}
 .w-neve .fall{background:radial-gradient(circle at 12% 8%,#fff 2.5px,transparent 3.1px) 0 0/83px 190px,radial-gradient(circle at 66% 31%,#fff 1.9px,transparent 2.5px) 0 0/97px 190px,radial-gradient(circle at 30% 47%,#fff 2.2px,transparent 2.8px) 0 0/71px 190px,radial-gradient(circle at 82% 63%,rgb(255 255 255/.85) 1.6px,transparent 2.2px) 0 0/61px 190px,radial-gradient(circle at 45% 78%,#fff 2.6px,transparent 3.2px) 0 0/113px 190px,radial-gradient(circle at 20% 92%,rgb(255 255 255/.8) 1.5px,transparent 2.1px) 0 0/53px 190px,radial-gradient(circle at 74% 18%,rgb(255 255 255/.8) 1.5px,transparent 2.1px) 0 0/67px 190px}
 
@@ -527,3 +526,17 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 .velo{position:absolute;left:0;right:0;bottom:0;height:146px;background:linear-gradient(transparent,rgb(205 220 238/.2) 50%,rgb(205 220 238/.3));animation:velo 7s ease-in-out infinite alternate}@keyframes velo{from{opacity:.65}to{opacity:1}}.notte .velo,.sera .velo{opacity:.45;animation:none}
 .w-pioggia .near,.w-temporale .near{filter:saturate(.9) brightness(.94)}
 .w-pioggia .cl{filter:brightness(.7) sepia(.3) hue-rotate(178deg) saturate(1.5)!important}.w-temporale .cl{filter:brightness(.5) sepia(.3) hue-rotate(185deg) saturate(1.6)!important}.notte:is(.w-pioggia,.w-temporale) .cl,.sera:is(.w-pioggia,.w-temporale) .cl{filter:brightness(.42) sepia(.3) hue-rotate(188deg) saturate(1.9)!important}
+
+/* Un paese solo: cinque posti affiancati, la telecamera scorre da uno all'altro. Colline e monti in fondo vanno più piano */
+.sky{--t:31px}.sky.tall{--t:36px}.casa .sky.tall{--t:52px}
+.mondo,.posto{position:absolute;top:0;bottom:0;left:0;width:100%}.lontano{position:absolute;left:0;bottom:0;width:300%;height:100%;transform:translateX(calc(var(--a)*-13.3333%))}.montagne{position:absolute;left:0;bottom:calc(var(--t) - 6px);width:200%;height:117px;fill:color-mix(in srgb,var(--f) 46%,#9fb6e6);opacity:.5;transform:translateX(calc(var(--a)*-5%))}.montagne .cime{fill:#fff;opacity:.75}
+:is(.sera,.notte) .montagne{fill:color-mix(in srgb,var(--f) 70%,#5a62a8)}.w-nebbia .montagne{opacity:.2}.w-neve .montagne{fill:#c3d3ee;opacity:.7}:is(.w-pioggia,.w-temporale) .montagne{opacity:.3}
+.lontano .hill.far{height:110px;bottom:calc(var(--t) - 31px)}.posto .hill.near{height:80px;bottom:calc(var(--t) - 31px)}.fondo{position:absolute;margin-bottom:calc(var(--t) - 31px);overflow:visible;color:color-mix(in srgb,var(--f) 45%,#0d4a3a)}:is(.sera,.notte) .fondo{filter:brightness(.72)}.w-neve .fondo{color:#7f97b8}
+.erba{bottom:calc(var(--t) + 5px)}.strada{position:absolute;left:0;right:0;bottom:0;height:calc(var(--t) + 6px);background:linear-gradient(#e9d9b8,#c9b48b 12px);border-top:1.5px solid #a8946c}:is(.sera,.notte) .strada{background:linear-gradient(#8f86a8,#6a638a 12px);border-color:#544d75}.notte .strada{background:linear-gradient(#4d5788,#3a4373 12px);border-color:#2c3460}:is(.w-pioggia,.w-temporale) .strada{background:linear-gradient(#93a0ae,#6f7d8e 12px);border-color:#5b6878}.notte:is(.w-pioggia,.w-temporale) .strada{background:linear-gradient(#46527c,#333d66 12px)}.w-neve .strada{background:linear-gradient(#fff,#dfe8f6 12px);border-color:#bccbe2}.w-nebbia .strada{background:linear-gradient(#c9c8bf,#a9aaa5 12px);border-color:#93948f}
+.pale{transform-origin:17px 17px;animation:c-giro 14s linear infinite}:is(.w-nuvole,.w-temporale) .pale{animation-duration:5s}.croce{animation:croce 2.4s ease-in-out infinite}@keyframes croce{0%,100%{opacity:1}50%{opacity:.25}}
+/* Il colore di ogni pagina resta nel cielo e sfuma verso l'orizzonte */
+.tinta{position:absolute;inset:0;--c:transparent;background:linear-gradient(var(--c) 22%,color-mix(in srgb,var(--c) 72%,transparent) 42%,transparent 78%)}.tinta[data-k=scadenze]{--c:#2442b0}.tinta[data-k=medicine]{--c:#c01f33}.tinta[data-k=spesa]{--c:#147048}.tinta[data-k=famiglia]{--c:#4f3aa8}:is(.sera,.notte) .tinta{filter:brightness(.8)}
+.muove .mondo{animation:pan 1.15s cubic-bezier(.5,.05,.2,1) both}@keyframes pan{from{transform:translateX(calc(var(--lato)*100%))}}.muove .lontano{animation:pan-l 1.15s cubic-bezier(.5,.05,.2,1)}@keyframes pan-l{from{transform:translateX(calc(var(--da)*-13.3333%))}}.muove .montagne{animation:pan-m 1.15s cubic-bezier(.5,.05,.2,1)}@keyframes pan-m{from{transform:translateX(calc(var(--da)*-5%))}}
+.muove .tinta{animation:tinta 1s both}@keyframes tinta{from{opacity:0}}.muove .tinta.prima{animation:tinta 1s reverse both}.muove .hi{animation:tinta .6s both}
+@media(prefers-reduced-motion:reduce){.muove .mondo{animation-duration:.01s}}
+.montagne{opacity:1;fill:color-mix(in srgb,var(--f) 34%,#8fbdf2)}.sera .montagne{fill:color-mix(in srgb,var(--f) 62%,#b5678c)}.notte .montagne{fill:color-mix(in srgb,var(--f) 70%,#4a5fb8)}.w-neve:is(.mattina,.giorno) .montagne{fill:#b9cbe8;opacity:1}

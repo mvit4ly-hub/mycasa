@@ -1,7 +1,8 @@
 // Casetta illustrata: il cielo segue l'ora, di sera si accendono le finestre.
 import { useState, useRef, useEffect } from 'preact/hooks'
 import { Corsa, Seduto } from './otto.jsx'
-import { Lg, Rg } from './luci.jsx'
+import { Lg, Rg, Albero, Tinte } from './luci.jsx'
+import { ART } from './heads.jsx'
 import { Pioggia } from './pioggia.jsx'
 export const partOf = h => h < 6 ? 'notte' : h < 11 ? 'mattina' : h < 17 ? 'giorno' : h < 21 ? 'sera' : 'notte'
 export const greet = h => h < 5 ? 'Buonanotte' : h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'
@@ -20,15 +21,6 @@ const STARS = [[5, 46], [14, 62], [37, 44], [45, 60], [53, 40], [66, 43], [84, 9
 export const Clouds = ({ n }) => [[2, 84, 92, 0], [25, 106, 68, 1], [76, 124, 78, 2], [50, 136, 86, 1], [88, 92, 70, 0]].slice(0, n).map(([x, y, w, i]) =>
   <svg key={i} class={'cl c' + i} style={{ left: x + '%', bottom: y + 'px', width: w + 'px' }} viewBox="0 0 110 54" aria-hidden="true"><defs><Lg id="s-cl" c={['#fff', [.55, '#fdfeff'], [1, '#c3d3ea']]} /><Rg id="s-puff" cx=".42" cy=".3" r=".6" c={['#fff', [1, '#fff', 0]]} /></defs>
     <path d="M18 48C6 48 1 40 4 32c2-7 9-10 15-9 1-10 10-16 19-14C43 2 53-1 62 2c9 3 13 10 13 16 8-3 17 1 19 9 8 0 13 5 12 12-1 6-6 9-13 9z" fill="url(#s-cl)" /><circle cx="36" cy="24" r="16" fill="url(#s-puff)" /><circle cx="59" cy="19" r="18" fill="url(#s-puff)" /><circle cx="84" cy="34" r="12" fill="url(#s-puff)" /><path d="M24 40c8 4 18 3 24-2M62 41c8 3 16 1 20-3" fill="none" stroke="#a9bfde" stroke-width="2" stroke-linecap="round" opacity=".45" /></svg>)
-// Colline con luce sul crinale, cespugli lontani e fili d'erba
-const tuft = x => `M${x} 0q-1-5-4-7M${x} 0q0-6 1-9M${x} 0q1-4 4-6`
-export const Hills = ({ plain }) => <>
-  <svg class="hill far" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><defs><Lg id="s-hill" c={[[0, '#fff', .3], [.35, '#fff', .04], [1, '#001b2e', .22]]} /></defs><path d="M0 50C70 10 130 20 200 46S340 70 400 22V90H0z" /><path d="M0 50C70 10 130 20 200 46S340 70 400 22V90H0z" fill="url(#s-hill)" /></svg>
-  <svg class="hill near" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C90 4 180 20 250 28S360 30 400 14V70H0z" /><path d="M0 34C90 4 180 20 250 28S360 30 400 14V70H0z" fill="url(#s-hill)" /></svg>
-  {!plain && <svg class="erba" viewBox="0 0 400 14" aria-hidden="true">{[14, 62, 118, 133, 188, 236, 291, 305, 352, 388].map((x, i) => <path key={x} d={tuft(x)} transform={`translate(0 ${10 + (i * 5) % 4})`} />)}</svg>}</>
-// Albero con tronco, rami e chioma a ciuffi
-export const Albero = () => <g class="tree"><path d="M18 160c2-12 2-26 1-44h7c0 18 1 32 4 44q-6-3-12 0z" fill="url(#h-trunk)" /><path d="M22 122L11 106M23 118l10-14" stroke="#6d432c" stroke-width="3" stroke-linecap="round" /><g class="fronde"><circle cx="9" cy="100" r="14" fill="url(#h-leaf2)" /><circle cx="36" cy="100" r="14" fill="url(#h-leaf2)" /><circle cx="22" cy="104" r="14" fill="url(#h-leaf2)" /><circle cx="12" cy="85" r="15" fill="url(#h-leaf)" /><circle cx="33" cy="84" r="15" fill="url(#h-leaf)" /><circle cx="22" cy="74" r="14" fill="url(#h-leaf)" /><g fill="#b9ecae" opacity=".55"><ellipse cx="10" cy="78" rx="3" ry="1.5" transform="rotate(-30 10 78)" /><ellipse cx="19" cy="67" rx="3" ry="1.5" transform="rotate(-25 19 67)" /><ellipse cx="30" cy="77" rx="3" ry="1.5" transform="rotate(-30 30 77)" /><ellipse cx="24" cy="88" rx="3" ry="1.5" transform="rotate(20 24 88)" /></g></g></g>
-export const AlberoLuci = () => <><Lg id="h-trunk" x2={1} y2={0} c={['#a06a48', '#7a4a33', '#50301f']} /><Rg id="h-leaf" c={['#7ed391', '#37a06a', '#1d7450']} /><Rg id="h-leaf2" c={['#3f9f6c', '#1f7650', '#14573b']} /></>
 
 // Otto, il cagnolino: corre dentro, si siede, saluta e riparte. Due disegni che si alternano.
 // A ogni giro saluta e poi dice un messaggio diverso, partendo dal più importante.
@@ -59,22 +51,8 @@ const Pozze = () => <g><defs><Lg id="h-acqua" c={['#dcebfa', '#8fb3d6', '#5f86ad
 const Fiori = () => <svg class="w-fiori" viewBox="0 0 120 40" aria-hidden="true">{[[10, 12, '#ff8fa3'], [30, 19, '#fff'], [52, 10, '#ffd62e'], [76, 18, '#ff8fa3'], [100, 13, '#fff']].map(([x, y, k], i) => <g key={x} class="tree" style={{ animationDelay: -i * .9 + 's' }}><path d={`M${x} 40V${y}`} stroke="#2c7a4d" stroke-width="2.4" stroke-linecap="round" />{[0, 72, 144, 216, 288].map(a => <circle key={a} cx={x + 4.5 * Math.sin(a / 57.3)} cy={y - 4.5 * Math.cos(a / 57.3)} r="3.6" fill={k} />)}<circle cx={x} cy={y} r="3" fill={k === '#ffd62e' ? '#e8702a' : '#ffb43d'} /></g>)}</svg>
 const Foglie = ({ m }) => <div class="w-foglie">{[0, 1, 2, 3, 4].map(i => <svg key={i} viewBox="0 0 20 20" style={{ top: 34 + i * 11 + '%', animationDelay: -i * 2.3 + 's', animationDuration: 8 + i * 1.3 + 's' }}><path d="M2 18C2 7 8 2 18 2c0 10-5 16-16 16zM2 18L12 8" fill={m >= 9 && m <= 12 ? ['#e8702a', '#d9a21b', '#b5532a'][i % 3] : ['#4fae77', '#8bd45e'][i % 2]} stroke="rgb(0 0 0/.18)" /></svg>)}</div>
 
-export function Scene({ month = new Date().getMonth() + 1, hour, children, big, wx, name, says, onTap }) {
-  const p = partOf(hour), dark = p === 'sera' || p === 'notte' || ['pioggia', 'temporale', 'neve', 'nebbia'].includes(wx), day = p === 'mattina' || p === 'giorno', wet = wx === 'pioggia' || wx === 'temporale', win = dark ? '#ffdf6b' : '#bfe3ff'
-  return <Sky class={`sky ${p}${big ? ' tall' : ''}${wx ? ' w-' + wx : ''}`}>
-    {p === 'notte' && (!wx || wx === 'sole' || wx === 'poco') && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
-    {(!wx || wx === 'sole' || wx === 'poco') && <i class="sun" aria-hidden="true" />}
-    {wx && wx !== 'sole' && <Clouds n={wx === 'poco' ? 2 : wx === 'nebbia' ? 2 : 5} />}
-    {wx === 'neve' && <i class="fall" aria-hidden="true" />}
-    {wet && <i class="cupo" aria-hidden="true" />}
-    {wx === 'temporale' && <><svg class="w-lampo" viewBox="0 0 40 80" aria-hidden="true"><path d="M24 2L6 42h12l-6 34 24-46H22L32 2z" fill="#ffe23d" stroke="#fff" stroke-width="2" stroke-linejoin="round" /></svg><i class="w-luce" aria-hidden="true" /></>}
-    {wx === 'nuvole' && <Foglie m={month} />}
-    {day && (!wx || wx === 'sole' || wx === 'poco') && <svg class="birds" viewBox="0 0 70 34" aria-hidden="true">{[[4, 18], [26, 7], [44, 21]].map(([x, y], i) => <path key={i} style={{ animationDelay: -i * .23 + 's' }} d={`M${x} ${y}q5-7 10 0q5-7 10 0`} />)}</svg>}
-    {children}
-    <Hills />
-    <svg class="house" viewBox="-5 -2 245 172" aria-hidden="true">
-      <defs><AlberoLuci /><Lg id="h-wall" c={['#fffaf0', '#f8e9cf']} /><Lg id="h-side" c={['#eed9b8', '#d9bd92']} /><Lg id="h-roof" c={['#f58468', '#dc5238', '#b83c27']} /><Lg id="h-roof2" c={['#d9563d', '#a93420']} /><Lg id="h-brick" x2={1} y2={0} c={['#d5694f', '#a8402c']} /><Lg id="h-door" x2={1} y2={0} c={['#3d63e0', '#2443b4', '#1b3389']} />
-        <Lg id="h-win" x2={1} c={dark ? ['#fff6c4', '#ffdc62', '#ffb83a'] : ['#e9f7ff', '#a6d3f5', '#6fabdf']} /><Rg id="h-glow" cx=".5" cy=".5" r=".5" c={[[0, '#ffdf6b', .65], [1, '#ffdf6b', 0]]} /><Lg id="h-car" c={['#fff08a', '#ffcf24', '#e09c00']} /><Rg id="h-tyre" cx=".5" cy=".5" r=".5" c={['#4b5270', '#20263f', '#0f1326']} /><Lg id="h-rim" c={['#fff', '#b9c1d3']} /><Rg id="h-puff" c={['#fff', '#dfe6f2']} /><Rg id="h-snow" c={['#fff', '#eaf2ff', '#bdcfec']} /></defs>
+// La casa, primo posto del paese
+const Casa = ({ dark, wx }) => <>
       <g class="smoke" fill="url(#h-puff)">{[0, 1, 2, 3, 4].map(i => <circle key={i} cx="151" cy="33" r="6" />)}</g>
       <ellipse cx="122" cy="163" rx="72" ry="5" fill="#000" opacity=".16" /><ellipse cx="22" cy="161" rx="18" ry="3" fill="#000" opacity=".18" />
       <Albero />
@@ -89,11 +67,49 @@ export function Scene({ month = new Date().getMonth() + 1, hour, children, big, 
       <g><circle cx="176" cy="156" r="8" fill="url(#h-leaf2)" /><circle cx="68" cy="156" r="8" fill="url(#h-leaf2)" /><circle cx="60" cy="158" r="6" fill="url(#h-leaf)" /><circle cx="184" cy="158" r="6" fill="url(#h-leaf)" /></g>
       <g class="car"><ellipse cx="210" cy="164" rx="30" ry="3" fill="#000" opacity=".25" /><path d="M182 151c0-6 3-8 9-9l8-11c2-2 4-3 6-3h12c3 0 5 1 7 3l8 11c5 1 7 4 7 9v5c0 1-1 2-2 2h-53c-1 0-2-1-2-2z" fill="url(#h-car)" /><path d="M195 142l6-9c1-1 2-2 4-2h4v11zM212 131h5c2 0 3 1 4 2l6 9h-15z" fill="url(#h-win)" /><path d="M183 149h55" stroke="#b97f00" stroke-width="1" opacity=".7" /><path d="M190 143q20-2 42 0" stroke="#fffbd0" stroke-width="1.4" fill="none" opacity=".9" /><path d="M210.5 143v14M214 146h4" stroke="#b97f00" stroke-width="1" stroke-linecap="round" /><ellipse cx="236" cy="148" rx="2.4" ry="2.8" fill="#fffef0" stroke="#c9a53a" stroke-width=".6" /><rect x="182" y="146" width="3" height="5" rx="1.5" fill="#d93a2c" /><path d="M180 155h8M230 155h10" stroke="#6b7389" stroke-width="2.6" stroke-linecap="round" />
         {[196, 224].map(x => <g key={x}><circle cx={x} cy="157" r="7.5" fill="url(#h-tyre)" /><g class="c-ruota"><circle cx={x} cy="157" r="4.2" fill="url(#h-rim)" /><path d={`M${x} 153v8M${x - 3.5} 155l7 4M${x + 3.5} 155l-7 4`} stroke="#6d7690" stroke-width="1" /></g></g>)}{wx === 'neve' && <path d="M200 128q10-5 22 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" />}</g>
-      {wx === 'neve' && <Neve />}{wet && <Pozze />}
-    </svg>
+      {wx === 'neve' && <Neve />}
+</>
+const POSTI = { oggi: Casa, ...ART }, ORDINE = ['oggi', 'scadenze', 'medicine', 'spesa', 'famiglia']
+// Profilo delle colline: si ripete uguale a ogni schermata, così passando da un posto all'altro non ha interruzioni
+const colle = { lontano: u => 60 + 17 * Math.sin(6.2832 * u - .15) + 5 * Math.sin(18.85 * u + .8), vicino: u => 46 + 8 * Math.sin(6.2832 * u) + 2 * Math.sin(12.566 * u + 1) }
+const profilo = (f, n, H) => { let d = `M0 ${H}`; for (let i = 0; i <= n * 40; i++) d += `L${i * 2.5} ${(H - f(i / 40)).toFixed(1)}`; return d + `L${n * 100} ${H}z` }
+const LONTANO = profilo(colle.lontano, 3, 110), VICINO = profilo(colle.vicino, 1, 80)
+const MONTI = 'M0 90V60L14 34 22 44 38 12 50 34 58 26 72 48 84 30 100 60 112 38 124 50 140 16 154 40 164 30 180 52 190 40 200 60V90z'
+// Quel che si intravede sulle colline in fondo: la casa rossa, il campanile, il mulino e i pini
+const Pino = () => <path d="M6 22v-5M6 0l5 7H8.5l4 6H9l4 5H-1l4-5H-.5l4-6H1z" fill="currentColor" stroke="currentColor" stroke-width=".8" />
+const Casetta = ({ dark }) => <><path d="M4 12h18v13H4z" fill="#f3e3c6" /><path d="M13 1L1 13h24z" fill="#cf4f38" /><path d="M18 3h3v6h-3z" fill="#a8402c" /><path d="M11 18h4v7h-4z" fill="#2c4cc0" /><path d="M6 15h3v3H6zM17 15h3v3h-3z" fill={dark ? '#ffd75e' : '#8fc3ea'} /></>
+const Campanile = ({ dark }) => <><path d="M12 20h22v18H12z" fill="#e9dcc6" /><path d="M10 21l13-9 13 9z" fill="#b5654a" /><path d="M3 14h10v24H3z" fill="#f4e9d6" /><path d="M2 14l6-13 6 13z" fill="#a8523a" /><path d="M6 17h4v5H6z" fill="#5a4636" /><circle cx="8" cy="27" r="2" fill={dark ? '#ffd75e' : '#fff'} stroke="#8a7458" stroke-width=".6" /><path d="M20 29h5v9h-5z" fill="#7a5238" /></>
+const Mulino = () => <><path d="M11 18h12l3 24H8z" fill="#efe3cf" /><path d="M10 18q7-9 14 0z" fill="#8f5a3c" /><path d="M15 34h4v8h-4z" fill="#7a5238" /><g class="pale">{[0, 90, 180, 270].map(a => <path key={a} d="M17 17h4V1h-4z" fill="#fff8ea" stroke="#8a6a4c" stroke-width=".7" transform={`rotate(${a} 17 17)`} />)}<circle cx="17" cy="17" r="1.8" fill="#6d4a33" /></g></>
+const FONDO = [[.645, 26, 26, Casetta], [1.02, 37, 39, Campanile], [1.45, 34, 43, Mulino], [1.83, 26, 26, Casetta], ...[.04, .09, .3, .74, .78, .93, 1.13, 1.17, 1.33, 1.56, 1.6, 1.71, 1.95, 2.03, 2.2, 2.26, 2.44, 2.5].map((u, i) => [u, 10 + i % 3 * 2, 18 + i % 3 * 4, Pino])]
+const tuft = x => `M${x} 0q-1-5-4-7M${x} 0q0-6 1-9M${x} 0q1-4 4-6`
+const Posto = ({ k, i, dark, wx, wet }) => { const P = POSTI[k]
+  return <div class="posto" style={{ left: i * 100 + '%' }}><svg class="hill near" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path d={VICINO} /><path d={VICINO} fill="url(#s-hill)" /></svg>
+    <svg class="erba" viewBox="0 0 400 14" aria-hidden="true">{[14, 62, 118, 133, 188, 236, 291, 305, 352, 388].map((x, n) => <path key={x} d={tuft(x)} transform={`translate(0 ${10 + (n * 5) % 4})`} />)}</svg><i class="strada" />
+    <svg class={'house' + (k === 'oggi' ? '' : ' scena')} viewBox="-5 -2 245 172" aria-hidden="true"><Tinte dark={dark} /><P dark={dark} wx={wx} />{wet && <Pozze />}</svg></div> }
+const dove = {} // l'ultimo posto visto, per ogni schermo
+
+export function Scene({ k = 'oggi', slot = '', month = new Date().getMonth() + 1, hour, children, big, wx, name, says, onTap }) {
+  const p = partOf(hour), dark = p === 'sera' || p === 'notte' || ['pioggia', 'temporale', 'neve', 'nebbia'].includes(wx), day = p === 'mattina' || p === 'giorno', wet = wx === 'pioggia' || wx === 'temporale', clear = !wx || wx === 'sole' || wx === 'poco'
+  // Cambiando pagina la telecamera parte dal posto di prima e scorre fino a quello nuovo
+  const qui = ORDINE.indexOf(k), [da] = useState(() => { const d = big ? k : dove[slot] || k; if (!big) dove[slot] = k; return d }), [muove, fermo] = useState(da !== k), prima = ORDINE.indexOf(da), lato = Math.sign(qui - prima)
+  return <Sky class={`sky ${p}${k === 'oggi' ? '' : ' pagina'}${big ? ' tall' : ''}${wx ? ' w-' + wx : ''}${muove ? ' muove' : ''}`} style={{ '--da': prima, '--a': qui, '--lato': lato }} onAnimationEnd={e => e.animationName === 'pan' && fermo(false)}>
+    {p === 'notte' && clear && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
+    {muove && <i class="tinta prima" data-k={da} aria-hidden="true" />}<i class="tinta" data-k={k} aria-hidden="true" />
+    {clear && <i class="sun" aria-hidden="true" />}
+    <svg class="montagne" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d={MONTI} /><path class="cime" d="M38 12l-6 11 4-2 3 3 3-4 4 5zM140 16l-6 10 4-1 3 3 2-4 4 4zM14 34l-4 7 4-2 3 3 2-2z" /></svg>
+    {wx && wx !== 'sole' && <Clouds n={wx === 'poco' || wx === 'nebbia' ? 2 : 5} />}
+    {wx === 'neve' && <i class="fall" aria-hidden="true" />}
+    {wet && <i class="cupo" aria-hidden="true" />}
+    {wx === 'temporale' && <><svg class="w-lampo" viewBox="0 0 40 80" aria-hidden="true"><path d="M24 2L6 42h12l-6 34 24-46H22L32 2z" fill="#ffe23d" stroke="#fff" stroke-width="2" stroke-linejoin="round" /></svg><i class="w-luce" aria-hidden="true" /></>}
+    {wx === 'nuvole' && <Foglie m={month} />}
+    {day && clear && <svg class="birds" viewBox="0 0 70 34" aria-hidden="true">{[[4, 18], [26, 7], [44, 21]].map(([x, y], i) => <path key={i} style={{ animationDelay: -i * .23 + 's' }} d={`M${x} ${y}q5-7 10 0q5-7 10 0`} />)}</svg>}
+    {children}
+    <div class="lontano" aria-hidden="true"><svg class="hill far" viewBox="0 0 300 110" preserveAspectRatio="none"><defs><Lg id="s-hill" c={[[0, '#fff', .3], [.35, '#fff', .04], [1, '#001b2e', .22]]} /></defs><path d={LONTANO} /><path d={LONTANO} fill="url(#s-hill)" /></svg>
+      {FONDO.map(([u, w, h, F], i) => <svg key={i} class="fondo" viewBox={F === Pino ? '-2 0 16 22' : `0 0 ${w} ${h}`} style={{ left: u / 3 * 100 + '%', width: w + 'px', height: h + 'px', bottom: colle.lontano(u) - 4 + 'px' }}><F dark={dark} /></svg>)}</div>
+    <div class="mondo">{muove && <Posto key={da} k={da} i={-lato} dark={dark} wx={wx} wet={wet} />}<Posto key={k} k={k} i={0} dark={dark} wx={wx} wet={wet} /></div>
     {wx === 'sole' && month >= 3 && month <= 10 && <Fiori />}
     {wx === 'nebbia' && <div class="w-nebbie" aria-hidden="true"><i /><i /><i /></div>}
-    {wet && <><i class="velo" aria-hidden="true" /><Pioggia forte={wx === 'temporale'} /></>}
-    <Dog name={name} says={says} onTap={onTap} wear={wet ? 'pioggia' : wx === 'neve' ? 'neve' : wx === 'sole' && day ? 'sole' : ''} />
+    {wet && <><i class="velo" aria-hidden="true" /><Pioggia key={k} posto={k} forte={wx === 'temporale'} /></>}
+    <Dog name={name} says={says} onTap={onTap} page={k === 'oggi' ? undefined : k} wear={wet ? 'pioggia' : wx === 'neve' ? 'neve' : wx === 'sole' && day ? 'sole' : ''} />
   </Sky>
 }
