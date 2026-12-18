@@ -183,27 +183,30 @@ function Speso({ c, back = 0, setBack }) {
   </section>
 }
 function Scadenze({ c }) {
-  const [q, setQ] = useState(''), [back, setBack] = useState(0)
-  const { today } = c, f = q.trim().toLowerCase()
-  const list = c.s.deadlines.filter(d => (!f || `${d.title} ${d.ref} ${d.note} ${L.typeOf(d).label}`.toLowerCase().includes(f)))
+  // Due ricerche separate: quando si scrive in una, l'altra si svuota
+  const [{ k, q }, setQ] = useState({ k: 's', q: '' }), [back, setBack] = useState(0)
+  const { today } = c, f = q.trim(), inS = f && k === 's', inU = f && k === 'u', cap = f.replace(/^./, x => x.toUpperCase())
+  const list = inU ? [] : c.s.deadlines.filter(d => !f || L.found(`${d.title} ${d.ref || ''} ${d.note || ''} ${L.typeOf(d).label}`, f))
   const open = list.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)), done = list.filter(d => d.done).sort((a, b) => b.done - a.done)
   const groups = [['Scadute', d => d < 0], ['Entro 30 giorni', d => d >= 0 && d <= 30], ['Più avanti', d => d > 30]]
     .map(([t, fn]) => [t, open.filter(d => fn(L.daysBetween(today, d.due)))]).filter(x => x[1].length)
   const every = c.s.deadlines.filter(d => !d.done), late = every.filter(d => d.due < today).length
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
-  const found = f ? L.monthList(c.s, '').entries.filter(l => `${l.name} ${l.note || ''} ${l.who || ''}`.toLowerCase().includes(f)) : []
+  const found = inU ? L.monthList(c.s, '').entries.filter(l => L.found(`${l.name} ${l.note || ''} ${l.who || ''}`, f)) : []
+  const cerca = (key, ph) => <input type="search" placeholder={ph} aria-label={ph} value={k === key ? q : ''} maxLength={60} onInput={e => setQ({ k: key, q: e.target.value })} />
   return <>
     <Head c={c} k="scadenze" title="Uscite e scadenze" sub={sub} />
     <div class="over">
-    <div class="tools"><input type="search" placeholder="Cerca bolletta, spesa, targa" aria-label="Cerca bolletta, targa, nota" value={q} onInput={e => setQ(e.target.value)} />
-      <div class="quick due">{c.can.edit && <button class="btn prim" onClick={() => c.open('editDeadline')}><Icon n="plus" s={19} />Aggiungi scadenze</button>}<button class="btn prim" onClick={() => c.open('entry', back ? { date: dayIn(c, back) } : undefined)}><Icon n="plus" s={19} />Aggiungi spesa</button></div></div>
+    <div class="tools due-righe">
+      <div class="quick">{cerca('s', 'Cerca scadenza')}{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', inS && !list.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Aggiungi</button>}</div>
+      <div class="quick">{cerca('u', 'Cerca spesa')}<button class="btn prim" aria-label="Aggiungi spesa" onClick={() => c.open('entry', { ...(back ? { date: dayIn(c, back) } : {}), ...(inU && !found.length ? { name: cap } : {}) })}><Icon n="plus" s={20} />Aggiungi</button></div></div>
     {!f && <Speso c={c} back={back} setBack={setBack} />}
     {(back === 0 || f) && groups.map(([t, l]) => <Fold key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')} id={t} force={!!f} head={<><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></>}><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>)}
     {!f ? <>{back === 0 && !open.length && <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>}
       <Mese c={c} back={back} onBack={() => setBack(0)} /></> : <>
       {found.length > 0 && <section class="tint"><h2><Icon n="book" />Spese trovate<span>{found.length}</span></h2><ul class="rows">{found.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
       {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già pagate<span>{done.length}</span></h2><ul class="rows">{done.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
-      {!open.length && !found.length && !done.length && <Empty icon="cal" title="Non trovo niente">Prova un’altra parola.</Empty>}</>}
+      {!open.length && !found.length && !done.length && <Empty icon="cal" title={inU ? 'Nessuna spesa trovata' : 'Nessuna scadenza trovata'}>{`Prova un’altra parola, oppure cerca ${inU ? 'tra le scadenze' : 'tra le spese'}.`}</Empty>}</>}
     </div>
   </>
 }
@@ -330,7 +333,7 @@ export const Who = ({ c, value, onChange, ro }) => <div class="whof"><Field labe
 // Una scheda sola per tutto: cosa, data, costo. Se è una cosa che si ricompra, calcola anche quanto dura.
 function EntrySheet({ c, data }) {
   const log = data?.log && c.s.thinglog.find(l => l.id === data.log), start = data?.thing && c.s.things.find(t => t.id === data.thing), own = log?.thing && c.s.things.find(t => t.id === log.thing)
-  const [v, set] = useKeep(c.slot + '.form', () => log ? { cat: L.kindOfEntry(own || log), name: own?.name || log.name, who: log.who || '', date: log.date, price: log.price == null ? '' : String(log.price).replace('.', ','), note: log.note || '', again: false } : { cat: data?.cat || null, name: start?.name || '', date: data?.date || c.today, price: '', note: '', again: null, who: null })
+  const [v, set] = useKeep(c.slot + '.form', () => log ? { cat: L.kindOfEntry(own || log), name: own?.name || log.name, who: log.who || '', date: log.date, price: log.price == null ? '' : String(log.price).replace('.', ','), note: log.note || '', again: false } : { cat: data?.cat || null, name: start?.name || data?.name || '', date: data?.date || c.today, price: '', note: '', again: null, who: null })
   const [err, setErr] = useState({}), up = p => { set({ ...v, ...p }); setErr({}) }, gone = data?.log && !log
   useEffect(() => { if (gone) c.close() }, [gone])
   if (gone) return null
@@ -418,9 +421,11 @@ function DeadlineSheet({ c, data: id }) {
       <Confirm text="Elimina" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'deadlines', id }], `${d.title} eliminata`, [{ op: 'set', col: 'deadlines', id, data: d }]) }} /></div>}
   </Sheet>
 }
-function EditDeadline({ c, data: old }) {
-  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, amount: old.amount == null ? '' : String(old.amount).replace('.', ',') } : { type: 'luce', title: 'Luce', due: '', amount: '', repeat: 2, remind: 7, ref: '', note: '' })
-  const [err, setErr] = useState({}), [touched, setTouched] = useState(!!old)
+function EditDeadline({ c, data }) {
+  // `data`: una scadenza da modificare, oppure { name } scritto nella ricerca
+  const old = data?.id ? data : null, name = data?.name, kind = name && (Object.keys(L.TYPES).find(k => L.found(L.TYPES[k].label, name)) || 'promemoria')
+  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, amount: old.amount == null ? '' : String(old.amount).replace('.', ',') } : { type: kind || 'luce', title: name || 'Luce', due: '', amount: '', repeat: kind ? L.TYPES[kind].repeat : 2, remind: kind ? L.TYPES[kind].remind : 7, ref: '', note: '' })
+  const [err, setErr] = useState({}), [touched, setTouched] = useState(!!data)
   const up = p => set({ ...v, ...p }), t = L.TYPES[v.type]
   const pick = type => { const n = L.TYPES[type]; up(touched ? { type } : { type, title: n.label, repeat: n.repeat, remind: n.remind }) }
   const save = e => {

@@ -410,7 +410,7 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 .tels li,.fam li{display:flex;align-items:center}.tels .main,.fam .main{flex:1;min-width:0}a.ico{color:inherit}
 .sheet form+.sw{margin-top:18px}.sheet .sw+.rs{margin-top:20px}.s-exit{text-align:center}
 .simple .notice{margin-bottom:14px}
-.over .tools .quick.due .btn{flex:1 1 auto;padding:0 10px 0 7px;gap:4px;font-size:clamp(13px,4.1cqw,16px);white-space:nowrap}
+.over .due-righe{display:grid;gap:10px}.over .due-righe .quick .btn{padding:0 18px 0 13px}@container (max-width:335px){.over .due-righe .quick .btn{padding:0 12px 0 8px;gap:4px}.over .due-righe .quick input{padding-inline:13px 6px}}
 
 /* Tabelle che si aprono e si chiudono: il pulsante copre tutto il titolo */
 .fold{position:relative}.over section>h2.fold{padding-right:30px}.foldb{position:absolute;inset:-8px -6px -6px -6px;z-index:1;display:flex;align-items:center;justify-content:flex-end;padding-right:2px;border-radius:16px;color:var(--mut)}.foldb svg{flex:none;transition:transform .2s}.foldb[aria-expanded=true] svg{transform:rotate(180deg)}
