@@ -373,7 +373,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .over .ti[class*="i-"],.over :is(.tint,.hot,.ar,.pharm,.incart) .ti[class*="i-"]{border-radius:13px;color:var(--i)!important;background:color-mix(in srgb,var(--i) 16%,light-dark(#fff,var(--t1)))!important}.over .tint li.late .ti[class*="i-"]{--i:light-dark(#d3263a,#ff8793)}.over .tint li.done .ti[class*="i-"]{opacity:.62}
 .over :is(.tint,.incart)>h2{gap:10px!important}.over :is(.tint,.incart)>h2>svg{box-sizing:content-box;padding:7px;border-radius:12px;color:var(--i)!important;background:light-dark(#fff,var(--t2))}.tint .sub svg,.tint .stock:not(.low) svg,.ico svg[class*="i-"]:not(.i-x),.over .btn:not(.prim,.danger) svg,.again svg{color:var(--i)!important}
 nav button:nth-child(1){--n:light-dark(#e8702a,#ffab70)}nav button:nth-child(2){--n:light-dark(#2848c4,#9db2ff)}nav button:nth-child(3){--n:light-dark(#d3263a,#ff8793)}nav button:nth-child(4){--n:light-dark(#17845a,#4fcf98)}nav button:nth-child(5){--n:light-dark(#6a4fc9,#bfaeff)}
-nav button svg,nav [aria-current] svg{color:var(--n)}nav .ni{transition:background .2s}nav [aria-current] .ni{background:color-mix(in srgb,var(--n) 17%,transparent)}
+nav button svg,nav [aria-current] svg{color:var(--n)}
 /* Riquadri colorati della home, più bassi */
 .tiles{gap:8px}.tiles button{min-height:0!important;padding:11px 14px 11px;border-radius:20px;gap:1px;font-size:14px}.tk{gap:6px;font-size:14.5px}.tk svg{width:18px;height:18px}
 .tiles strong{font-size:25px;margin-top:3px}.t-pay strong{font-size:31px}.tiles strong.lg{font-size:29px}.tiles small{font-size:16px}
