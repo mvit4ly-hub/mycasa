@@ -567,3 +567,4 @@ textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-h
 [data-dentro] body{--safe-area-inset-top:0px;--safe-area-inset-bottom:0px}
 [data-fisso]>h2{user-select:none;-webkit-user-select:none}
 @container (max-width:335px){.over .quick .btn{padding:0 12px 0 8px;gap:4px}.over .quick input{padding-inline:13px 6px}}
+.over .quick.lunga input{padding-inline:14px 6px}.lunga input::placeholder{font-size:clamp(12.5px,3.95cqw,16px);letter-spacing:-.01em}.lunga input:placeholder-shown::-webkit-search-cancel-button{display:none}@container (max-width:335px){.over .quick.lunga input{padding-inline:12px 4px}}

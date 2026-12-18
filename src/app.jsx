@@ -199,7 +199,7 @@ function Scadenze({ c }) {
   return <>
     <Head c={c} k="scadenze" title="Costi e scadenze" sub={sub} />
     <div class="over">
-    <div class="quick"><input type="search" placeholder="Cerca costi" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', f && !list.length && !found.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Aggiungi</button>}</div>
+    <div class="quick lunga"><input type="search" placeholder="Cerca costi e scadenze" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', f && !list.length && !found.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Aggiungi</button>}</div>
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per segnare il costo</p><div class="chips scroll">{hints.map(x => <button key={x.name} onClick={() => segnaCosto(c, x, when)}><Icon n="plus" s={16} />{x.name}</button>)}</div></div>}
     <ListaBtn c={c} k="costi" figs={['🏠', '🩺', '🚗', '🎁']} data={{ k: 'costi', ...when }} />
     {!f && <Speso c={c} back={back} setBack={setBack} />}
