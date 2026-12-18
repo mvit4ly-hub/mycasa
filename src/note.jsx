@@ -33,7 +33,7 @@ export function NoteSheet({ c, data: id }) {
     <div class="foglio grande" style={{ '--k': CARTA[n.color] || CARTA.giallo }}>{n.list ? <ul>{n.items.map(i => { const on = !!n.done?.[i.id]
       return <li key={i.id}><button role="checkbox" aria-checked={on} class={on ? 'ok' : ''} onClick={() => toggle(c, n, i)}><Icon n={on ? 'check' : 'box0'} s={22} /><span>{i.text}</span></button></li> })}</ul> : <p>{n.text}</p>}</div>
     <p class="hint">{n.list && n.items.length > 0 ? `${open(n) ? `${open(n) === 1 ? 'Resta 1 voce' : `Restano ${open(n)} voci`}` : 'Tutto fatto'}. ` : ''}Scritta da {c.by(n.by)}, {L.dayLabel(L.ymd(new Date(n.at)), c.today).toLowerCase()}.</p>
-    <div class="due">{c.can.edit && <button class="btn" onClick={pin}><Icon n="pin" s={18} />{n.pin ? 'Togli dalla home' : 'Metti nella home'}</button>}<button class="btn" onClick={copy}>Copia il testo</button></div>
+    <div class="azioni-nota">{c.can.edit && <button class="btn" onClick={pin}><Icon n="pin" s={18} />{n.pin ? 'Togli dalla home' : 'Metti nella home'}</button>}<button class="btn" onClick={copy}>Copia il testo</button></div>
   </Sheet>
 }
 export function EditNote({ c, data: old }) {

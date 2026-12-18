@@ -557,4 +557,4 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 .foglio.grande{padding:16px 16px 20px;margin-bottom:12px}.grande p{font-size:17px!important}.grande li button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;font-size:17px;overflow-wrap:anywhere}.grande li+li{border-top:1px solid rgb(30 30 60/.14)}.grande svg{flex:none;color:#23263a}
 textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-height:1.4;resize:vertical;min-height:170px}textarea.carta::placeholder{color:#5a5d70}.tinte.sei{grid-template-columns:repeat(6,1fr)}.tinte.sei button{color:#23263a;border:1px solid rgb(0 0 0/.12)}
 .s-nota{white-space:pre-line;display:block}@container (min-width:560px){.fogli{columns:3}}
-.due{display:grid;gap:8px;margin-top:12px}.due .btn{width:100%}
+.azioni-nota{display:grid;gap:8px;margin-top:12px}.azioni-nota .btn{width:100%}
