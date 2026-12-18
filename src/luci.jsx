@@ -1,0 +1,3 @@
+// Sfumature condivise dai disegni: danno volume a Otto, alla casa e agli oggetti.
+export const Lg = ({ id, c, x2 = 0, y2 = 1, x1 = 0, y1 = 0 }) => <linearGradient id={id} x1={x1} y1={y1} x2={x2} y2={y2}>{c.map((k, i) => Array.isArray(k) ? <stop key={i} offset={k[0]} stop-color={k[1]} stop-opacity={k[2] ?? 1} /> : <stop key={i} offset={i / (c.length - 1)} stop-color={k} />)}</linearGradient>
+export const Rg = ({ id, c, cx = .36, cy = .28, r = .85 }) => <radialGradient id={id} cx={cx} cy={cy} r={r}>{c.map((k, i) => Array.isArray(k) ? <stop key={i} offset={k[0]} stop-color={k[1]} stop-opacity={k[2] ?? 1} /> : <stop key={i} offset={i / (c.length - 1)} stop-color={k} />)}</radialGradient>
