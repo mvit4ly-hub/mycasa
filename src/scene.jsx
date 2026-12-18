@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from 'preact/hooks'
 import { Corsa, Seduto } from './otto.jsx'
 import { Lg, Rg } from './luci.jsx'
+import { Pioggia } from './pioggia.jsx'
 export const partOf = h => h < 6 ? 'notte' : h < 11 ? 'mattina' : h < 17 ? 'giorno' : h < 21 ? 'sera' : 'notte'
 export const greet = h => h < 5 ? 'Buonanotte' : h < 13 ? 'Buongiorno' : h < 18 ? 'Buon pomeriggio' : 'Buonasera'
 // Scorrendo in basso la scena esce dallo schermo: si ferma, per non consumare batteria
@@ -52,7 +53,9 @@ export function Dog({ name, says, onTap, page, wear }) {
 const Neve = () => <g><path d="M52 92L114 40a9 9 0 0 1 12 0l62 52" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><path d="M60 92v9M78 78v11M164 80v11M181 92v8" stroke="#fff" stroke-width="6" stroke-linecap="round" /><rect x="137" y="35" width="26" height="9" rx="4.5" fill="#fff" />
   <path d="M-3 84c0-9 6-14 12-14 2-7 8-10 14-10 7 0 12 4 13 10 7 1 12 7 11 14 0 6-7 7-10 2-3 6-9 5-12 0-3 6-10 6-13 0-4 5-15 5-15-2z" fill="url(#h-snow)" />
   <g class="w-man"><ellipse cx="46" cy="162" rx="14" ry="2.5" fill="#3d5a8c" opacity=".25" /><circle cx="46" cy="150" r="12" fill="url(#h-snow)" /><circle cx="46" cy="132" r="8.5" fill="url(#h-snow)" /><path d="M35 146l-9-7M57 146l9-8" stroke="#6d432c" stroke-width="2" stroke-linecap="round" /><path d="M39 137q7 5 14 0" fill="none" stroke="#2848c4" stroke-width="4" stroke-linecap="round" /><path d="M38 125h16M41 125v-8h10v8z" fill="#1c2547" stroke="#1c2547" stroke-width="2.4" stroke-linejoin="round" /><circle cx="43" cy="131" r="1.3" fill="#1c2547" /><circle cx="49" cy="131" r="1.3" fill="#1c2547" /><path d="M46 133l8 1.5-8 1.5z" fill="#ff8a3c" /><circle cx="46" cy="147" r="1.4" fill="#1c2547" /><circle cx="46" cy="153" r="1.4" fill="#1c2547" /></g></g>
-const Pozze = () => <g fill="none" stroke="#e6f3ff" stroke-width="1.6">{[[40, 163, 19, 0], [121, 166, 24, .5], [200, 165, 17, 1]].map(([x, y, r, d]) => <g key={x}><ellipse cx={x} cy={y} rx={r} ry="3.6" fill="#9cc7ee" stroke="none" /><ellipse class="w-onda" style={{ animationDelay: -d + 's' }} cx={x - 4} cy={y} rx={r * .55} ry="2.2" /></g>)}</g>
+const Pozze = () => <g><defs><Lg id="h-acqua" c={['#dcebfa', '#8fb3d6', '#5f86ad']} /><Rg id="h-rifl" cx=".5" cy=".5" r=".5" c={[[0, '#ffe07a', .75], [1, '#ffd24a', 0]]} /></defs>
+  <g opacity=".8"><ellipse cx="85" cy="166" rx="11" ry="3.2" fill="url(#h-rifl)" /><ellipse cx="157" cy="166" rx="11" ry="3.2" fill="url(#h-rifl)" /></g>
+  {[[38, 163, 20, 0], [121, 168, 27, .5], [201, 168, 20, 1]].map(([x, y, r, d]) => <g key={x}><path d={`M${x - r} ${y}c2-4 ${r * .6}-3 ${r * .9}-3.6s${r * .9}-.4 ${r * 1.1} 2.6-${r * .5} 4.4-${r} 4.4-${r * 1.1}-1-${r}-3.4z`} fill="url(#h-acqua)" /><path d={`M${x - r * .6} ${y - 1}q${r * .5}-2 ${r}-1`} fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".8" />{[0, .75].map(q => <ellipse key={q} class="w-onda" style={{ animationDelay: -d - q + 's' }} cx={x + (q ? r * .35 : -r * .3)} cy={y} rx={r * .4} ry="1.7" fill="none" stroke="#f2f8ff" stroke-width="1" />)}</g>)}</g>
 const Fiori = () => <svg class="w-fiori" viewBox="0 0 120 40" aria-hidden="true">{[[10, 12, '#ff8fa3'], [30, 19, '#fff'], [52, 10, '#ffd62e'], [76, 18, '#ff8fa3'], [100, 13, '#fff']].map(([x, y, k], i) => <g key={x} class="tree" style={{ animationDelay: -i * .9 + 's' }}><path d={`M${x} 40V${y}`} stroke="#2c7a4d" stroke-width="2.4" stroke-linecap="round" />{[0, 72, 144, 216, 288].map(a => <circle key={a} cx={x + 4.5 * Math.sin(a / 57.3)} cy={y - 4.5 * Math.cos(a / 57.3)} r="3.6" fill={k} />)}<circle cx={x} cy={y} r="3" fill={k === '#ffd62e' ? '#e8702a' : '#ffb43d'} /></g>)}</svg>
 const Foglie = ({ m }) => <div class="w-foglie">{[0, 1, 2, 3, 4].map(i => <svg key={i} viewBox="0 0 20 20" style={{ top: 34 + i * 11 + '%', animationDelay: -i * 2.3 + 's', animationDuration: 8 + i * 1.3 + 's' }}><path d="M2 18C2 7 8 2 18 2c0 10-5 16-16 16zM2 18L12 8" fill={m >= 9 && m <= 12 ? ['#e8702a', '#d9a21b', '#b5532a'][i % 3] : ['#4fae77', '#8bd45e'][i % 2]} stroke="rgb(0 0 0/.18)" /></svg>)}</div>
 
@@ -62,8 +65,8 @@ export function Scene({ month = new Date().getMonth() + 1, hour, children, big, 
     {p === 'notte' && (!wx || wx === 'sole' || wx === 'poco') && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
     {(!wx || wx === 'sole' || wx === 'poco') && <i class="sun" aria-hidden="true" />}
     {wx && wx !== 'sole' && <Clouds n={wx === 'poco' ? 2 : wx === 'nebbia' ? 2 : 5} />}
-    {(wx === 'pioggia' || wx === 'temporale' || wx === 'neve') && <i class="fall" aria-hidden="true" />}
-    {wet && <i class="fall lento" aria-hidden="true" />}
+    {wx === 'neve' && <i class="fall" aria-hidden="true" />}
+    {wet && <i class="cupo" aria-hidden="true" />}
     {wx === 'temporale' && <><svg class="w-lampo" viewBox="0 0 40 80" aria-hidden="true"><path d="M24 2L6 42h12l-6 34 24-46H22L32 2z" fill="#ffe23d" stroke="#fff" stroke-width="2" stroke-linejoin="round" /></svg><i class="w-luce" aria-hidden="true" /></>}
     {wx === 'nuvole' && <Foglie m={month} />}
     {day && (!wx || wx === 'sole' || wx === 'poco') && <svg class="birds" viewBox="0 0 70 34" aria-hidden="true">{[[4, 18], [26, 7], [44, 21]].map(([x, y], i) => <path key={i} style={{ animationDelay: -i * .23 + 's' }} d={`M${x} ${y}q5-7 10 0q5-7 10 0`} />)}</svg>}
@@ -90,6 +93,7 @@ export function Scene({ month = new Date().getMonth() + 1, hour, children, big, 
     </svg>
     {wx === 'sole' && month >= 3 && month <= 10 && <Fiori />}
     {wx === 'nebbia' && <div class="w-nebbie" aria-hidden="true"><i /><i /><i /></div>}
+    {wet && <><i class="velo" aria-hidden="true" /><Pioggia forte={wx === 'temporale'} /></>}
     <Dog name={name} says={says} onTap={onTap} wear={wet ? 'pioggia' : wx === 'neve' ? 'neve' : wx === 'sole' && day ? 'sole' : ''} />
   </Sky>
 }
