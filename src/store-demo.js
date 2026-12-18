@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS, levelData, blank, toDate } from './logic.js'
-const KEY = 'dicasa-demo-14'
+const KEY = 'dicasa-demo-15'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -44,6 +44,11 @@ export function seed() {
       { id: 'padel', kind: 'sport', title: 'Padel', date: D(-12), time: '19:00', who: 'Luca', place: 'Centro sportivo', note: '', remind: 60, repeat: 'w' },
       { id: 'neve', kind: 'viaggio', title: 'Weekend in montagna', date: D(16), to: D(18), time: '', who: '', place: '', note: '', remind: 2880, repeat: '' },
     ].map(e => ({ notify: [], skip: [], to: '', by: 'marta', at: now, ...e })),
+    notes: [
+      { id: 'n1', title: 'Valigia montagna', text: '', list: true, items: [['a', 'Scarponi'], ['b', 'Guanti'], ['c', 'Crema solare'], ['d', 'Caricatori']].map(([id, text]) => ({ id, text })), done: { a: 'marta' }, color: 'azzurro', pin: true, by: 'marta', at: now - 36e5 },
+      { id: 'n2', title: 'Misure tende', text: 'Soggiorno 140 x 260\nCamera 120 x 240', list: false, items: [], done: {}, color: 'giallo', pin: false, by: 'marta', at: now - 864e5 },
+      { id: 'n3', title: 'Idee regalo', text: 'Nonna: sciarpa di lana\nLuca: racchetta da padel', list: false, items: [], done: {}, color: 'rosa', pin: false, by: 'marta', at: now - 3 * 864e5 },
+    ],
     health: [
       { id: 'h1', member: 'nonna', name: 'Nonna Pia', born: '1946-05-14', blood: '0+', allergies: 'Penicillina', noAllergies: false, conditions: 'Pressione alta, protesi all’anca destra (2019)', doctor: 'Medico', doctorPhone: '06 000 0001', contact: 'Marta', contactPhone: '333 000 0001', cf: '', note: 'Porta gli occhiali e un apparecchio acustico', by: 'marta', at: now },
       { id: 'h2', member: null, name: 'Sara', born: `${+t.slice(0, 4) - 9}${D(3).slice(4)}`, blood: '', allergies: '', noAllergies: true, conditions: '', doctor: '', doctorPhone: '', contact: '', contactPhone: '', cf: '', note: '', by: 'marta', at: now },

@@ -9,6 +9,7 @@ import { TRY, tryWeather, useWeather, findPlaces, kindOf, wordOf, Wx } from './w
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
 import { Salute, SaluteSheet, EditSalute } from './salute.jsx'
+import { HomeNote, Note, NoteSheet, EditNote } from './note.jsx'
 import { Carte, CardSheet, EditCard } from './carte.jsx'
 import { HomeAgenda, HomeFaccende, Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
 
@@ -48,7 +49,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length, famiglia: L.choresFor(s.chores, s.members, uid, c.today).length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, chore: ChoreSheet, editChore: EditChore, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, chore: ChoreSheet, editChore: EditChore, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute, note: NoteSheet, editNote: EditNote }[sheet.kind]
   if (me.simple) return <div class="app is-simple"><div class="shell"><Simple c={c} toggle={x => toggleDose(c, x)} /></div>
     <div class="toasts" role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div></div>
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
@@ -105,7 +106,7 @@ function Oggi({ c }) {
         <button class="read-ok" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: Date.now() } }], 'Lettura confermata', [{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: null } }])}><Icon n="check" s={18} />Ho letto</button>
       </li>)}</ul> : <p class="calm box">Tutto letto. I prossimi avvisi compaiono qui.</p>}
     </Fold>
-    <HomeAgenda c={c} /><HomeFaccende c={c} />
+    <HomeAgenda c={c} /><HomeFaccende c={c} /><HomeNote c={c} />
     {seen.length > 0 && <Fold class="tint az" id="arrivo" head={<><Icon n="cal" />In arrivo<span>{L.euro(seen.reduce((t, d) => t + (d.amount || 0), 0))}</span></>}><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
     {lows.length > 0 && <Fold class="tint ar" id="scorte" head={<><Icon n="box" />Scorte in esaurimento</>}><ul class="alerts lows">{lows.map(([m, st]) => <li key={m.id} class={'s-salute' + (st.days < 1 ? ' late' : '')}>
       <button class="main" onClick={() => c.go('medicine')}><Ti n="box" /><span class="tx"><strong>{m.name}</strong><span>{st.text}</span></span></button>
@@ -694,7 +695,7 @@ function Famiglia({ c }) {
   return <>
     <Head c={c} k="famiglia" title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} />
     <div class="over">
-    <Agenda c={c} /><Faccende c={c} />
+    <Agenda c={c} /><Faccende c={c} /><Note c={c} />
     <Fold class="tint" id="famiglia" head={<><Icon n="users" />Ruoli familiari<span>{c.s.members.length}</span></>}><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.levelOf(m)].label}</span></span></button>{m.phone && m.id !== c.uid && <a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a>}</li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</Fold>
     {c.can.edit && inv.length > 0 && <Fold class="tint" id="inviti" head={<><Icon n="mail" />Inviti aperti<span>{inv.length}</span></>}><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.levelOf(i)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></Fold>}
     {(c.can.edit || nums.length > 0) && <Fold class="tint" id="numeri" stay head={<><Icon n="phone" />Chiamate urgenti</>}>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}

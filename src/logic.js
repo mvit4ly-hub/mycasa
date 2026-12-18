@@ -4,7 +4,7 @@ export * from './agenda.js'
 export * from './salute.js'
 
 // Elenchi salvati: aggiungendone uno qui, tutti gli archivi lo leggono
-export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores', 'cards', 'health']
+export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores', 'cards', 'health', 'notes']
 export const blank = () => ({ family: null, shopper: null, ...Object.fromEntries(LISTS.map(k => [k, []])) })
 
 export const ROLES = {
@@ -444,4 +444,16 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
   if (page !== 'medicine' && late.length) add(late.length === 1 ? `Non è segnata: ${late[0].med.name} delle ${late[0].time}` : `${late.length} medicine di oggi non sono segnate`, 'medicine')
   if (page !== 'scadenze' && over.length) add(`Da pagare: ${over[0].title}, è in ritardo`, 'scadenze')
   return out
+}
+
+// ---- Blocco note ----
+// Prima quelle in evidenza, poi le più recenti
+export const sortNotes = (l = []) => [...l].sort((a, b) => !!b.pin - !!a.pin || b.at - a.at)
+// Nell'anteprima vengono prima le voci ancora da fare
+export const noteItems = n => [...n.items].sort((a, b) => !!n.done?.[a.id] - !!n.done?.[b.id])
+export const noteText = n => [n.title, n.list ? n.items.map(i => `${n.done?.[i.id] ? '✓' : '-'} ${i.text}`).join('\n') : n.text].filter(Boolean).join('\n')
+// Ogni riga è una voce; le righe rimaste uguali tengono la loro spunta
+export function linesToItems(text, old = [], newId) {
+  const left = [...old]
+  return text.split('\n').map(x => x.replace(/^\s*[-•*]\s+/, '').trim()).filter(Boolean).map(text => { const i = left.findIndex(o => o.text === text); return i < 0 ? { id: newId(), text } : left.splice(i, 1)[0] })
 }

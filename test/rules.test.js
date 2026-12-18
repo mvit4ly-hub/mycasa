@@ -133,3 +133,7 @@ test('agenda, faccende e limite', async () => {
 test('schede salute', async () => {
   await ok(setDoc(F('marta', 'health', 'h'), { name: 'Pia', allergies: 'Penicillina' })); await ok(getDoc(F('luca', 'health', 'h'))); await no(updateDoc(F('luca', 'health', 'h'), { allergies: '' })); await no(deleteDoc(F('luca', 'health', 'h'))); await no(getDoc(F('x', 'health', 'h')))
 })
+
+test('blocco note', async () => {
+  await ok(setDoc(F('marta', 'notes', 'n'), { title: 'Valigia', items: [{ id: 'a', text: 'Guanti' }], done: {} })); await ok(getDoc(F('luca', 'notes', 'n'))); await ok(updateDoc(F('luca', 'notes', 'n'), { 'done.a': 'luca' })); await no(updateDoc(F('luca', 'notes', 'n'), { title: 'X' })); await no(setDoc(F('luca', 'notes', 'z'), { title: 'X' })); await no(getDoc(F('x', 'notes', 'n')))
+})

@@ -263,3 +263,10 @@ test('schede salute', () => {
   assert.match(L.healthText(l[1], L.healthFacts(s, 'Bea', t), t), /Allergie: Penicillina\nMedicine segnate nell’app:\n- X, alle 08:00/)
   assert.equal(L.filled({ name: 'X', by: 'a', at: 1 }), false)
 })
+
+test('blocco note', () => {
+  let k = 0; const id = () => 'n' + ++k, old = [{ id: 'a', text: 'Guanti' }, { id: 'b', text: 'Sci' }]
+  assert.deepEqual(L.linesToItems('- Sci\n\n  Guanti \nGuanti', old, id), [{ id: 'b', text: 'Sci' }, { id: 'a', text: 'Guanti' }, { id: 'n1', text: 'Guanti' }])
+  assert.deepEqual(L.sortNotes([{ id: 1, at: 1 }, { id: 2, at: 3 }, { id: 3, at: 2, pin: true }]).map(n => n.id), [3, 2, 1])
+  assert.equal(L.noteText({ title: 'T', list: true, items: old, done: { a: 'x' } }), 'T\n✓ Guanti\n- Sci')
+})
