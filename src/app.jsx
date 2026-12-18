@@ -81,7 +81,7 @@ function Oggi({ c }) {
   const day = L.fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
   const hour = +c.hm.slice(0, 2), next = open[0], taken = doses.filter(x => x.log).length
   const w = c.weather
-  const reg = s.things.length > 0 && <Fold class="tint az" id="registro-casa" head={<><Icon n="book" />Spese generali</>}><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></Fold>
+  const reg = s.things.length > 0 && <Fold class="tint az" id="registro-casa" head={<><Icon n="book" />Costi</>}><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></Fold>
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const rainy = w && !w.down ? w.days.find(d => d.date === today)?.rain ?? 0 : 0
   const says = L.dogSays({ doses, alerts, overdue: open.filter(d => d.due < today), lows: lows.map(x => x[0]), things: s.things.filter(t => L.thingInfo(t, s.thinglog, today).soon), miss, rain: rainy, snow: w && !w.down && kindOf(w.code) === 'neve', hour, hm: c.hm, me: c.me.name,
@@ -223,7 +223,7 @@ function Mese({ c, back, onBack }) {
   return <>
     {!now && x.open.length > 0 && <Fold class="tint hot" id="sospeso" head={<><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></>}><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
     <Fold class="tint" id="pagate" head={<><Icon n="check" />Scadenze pagate<Tot n={sum(x.paid, 'amount')} /></>}>{x.paid.length ? <ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul> : <p class="calm">Niente di pagato {a(key)}.</p>}</Fold>
-    <Fold class="tint" id="registro" head={<><Icon n="book" />Spese generali<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
+    <Fold class="tint" id="registro" head={<><Icon n="book" />Costi<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
       {x.reg.length > 0 && <ul class="rows">{x.entries.filter(l => l.cat !== 'salute').map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul>}
       {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}.</p>}</Fold>
     <Autos c={c} month={key} at={a(key)} day={day} />
@@ -238,7 +238,7 @@ function Autos({ c, month, at, day }) {
   const l = [...c.s.cars].sort((a, b) => a.name.localeCompare(b.name))
   if (!l.length && !c.can.edit) return null
   const cars = new Set(l.map(a => a.id)), mine = c.s.fuel.filter(f => f.date.startsWith(month)), total = mine.reduce((n, f) => n + (cars.has(f.car) ? f.euro : 0), 0)
-  return <Fold class="tint" id="auto" head={<><Icon n="pump" />Costi carburante{total > 0 && <span class="tot">{L.euro(total)}<small>{at}</small></span>}</>}>
+  return <Fold class="tint" id="auto" head={<><Icon n="pump" />Carburante{total > 0 && <span class="tot">{L.euro(total)}<small>{at}</small></span>}</>}>
     {l.length > 0 ? <ul class="alerts">{l.map(a => {
       const x = L.carInfo(a, c.s.fuel, c.today), own = mine.filter(f => f.car === a.id), n = own.length, sum = own.reduce((t, f) => t + f.euro, 0), last = x.all.find(f => f.date.startsWith(month))
       return <li key={a.id} class="reg"><button class="main" onClick={() => c.open('car', a.id)}><Ti n="car" /><span class="tx"><strong>{a.name}</strong>
