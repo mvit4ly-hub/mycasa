@@ -287,7 +287,7 @@ test('spazio per le barre del telefono', async () => {
 })
 
 test('lista costi', () => {
-  const l = L.usualCostsOf({}); assert.ok(l.length > 110 && L.COST_CATS.every(k => l.some(x => x.cat === k) && L.KINDS[L.COST_KIND[k]] && L.COST_EMOJI[k])); assert.equal(new Set(l.map(x => x.name.toLowerCase())).size, l.length)
+  const l = L.usualCostsOf({}); assert.ok(l.length > 380 && l.every(x => x.name.length < 26) && L.COST_CATS.every(k => l.some(x => x.cat === k) && L.KINDS[L.COST_KIND[k]] && L.COST_EMOJI[k])); assert.equal(new Set(l.map(x => x.name.toLowerCase())).size, l.length)
   for (const x of l) { assert.equal(L.guessCostCat(x.name), x.cat); assert.ok(L.costEmoji(x.name, x.cat), x.name) }
-  for (const [n, k] of [['Pizzeria da Mario', 'Svago e sport'], ['Veterinario notturno', 'Animali'], ['Pippo', 'Altri costi'], ['Benzina moto', 'Auto e trasporti'], ['Visita oculista', 'Spese mediche']]) assert.equal(L.guessCostCat(n), k, n)
+  for (const [n, k] of [['Pizzeria da Mario', 'Svago e sport'], ['Veterinario notturno', 'Animali'], ['Pippo', 'Altri costi'], ['Benzina moto', 'Auto e trasporti'], ['Viaggio a Parigi', 'Viaggi e vacanze'], ['Rata divano', 'Bollette e tasse'], ['Visita oculista', 'Spese mediche']]) assert.equal(L.guessCostCat(n), k, n)
 })

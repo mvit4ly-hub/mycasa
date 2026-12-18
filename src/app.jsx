@@ -183,7 +183,8 @@ function Speso({ c, back = 0, setBack }) {
   </section>
 }
 // Dalla lista costi alla scheda da riempire: resta solo da scrivere quanto. Il carburante ha la sua scheda, con litri e km
-const segnaCosto = (c, x, when) => x.name === 'Carburante' && c.s.cars.length ? c.open('fuel', when) : c.open('entry', { ...when, name: x.name, cat: L.COST_KIND[x.cat] || null })
+// Le bollette diventano scadenze, così l'app avvisa in tempo
+const segnaCosto = (c, x, when) => x.cat === L.BILLS && c.can.edit ? c.open('editDeadline', { name: x.name }) : x.name === 'Carburante' && c.s.cars.length ? c.open('fuel', when) : c.open('entry', { ...when, name: x.name, cat: L.COST_KIND[x.cat] || null })
 function Scadenze({ c }) {
   const [q, setQ] = useState(''), [back, setBack] = useState(0)
   const { today } = c, f = q.trim(), cap = f.replace(/^./, x => x.toUpperCase()), when = back ? { date: dayIn(c, back) } : {}
@@ -195,7 +196,7 @@ function Scadenze({ c }) {
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
   const found = f ? L.monthList(c.s, '').entries.filter(l => L.found(`${l.name} ${l.note || ''} ${l.who || ''}`, f)) : []
   // Dopo due lettere: le voci della lista costi, da segnare con un tocco
-  const hints = f.length < 2 ? [] : L.usualCostsOf(c.s.family).filter(x => L.found(x.name, f)).sort((a, b) => L.byStart(f)(a, b) || a.name.localeCompare(b.name)).slice(0, 12)
+  const hints = f.length < 2 ? [] : L.usualCostsOf(c.s.family).filter(x => L.found(x.name, f) && (c.can.edit || x.cat !== L.BILLS)).sort((a, b) => L.byStart(f)(a, b) || a.name.localeCompare(b.name)).slice(0, 12)
   return <>
     <Head c={c} k="scadenze" title="Costi e scadenze" sub={sub} />
     <div class="over">
@@ -426,7 +427,7 @@ function DeadlineSheet({ c, data: id }) {
 function EditDeadline({ c, data }) {
   // `data`: una scadenza da modificare, oppure { name } scritto nella ricerca
   const old = data?.id ? data : null, name = data?.name, kind = name && (Object.keys(L.TYPES).find(k => L.found(L.TYPES[k].label, name)) || 'promemoria')
-  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, amount: old.amount == null ? '' : String(old.amount).replace('.', ',') } : { type: kind || 'luce', title: name || 'Luce', due: '', amount: '', repeat: kind ? L.TYPES[kind].repeat : 2, remind: kind ? L.TYPES[kind].remind : 7, ref: '', note: '' })
+  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, amount: old.amount == null ? '' : String(old.amount).replace('.', ',') } : { type: kind || 'luce', title: name || 'Luce', due: '', amount: '', repeat: kind ? L.TYPES[kind].repeat : 2, remind: kind && kind !== 'promemoria' ? L.TYPES[kind].remind : 7, ref: '', note: '' })
   const [err, setErr] = useState({}), [touched, setTouched] = useState(!!data)
   const up = p => set({ ...v, ...p }), t = L.TYPES[v.type]
   const pick = type => { const n = L.TYPES[type]; up(touched ? { type } : { type, title: n.label, repeat: n.repeat, remind: n.remind }) }
@@ -622,7 +623,7 @@ const LISTE = {
 const ListaBtn = ({ c, k, figs, data }) => <div class="usual"><button onClick={() => c.open('usual', data || k)}><span class="u-ic"><Icon n="list" s={22} /></span><strong>{LISTE[k].btn || LISTE[k].title}</strong><span class="u-fig" aria-hidden="true">{figs.map(x => <i key={x}>{x}</i>)}</span><Icon n="next" s={20} /></button></div>
 function UsualSheet({ c, data }) {
   const { k: kind, ...when } = data?.k ? data : { k: data || 'spesa' }
-  const K = LISTE[kind], med = kind === 'medicine', costi = kind === 'costi', primo = costi ? 'Si ripetono' : 'In uso', list = K.of(c.s.family), [sel, setSel] = useKeep(c.slot + '.scelti.' + kind, []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
+  const K = LISTE[kind], med = kind === 'medicine', costi = kind === 'costi', primo = costi ? 'Si ripetono' : 'In uso', list = K.of(c.s.family).filter(x => c.can.edit || x.cat !== L.BILLS), [sel, setSel] = useKeep(c.slot + '.scelti.' + kind, []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
   // Le medicine con un promemoria compaiono per prime, senza doverle riscrivere
   const mine = med || costi ? [...new Set((med ? c.s.meds : c.s.things).map(m => m.name))].map(name => ({ name, cat: primo })) : [], all = [...mine, ...list.filter(x => !mine.some(m => L.sameItem(m.name, x.name)))]
   const there = n => !costi && c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n)), picked = all.filter(x => sel.includes(x.name) && !there(x.name))
@@ -653,7 +654,7 @@ function UsualSheet({ c, data }) {
     {f && (!costi || edit) && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
     {extra.length > 0 && !f && (edit || list.length < 150) && <button class="btn wide" onClick={() => put([...list, ...extra], extra.length === 1 ? `${extra[0].name}: di nuovo nella lista` : `${extra.length} ${K.tanti} ${med ? 'aggiunte' : 'aggiunti'} alla lista`)}><Icon n="plus" s={18} />Aggiungi {extra.length === 1 ? `${med ? 'la medicina' : 'il prodotto'} che manca` : `${med ? 'le' : 'i'} ${extra.length} ${K.tanti} che mancano`}</button>}
     <div class="over usl">{groups.map(([k, l]) => { const n = l.filter(x => sel.includes(x.name) && !there(x.name)).length
-      return <Fold key={k} class="tint" id={K.pre + k} force={!!f} head={<><i class="cem" aria-hidden="true">{K.catPic[k]}</i>{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}><div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <i aria-hidden="true">{K.pic(x.name, x.cat)}</i>
+      return <Fold key={k} class="tint" id={K.pre + k} force={!!f} head={<><i class="cem" aria-hidden="true">{K.catPic[k]}</i>{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}>{k === L.BILLS && !edit && <p class="hint">Queste vanno tra le scadenze: l’app vi avvisa prima che scadano.</p>}<div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <i aria-hidden="true">{K.pic(x.name, x.cat)}</i>
         return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}>{pic}<span>{x.name}</span><b><Icon n="edit" s={12} /></b></button>
           : costi ? <button key={x.name} onClick={() => segnaCosto(c, x, when)}>{pic}<span>{x.name}</span></button>
           : <button key={x.name} aria-pressed={on || has} disabled={has} onClick={() => setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name])}>{pic}<span>{x.name}</span>{(on || has) && <b><Icon n="check" s={13} /></b>}</button> })}</div></Fold> })}</div>
