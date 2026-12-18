@@ -65,7 +65,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
 }
 
 // Otto: toccandolo si apre la cosa di cui parla
-const Head = ({ c, k, title, sub, action, children }) => <Scene k={k} slot={c.slot} hour={+c.hm.slice(0, 2)} wx={c.weather && !c.weather.down && kindOf(c.weather.code)} says={L.pageSays(k, { s: c.s, uid: c.uid, me: c.me.name, today: c.today, hm: c.hm, edit: c.can.edit })}
+const Head = ({ c, k, title, sub, action, children }) => <Scene k={k} slot={c.slot} go={c.go} hour={+c.hm.slice(0, 2)} wx={c.weather && !c.weather.down && kindOf(c.weather.code)} says={L.pageSays(k, { s: c.s, uid: c.uid, me: c.me.name, today: c.today, hm: c.hm, edit: c.can.edit })}
   onTap={(to, data) => to && (TABS.some(t => t[0] === to) ? c.go(to) : c.open(to, data))}><header class="hi"><div class="hd"><h1>{title}</h1>
   {action && <button class="add" aria-label={action[3]} onClick={action[1]}><Icon n={action[2] || 'plus'} s={20} />{action[0]}</button>}</div>{sub && <p>{sub}</p>}{children}</header></Scene>
 
@@ -88,7 +88,7 @@ function Oggi({ c }) {
     events: L.agendaOf(s.events, today, today).filter(x => !x.e.time || x.e.time >= c.hm), chores: L.choresFor(s.chores, s.members, uid, today), limit: L.limitInfo(s, today.slice(0, 7)) })
   const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
-    <Scene slot={c.slot} hour={hour} name={c.me.name.length < 10 ? c.me.name : ''} says={says} onTap={to => to === 'meteo' ? c.open('weather') : to !== 'oggi' && c.go(to)} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><h1 aria-label={`${greet(hour)}, ${c.me.name}`}>{greet(hour)},</h1>
+    <Scene slot={c.slot} go={c.go} hour={hour} name={c.me.name.length < 10 ? c.me.name : ''} says={says} onTap={to => to === 'meteo' ? c.open('weather') : to !== 'oggi' && c.go(to)} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><h1 aria-label={`${greet(hour)}, ${c.me.name}`}>{greet(hour)},</h1>
       {w?.down ? <button class="wx" onClick={() => c.open('weather')} aria-label="Meteo non disponibile"><Wx code={3} /><b>–</b></button> : w ? <button class="wx" onClick={() => c.open('weather')} aria-label={`Meteo: ${wordOf(w.code)}, ${w.temp} gradi. Apri le previsioni`}><Wx code={w.code} night={hour < 6 || hour >= 19} /><b>{w.temp}°</b></button>
         : c.canWx && c.can.edit && s.family.lat == null && <button class="wx add" onClick={() => c.open('place')}><Icon n="plus" s={17} />Meteo</button>}</div><span class="nm" aria-hidden="true">{c.me.name}</span><p>{day[0].toUpperCase() + day.slice(1)}</p></header></Scene>
     <div class="over">

@@ -85,14 +85,54 @@ const tuft = x => `M${x} 0q-1-5-4-7M${x} 0q0-6 1-9M${x} 0q1-4 4-6`
 const Posto = ({ k, i, dark, wx, wet }) => { const P = POSTI[k]
   return <div class="posto" style={{ left: i * 100 + '%' }}><svg class="hill near" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path d={VICINO} /><path d={VICINO} fill="url(#s-hill)" /></svg>
     <svg class="erba" viewBox="0 0 400 14" aria-hidden="true">{[14, 62, 118, 133, 188, 236, 291, 305, 352, 388].map((x, n) => <path key={x} d={tuft(x)} transform={`translate(0 ${10 + (n * 5) % 4})`} />)}</svg><i class="strada" />
-    <svg class={'house' + (k === 'oggi' ? '' : ' scena')} viewBox="-5 -2 245 172" aria-hidden="true"><Tinte dark={dark} /><P dark={dark} wx={wx} />{wet && <Pozze />}</svg></div> }
+    <svg class={'house' + (k === 'oggi' ? '' : ' scena')} viewBox="-5 -2 245 172" aria-hidden="true"><Tinte dark={dark} />{P && <P dark={dark} wx={wx} />}{P && wet && <Pozze />}</svg></div> }
 const dove = {} // l'ultimo posto visto, per ogni schermo
+const tiro = {} // di quanti pixel il dito aveva già spostato il paese, quando si cambia pagina scorrendo
 
-export function Scene({ k = 'oggi', slot = '', month = new Date().getMonth() + 1, hour, children, big, wx, name, says, onTap }) {
+// Scorrere con il dito sul paese: la scena segue il dito e, lasciandola abbastanza in là, si passa alla pagina accanto.
+// Lo scorrimento in verticale resta del telefono (touch-action: pan-y)
+function useScorri(qui, slot, occupato, go) {
+  const r = useRef({}), [accanto, setAccanto] = useState(0)
+  if (!go) return [0, {}]
+  const giu = e => { if (e.isPrimary && !e.button) r.current = { id: e.pointerId, x: e.clientX, y: e.clientY, d: 0, passi: [] } }
+  const muovi = e => {
+    const g = r.current, el = e.currentTarget
+    if (g.id !== e.pointerId) return
+    if (!g.on) {
+      const dx = e.clientX - g.x, dy = e.clientY - g.y
+      if (Math.hypot(dx, dy) < 9) return
+      if (Math.abs(dx) < Math.abs(dy) * 1.2) { r.current = {}; return }
+      g.on = true; g.x = e.clientX; g.segue = !occupato; try { el.setPointerCapture(e.pointerId) } catch {}
+      if (g.segue) { el.removeAttribute('data-torna'); el.setAttribute('data-tira', '') }
+    }
+    const w = el.clientWidth, raw = e.clientX - g.x, verso = raw < 0 ? 1 : -1
+    g.next = ORDINE[qui + verso]; g.d = g.next ? Math.max(-w, Math.min(w, raw)) : raw * .2
+    g.passi = [...g.passi.filter(p => e.timeStamp - p[0] < 90), [e.timeStamp, e.clientX]]
+    if (g.segue) { setAccanto(verso); el.style.setProperty('--tx', g.d + 'px') }
+  }
+  const su = e => {
+    const g = r.current, el = e.currentTarget
+    if (g.id !== e.pointerId) return
+    r.current = {}
+    if (!g.on) return
+    r.current.ferma = Date.now()
+    const [a] = g.passi, vel = a && e.timeStamp > a[0] ? (e.clientX - a[1]) / (e.timeStamp - a[0]) : 0, svelto = Math.abs(vel) > .35 && vel * g.d > 0 && Math.abs(g.d) > 18
+    const contro = Math.abs(vel) > .35 && vel * g.d < 0
+    if (e.type === 'pointerup' && g.next && !contro && (svelto || Math.abs(g.d) > el.clientWidth * .3)) { tiro[slot] = g.segue ? g.d : 0; return go(g.next) }
+    el.removeAttribute('data-tira'); el.setAttribute('data-torna', ''); el.style.setProperty('--tx', '0px')
+  }
+  // Dopo uno scorrimento il dito non deve anche "toccare" Otto o un pulsante
+  return [accanto, { onPointerDown: giu, onPointerMove: muovi, onPointerUp: su, onPointerCancel: su, onClickCapture: e => { if (Date.now() - (r.current.ferma || 0) < 350) { e.stopPropagation(); e.preventDefault() } } }]
+}
+
+export function Scene({ k = 'oggi', slot = '', month = new Date().getMonth() + 1, hour, children, big, wx, name, says, onTap, go }) {
   const p = partOf(hour), dark = p === 'sera' || p === 'notte' || ['pioggia', 'temporale', 'neve', 'nebbia'].includes(wx), day = p === 'mattina' || p === 'giorno', wet = wx === 'pioggia' || wx === 'temporale', clear = !wx || wx === 'sole' || wx === 'poco'
   // Cambiando pagina la telecamera parte dal posto di prima e scorre fino a quello nuovo
   const qui = ORDINE.indexOf(k), [da] = useState(() => { const d = big ? k : dove[slot] || k; if (!big) dove[slot] = k; return d }), [muove, fermo] = useState(da !== k), prima = ORDINE.indexOf(da), lato = Math.sign(qui - prima)
-  return <Sky class={`sky ${p}${k === 'oggi' ? '' : ' pagina'}${big ? ' tall' : ''}${wx ? ' w-' + wx : ''}${muove ? ' muove' : ''}`} style={{ '--da': prima, '--a': qui, '--lato': lato }} onAnimationEnd={e => e.animationName === 'pan' && fermo(false)}>
+  const [parti] = useState(() => { const t = tiro[slot] || 0; if (!big) delete tiro[slot]; return t }), [accanto, dita] = useScorri(qui, slot, muove, big ? null : go)
+  // Se il telefono ha le animazioni spente, la fine non arriva da sola
+  useEffect(() => { if (muove) { const t = setTimeout(() => fermo(false), 1500); return () => clearTimeout(t) } }, [])
+  return <Sky class={`sky ${p}${k === 'oggi' ? '' : ' pagina'}${big ? ' tall' : ''}${wx ? ' w-' + wx : ''}${muove ? ' muove' : ''}${parti ? ' dito' : ''}${go && !big ? ' scorri' : ''}`} {...dita} style={{ '--da': prima, '--a': qui, '--lato': lato, '--tiro': parti + 'px' }} onAnimationEnd={e => e.animationName === 'pan' && fermo(false)}>
     {p === 'notte' && clear && <div class="stars" aria-hidden="true">{STARS.map(([x, y], i) => <i key={i} style={{ left: x + '%', top: y + '%' }} />)}</div>}
     {muove && <i class="tinta prima" data-k={da} aria-hidden="true" />}<i class="tinta" data-k={k} aria-hidden="true" />
     {clear && <i class="sun" aria-hidden="true" />}
@@ -106,7 +146,7 @@ export function Scene({ k = 'oggi', slot = '', month = new Date().getMonth() + 1
     {children}
     <div class="lontano" aria-hidden="true"><svg class="hill far" viewBox="0 0 300 110" preserveAspectRatio="none"><defs><Lg id="s-hill" c={[[0, '#fff', .3], [.35, '#fff', .04], [1, '#001b2e', .22]]} /></defs><path d={LONTANO} /><path d={LONTANO} fill="url(#s-hill)" /></svg>
       {FONDO.map(([u, w, h, F], i) => <svg key={i} class="fondo" viewBox={F === Pino ? '-2 0 16 22' : `0 0 ${w} ${h}`} style={{ left: u / 3 * 100 + '%', width: w + 'px', height: h + 'px', bottom: colle.lontano(u) - 4 + 'px' }}><F dark={dark} /></svg>)}</div>
-    <div class="mondo">{muove && <Posto key={da} k={da} i={-lato} dark={dark} wx={wx} wet={wet} />}<Posto key={k} k={k} i={0} dark={dark} wx={wx} wet={wet} /></div>
+    <div class="mondo">{muove && <Posto key={da} k={da} i={-lato} dark={dark} wx={wx} wet={wet} />}{accanto !== 0 && !muove && <Posto key={'v' + accanto} k={ORDINE[qui + accanto]} i={accanto} dark={dark} wx={wx} wet={wet} />}<Posto key={k} k={k} i={0} dark={dark} wx={wx} wet={wet} /></div>
     {wx === 'sole' && month >= 3 && month <= 10 && <Fiori />}
     {wx === 'nebbia' && <div class="w-nebbie" aria-hidden="true"><i /><i /><i /></div>}
     {wet && <><i class="velo" aria-hidden="true" /><Pioggia key={k} posto={k} forte={wx === 'temporale'} /></>}
