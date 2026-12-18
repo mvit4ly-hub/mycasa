@@ -1,5 +1,6 @@
 // Regole dell'app senza interfaccia: date, ricorrenze, spesa, notifiche.
 import { PRODOTTI } from './prodotti.js'
+import { MEDICINE } from './medicine.js'
 import { agendaOf, evTitle, evAge, myEvents, planAgenda, choresFor, limitInfo, dayLabel } from './agenda.js'
 export * from './agenda.js'
 export * from './salute.js'
@@ -294,7 +295,7 @@ export const emojiOf = (name, cat) => BY_NAME.get((name || '').toLowerCase().tri
 const flat = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'")
 export const found = (name, q) => flat(name).includes(flat(q.trim()))
 export const byStart = q => (a, b) => flat(b.name).startsWith(flat(q.trim())) - flat(a.name).startsWith(flat(q.trim()))
-export const missingOf = list => STAPLES.filter(x => !list.some(y => sameItem(x.name, y.name)))
+export const missingOf = (list, all = STAPLES) => all.filter(x => !list.some(y => sameItem(x.name, y.name)))
 export const usualOf = family => family?.usual || STAPLES
 const WORDS = [
   ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio ghiacciol sofficini'],
@@ -320,6 +321,7 @@ const norm = s => s.toLowerCase().trim().replace(/\s+/g, ' ')
 export const guessCat = name => {
   const n = norm(name), same = BY_NAME.get(n)
   if (same) return same.cat
+  if (MED_NAME.has(n)) return 'Farmacia'
   const shop = SHOP_WORDS.find(([, re]) => re.test(name))
   if (shop) return shop[0]
   // "Olio di semi bio" va con "Olio di semi": vince il prodotto più lungo con cui comincia
@@ -475,19 +477,18 @@ export function linesToItems(text, old = [], newId) {
 
 // ---- Lista medicine ----
 // Voci da farmacia per nome comune, senza marche né dosi. Come la lista prodotti, ogni famiglia la cambia (family.usualMeds)
-export const MED_CATS = ['Dolore e febbre', 'Raffreddore e tosse', 'Stomaco e intestino', 'Allergie e occhi', 'Ferite e pelle', 'Vitamine e integratori', 'Strumenti', 'Altre medicine']
-export const MED_EMOJI = { 'Dolore e febbre': '🤒', 'Raffreddore e tosse': '🤧', 'Stomaco e intestino': '🫖', 'Allergie e occhi': '🌼', 'Ferite e pelle': '🩹', 'Vitamine e integratori': '🍊', Strumenti: '🌡️', 'Altre medicine': '💊' }
-const MED_START = Object.entries({
-  'Dolore e febbre': 'Paracetamolo,Ibuprofene,Cerotti riscaldanti,Pomata per dolori', 'Raffreddore e tosse': 'Spray nasale,Soluzione fisiologica,Sciroppo per la tosse,Pastiglie per la gola,Fazzoletti',
-  'Stomaco e intestino': 'Antiacido,Fermenti lattici,Antidiarroico,Lassativo,Sali reidratanti', 'Allergie e occhi': 'Antistaminico,Collirio,Lacrime artificiali', 'Ferite e pelle': 'Cerotti,Disinfettante,Garze,Crema per scottature,Crema per punture',
-  'Vitamine e integratori': 'Vitamina C,Vitamina D,Magnesio,Multivitaminico', Strumenti: 'Termometro,Misura pressione,Siringhe,Mascherine',
-}).flatMap(([cat, l]) => l.split(',').map(name => ({ name, cat })))
+export const MED_CATS = ['Dolore e febbre', 'Raffreddore e tosse', 'Stomaco e intestino', 'Allergie e occhi', 'Naso e orecchie', 'Bocca e denti', 'Ferite e pelle', 'Muscoli e articolazioni', 'Gambe e circolazione', 'Sonno e relax', 'Vitamine e integratori', 'Donna e intimo', 'Bambini', 'Anziani e assistenza', 'Strumenti', 'Con ricetta', 'Altre medicine']
+export const MED_EMOJI = { 'Dolore e febbre': '🤒', 'Raffreddore e tosse': '🤧', 'Stomaco e intestino': '🍵', 'Allergie e occhi': '🌼', 'Naso e orecchie': '👂', 'Bocca e denti': '🦷', 'Ferite e pelle': '🩹', 'Muscoli e articolazioni': '💪', 'Gambe e circolazione': '🦵', 'Sonno e relax': '🌙', 'Vitamine e integratori': '🍊', 'Donna e intimo': '🌸', Bambini: '👶', 'Anziani e assistenza': '🛏️', Strumenti: '🌡️', 'Con ricetta': '📋', 'Altre medicine': '💊' }
+const MED_START = MEDICINE.map(({ name, cat }) => ({ name, cat })), MED_NAME = new Map(MEDICINE.map(x => [x.name.toLowerCase(), x])), medKnown = n => MED_NAME.get(norm(n || ''))
+export const startMeds = MED_START
 export const usualMedsOf = family => family?.usualMeds || MED_START
 const MED_WORDS = [
+  ['Bambini', /bimb|bambin|neonat|ciucc|coliche/i], ['Con ricetta', /ricetta|antibiotic|insulin|colesterol|tiroid|diabet|prostata|asma\b|anticoagul|diuretic|pillola|compresse? pression/i], ['Anziani e assistenza', /pannolon|travers|incontinen/i],
+  ['Bocca e denti', /dent[ei]|dentier|gengiv|afte|herpes|collutor/i], ['Naso e orecchie', /orecch|cerume/i], ['Sonno e relax', /melatonin|valerian|dormire|sonno|rilass/i], ['Muscoli e articolazioni', /ginocchier|caviglier|polsier|tutore|solette|muscol/i], ['Gambe e circolazione', /gambe|circolazion|varic|calze/i], ['Donna e intimo', /gravidanz|intim|vaginal|cistite|menopaus|preservativ/i],
   ['Strumenti', /termometr|misura|siring|mascherin|aerosol|strisce|aghi|guant|saturimetr|ghiaccio/i], ['Vitamine e integratori', /vitamin|magnesi|potassio|integrator|ferro|omega|melatonin|propoli|calcio/i],
   ['Stomaco e intestino', /acido|ferment|diarr|lassativ|nausea|digest|reidrat|gastr|supposte di glicerina|carbone/i], ['Raffreddore e tosse', /naso|nasal|tosse|gola|fisiologic|raffredd|sciropp|fazzolett|balsamic/i],
   ['Allergie e occhi', /allerg|stamin|collir|lacrim|occhi/i], ['Ferite e pelle', /cerott|disinfett|garz|scottatur|puntur|crema|pomata|bend|ossigenata|solare|pelle/i], ['Dolore e febbre', /paracetamol|ibuprofen|febbre|dolor|mal di|antidolor|aspirin|acetilsalic/i],
 ]
-export const guessMedCat = n => /dolor|riscaldant/i.test(n) ? 'Dolore e febbre' : MED_WORDS.find(([, re]) => re.test(n))?.[0] || 'Altre medicine'
-const MED_PICS = [[/termometr|febbre/i, '🌡️'], [/riscaldant/i, '🔥'], [/pomata|crema/i, '🧴'], [/spray|soluzione|disinfett|collir|lacrim/i, '💧'], [/sciropp/i, '🥄'], [/gola|caramell/i, '🍬'], [/fazzolett/i, '🤧'], [/ferment/i, '🦠'], [/cerott|garz|bend/i, '🩹'], [/vitamina c/i, '🍊'], [/vitamina d/i, '☀️'], [/siring/i, '💉'], [/mascherin/i, '😷'], [/pressione/i, '🩺'], [/sali/i, '🧂'], [/stamin|allerg/i, '🌼'], [/acido|antidiarr|lassativ/i, '🫖']]
-export const medEmoji = n => MED_PICS.find(([re]) => re.test(n))?.[1] || '💊'
+export const guessMedCat = n => medKnown(n)?.cat || (/dolor|riscaldant/i.test(n) ? 'Dolore e febbre' : MED_WORDS.find(([, re]) => re.test(n))?.[0] || 'Altre medicine')
+const MED_PICS = [[/termometr|febbre/i, '🌡️'], [/riscaldant/i, '🔥'], [/pomata|crema/i, '🧴'], [/spray|soluzione|disinfett|collir|lacrim/i, '💧'], [/sciropp/i, '🥄'], [/gola|caramell/i, '🍬'], [/fazzolett/i, '🤧'], [/ferment/i, '🦠'], [/cerott|garz|bend/i, '🩹'], [/vitamina c/i, '🍊'], [/vitamina d/i, '☀️'], [/siring/i, '💉'], [/mascherin/i, '😷'], [/pressione/i, '🩺'], [/sali/i, '🧂'], [/stamin|allerg/i, '🌼'], [/acido|antidiarr|lassativ/i, '🍵']]
+export const medEmoji = n => medKnown(n)?.pic || MED_PICS.find(([re]) => re.test(n))?.[1] || '💊'

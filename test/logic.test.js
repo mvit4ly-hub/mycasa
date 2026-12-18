@@ -274,7 +274,7 @@ test('blocco note', () => {
 })
 
 test('lista medicine', () => {
-  const l = L.usualMedsOf({}); assert.ok(l.length > 25 && l.every(x => L.MED_CATS.includes(x.cat))); assert.equal(new Set(l.map(x => x.name)).size, l.length)
+  const l = L.usualMedsOf({}); assert.ok(l.length > 220 && L.MED_CATS.slice(0, -1).every(k => l.some(x => x.cat === k)) && l.every(x => L.medEmoji(x.name) && x.name.length < 26) && l.every(x => L.MED_CATS.includes(x.cat))); assert.equal(new Set(l.map(x => x.name)).size, l.length)
   for (const x of l) assert.equal(L.guessMedCat(x.name), x.cat, x.name)
-  assert.equal(L.guessMedCat('Pippo'), 'Altre medicine'); assert.deepEqual(L.usualMedsOf({ usualMeds: [] }), [])
+  assert.equal(L.guessCat('Paracetamolo'), 'Farmacia'); assert.equal(L.guessMedCat('Sciroppo tosse bambini'), 'Bambini'); assert.equal(L.missingOf([], l).length, l.length); assert.equal(L.guessMedCat('Pippo'), 'Altre medicine'); assert.deepEqual(L.usualMedsOf({ usualMeds: [] }), [])
 })
