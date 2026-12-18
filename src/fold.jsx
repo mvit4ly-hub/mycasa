@@ -56,7 +56,7 @@ function grab(btn, y0) {
     end: () => { on = false; el.style.transform = ''; over.classList.remove('sorting'); el.classList.remove('moving'); done(); el.scrollIntoView({ block: 'nearest' }) },
   }
 }
-function FoldBtn({ shut, flip }) {
+function FoldBtn({ shut, flip, stay }) {
   const ref = useRef(), st = useRef({})
   useEffect(() => {
     const b = ref.current, s = st.current, stopScroll = e => s.drag && e.cancelable && e.preventDefault()
@@ -78,11 +78,11 @@ function FoldBtn({ shut, flip }) {
     e.preventDefault(); const el = ref.current.closest('[data-fold]'), ids = tables(el.parentElement).map(x => x.dataset.fold), i = ids.indexOf(el.dataset.fold), j = i + (e.key === 'ArrowUp' ? -1 : 1)
     if (ids[j]) { [ids[i], ids[j]] = [ids[j], ids[i]]; reorder(el.parentElement, ids); done() }
   }
-  return <button ref={ref} class="foldb" aria-expanded={!shut} aria-label={shut ? 'Mostra' : 'Nascondi'} onClick={() => !st.current.skip && flip()} onPointerDown={down} onPointerMove={e => st.current.move(e)} onPointerUp={() => st.current.drop()} onPointerCancel={() => st.current.drop()} onContextMenu={e => e.preventDefault()} onKeyDown={key}><Icon n="down" s={20} /></button>
+  return <button ref={ref} class="foldb" aria-expanded={stay ? undefined : !shut} aria-label={stay ? 'Tieni premuto per spostare' : shut ? 'Mostra' : 'Nascondi'} onClick={() => !st.current.skip && flip()} onPointerDown={down} onPointerMove={e => st.current.move(e)} onPointerUp={() => st.current.drop()} onPointerCancel={() => st.current.drop()} onContextMenu={e => e.preventDefault()} onKeyDown={key}>{!stay && <Icon n="down" s={20} />}</button>
 }
-// `force`: sempre aperta, per esempio mentre si cerca; `foot`: resta visibile anche da chiusa
-export function Fold({ id, class: k, head, force, foot, children }) {
-  const [, draw] = useState(0), shut = !opened.has(id) && !force
+// `force`: sempre aperta, per esempio mentre si cerca; `stay`: non si chiude mai, ma si può spostare; `foot`: resta visibile anche da chiusa
+export function Fold({ id, class: k, head, force, stay, foot, children }) {
+  const [, draw] = useState(0), shut = !opened.has(id) && !force && !stay
   useEffect(() => { const f = () => draw(n => n + 1); folds.add(f); return () => folds.delete(f) }, [])
-  return <section class={k + (shut ? ' shut' : '')} data-fold={id} style={{ order: place(id) }}><h2 class={force ? '' : 'fold'}>{head}{!force && <FoldBtn shut={shut} flip={() => setFold(id, shut)} />}</h2>{!shut && children}{foot}</section>
+  return <section class={k + (shut ? ' shut' : '')} data-fold={id} style={{ order: place(id) }}><h2 class={force ? '' : 'fold'}>{head}{!force && <FoldBtn shut={shut} stay={stay} flip={() => !stay && setFold(id, shut)} />}</h2>{!shut && children}{foot}</section>
 }
