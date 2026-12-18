@@ -175,7 +175,7 @@ export function LimitSheet({ c }) {
   const put = (limit, msg) => { c.close(); c.write([{ op: 'patch', col: 'family', data: { limit } }], msg, [{ op: 'patch', col: 'family', data: { limit: was } }]) }
   const save = e => { e.preventDefault(); const n = L.parseEuro(v); if (!(n > 0)) return setErr('Scrivi una cifra, per esempio 1500.'); put(n, `Limite del mese: ${L.euro(n)}`) }
   return <Sheet title="Limite di spesa del mese" onClose={c.close}><form onSubmit={save} noValidate>
-    <p>Contano tutte le uscite segnate nel mese: scadenze pagate, spese, carburante e spese mediche.</p>
+    <p>Contano tutti i costi segnati nel mese: scadenze pagate, spese, carburante e spese mediche.</p>
     <Field label="Quanto volete spendere al massimo, in euro" error={err} hint={avg ? `Nei mesi scorsi avete speso in media ${L.euro(avg).replace(/,00/, '')}.` : ''}>{id => <input id={id} data-focus inputMode="decimal" placeholder="1500" maxLength={10} value={v} onInput={e => { set(e.target.value); setErr('') }} />}</Field>
     <p class="hint">Otto avvisa quando siete all’80% e quando lo superate.</p>
     <button class="btn prim wide">Salva</button>

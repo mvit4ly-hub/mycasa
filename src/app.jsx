@@ -13,7 +13,7 @@ import { HomeNote, Note, NoteSheet, EditNote } from './note.jsx'
 import { Carte, CardSheet, EditCard } from './carte.jsx'
 import { HomeAgenda, HomeFaccende, Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
 
-const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Uscite', 'wallet'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
+const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
 
 export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, slot = 'app' }) {
@@ -195,7 +195,7 @@ function Scadenze({ c }) {
   const found = inU ? L.monthList(c.s, '').entries.filter(l => L.found(`${l.name} ${l.note || ''} ${l.who || ''}`, f)) : []
   const cerca = (key, ph) => <input type="search" placeholder={ph} aria-label={ph} value={k === key ? q : ''} maxLength={60} onInput={e => setQ({ k: key, q: e.target.value })} />
   return <>
-    <Head c={c} k="scadenze" title="Uscite e scadenze" sub={sub} />
+    <Head c={c} k="scadenze" title="Costi e scadenze" sub={sub} />
     <div class="over">
     <div class="tools due-righe">
       <div class="quick">{cerca('s', 'Cerca scadenza')}{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', inS && !list.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Aggiungi</button>}</div>
@@ -655,7 +655,7 @@ function UsualSheet({ c, data: kind = 'spesa' }) {
     {edit && c.s.family[K.key] && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
   </Sheet>
 }
-// Chiudere un carrello: il totale dello scontrino è facoltativo e finisce nelle Uscite. Gli altri carrelli restano aperti
+// Chiudere un carrello: il totale dello scontrino è facoltativo e finisce nei Costi. Gli altri carrelli restano aperti
 function CloseSheet({ c, data }) {
   const { s } = c, inCart = s.shopping.filter(i => i.status === 'carrello'), k = data || L.shopFold(inCart[0]?.cat), cart = inCart.filter(i => L.shopFold(i.cat) === k), left = s.shopping.filter(i => i.status === 'manca' && L.shopFold(i.cat) === k).length
   const cats = [...new Set(cart.map(i => i.cat))], [name, cat] = k === 'farmacia' ? ['Farmacia', 'salute'] : k === 'negozio' ? ['Supermercato', 'spesa'] : cats.length > 1 ? ['Altri negozi', 'extra'] : [cats[0], cats[0] === 'Ferramenta' ? 'casa' : 'extra']
@@ -669,7 +669,7 @@ function CloseSheet({ c, data }) {
     const last = cart.length === inCart.length, rest = left ? ` ${left === 1 ? 'Resta 1 cosa' : `Restano ${left} cose`} in lista.` : ''
     c.close()
     c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: now } })), ...(last ? [{ op: 'set', col: 'shopper', data: null }] : []), ...paid],
-      (price ? `Spesa chiusa: ${L.euro(price)} nelle Uscite.` : left ? 'Spesa chiusa.' : 'Spesa chiusa, preso tutto.') + rest,
+      (price ? `Spesa chiusa: ${L.euro(price)} nei Costi.` : left ? 'Spesa chiusa.' : 'Spesa chiusa, preso tutto.') + rest,
       [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), ...(last ? [{ op: 'set', col: 'shopper', data: s.shopper }] : []), ...paid.map(o => ({ op: 'del', col: 'thinglog', id: o.id }))])
   }
   return <Sheet title={{ farmacia: 'Acquisti in farmacia', negozio: 'Acquisti alimentari', altri: 'Acquisti in altri negozi' }[k]} onClose={c.close}><form noValidate onSubmit={e => { e.preventDefault(); finish() }}>
