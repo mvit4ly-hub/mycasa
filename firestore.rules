@@ -101,6 +101,11 @@ service cloud.firestore {
         allow read: if isMember(fid);
         allow write: if full(fid);
       }
+      // Schede salute: le vede la famiglia, le scrive chi ha accesso completo
+      match /health/{id} {
+        allow read: if isMember(fid);
+        allow write: if full(fid);
+      }
       // Carte fedeltà
       match /cards/{id} {
         allow read: if isMember(fid);

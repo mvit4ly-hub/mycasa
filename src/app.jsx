@@ -9,6 +9,7 @@ import { PayArt, ShopArt, MedArt } from './cards.jsx'
 import { TRY, tryWeather, useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
+import { Salute, SaluteSheet, EditSalute } from './salute.jsx'
 import { Carte, CardSheet, EditCard } from './carte.jsx'
 import { HomeAgenda, HomeFaccende, Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
 
@@ -48,7 +49,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length, famiglia: L.choresFor(s.chores, s.members, uid, c.today).length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, chore: ChoreSheet, editChore: EditChore, limit: LimitSheet, card: CardSheet, editCard: EditCard }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, chore: ChoreSheet, editChore: EditChore, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute }[sheet.kind]
   if (me.simple) return <div class="app is-simple"><div class="shell"><Simple c={c} toggle={x => toggleDose(c, x)} /></div>
     <div class="toasts" role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div></div>
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
@@ -700,6 +701,7 @@ function Famiglia({ c }) {
     {c.can.edit && inv.length > 0 && <Fold class="tint" id="inviti" head={<><Icon n="mail" />Inviti aperti<span>{inv.length}</span></>}><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.levelOf(i)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></Fold>}
     {(c.can.edit || nums.length > 0) && <Fold class="tint" id="numeri" stay head={<><Icon n="phone" />Chiamate urgenti</>}>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}
       {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</Fold>}
+    <Salute c={c} />
     <Fold class="tint" id="accessi" head={<><Icon n="shield" />Cosa può fare ognuno</>}><dl class="roles">{Object.entries(L.ROLES).map(([k, r]) => <div key={k}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl></Fold>
     <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
     </div>

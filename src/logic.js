@@ -1,9 +1,10 @@
 // Regole dell'app senza interfaccia: date, ricorrenze, spesa, notifiche.
 import { agendaOf, evTitle, evAge, myEvents, planAgenda, choresFor, limitInfo, dayLabel } from './agenda.js'
 export * from './agenda.js'
+export * from './salute.js'
 
 // Elenchi salvati: aggiungendone uno qui, tutti gli archivi lo leggono
-export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores', 'cards']
+export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores', 'cards', 'health']
 export const blank = () => ({ family: null, shopper: null, ...Object.fromEntries(LISTS.map(k => [k, []])) })
 
 export const ROLES = {
@@ -431,6 +432,7 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
   if (page === 'famiglia') {
     for (const x of agendaOf(s.events, today, addDays(today, 7)).filter(x => x.day > today || !x.e.time || x.e.time >= hm).slice(0, 2)) add(`${dayLabel(x.day, today)}${x.e.time ? ` alle ${x.e.time}` : ''}: ${evTitle(x.e)}${x.e.who && !sameItem(x.e.who, me) ? ` per ${x.e.who}` : ''}`, 'event', { id: x.e.id, date: x.date })
     for (const ch of choresFor(s.chores, s.members, uid, today).slice(0, 2)) add(`Da fare: ${ch.name}`, 'chore', ch.id)
+    if (edit && s.health?.length === 0) add('Compilate le schede salute: servono in emergenza', 'editSalute', 'm:' + uid)
     for (const m of s.members) {
       const n = open.filter(d => needsAck(d, m.id, today)).length
       if (n) add(m.id === uid ? `Hai ${n === 1 ? 'un avviso' : n + ' avvisi'} da leggere` : `${m.name} deve leggere ${n === 1 ? 'un avviso' : n + ' avvisi'}`, m.id === uid ? 'oggi' : null)

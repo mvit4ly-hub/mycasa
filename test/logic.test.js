@@ -254,3 +254,12 @@ test('altri negozi: ferramenta e ricambi', () => {
   for (const [n, c] of [['Olio', 'Dispensa'], ['Vitello', 'Altro'], ['Vino', 'Bevande'], ['Carta igienica', 'Igiene'], ['Dado', 'Dispensa']]) assert.equal(L.guessCat(n), c, n)
   assert.equal(L.shopFold('Ferramenta'), 'altri'); assert.equal(L.shopFold('Altro'), 'negozio'); assert.equal(L.shopFold('Farmacia'), 'farmacia')
 })
+test('schede salute', () => {
+  const t = '2026-12-18', s = { members: [{ id: 'a', name: 'Anna' }, { id: 'b', name: 'Bea' }], health: [{ id: 'h', member: 'b', name: 'Beatrice', allergies: 'Penicillina' }, { id: 'k', member: null, name: 'Sara', noAllergies: true }, { id: 'z', member: 'vecchio', name: 'anna', blood: 'A+' }], meds: [{ id: 'm', name: 'X', who: 'bea', times: ['08:00'] }, { id: 'n', name: 'Y', who: 'Bea', to: '2026-12-01' }, { id: 'o', name: 'Z', who: '' }], thinglog: [], events: [] }
+  const l = L.healthPeople(s); assert.deepEqual(l.map(p => [p.name, p.h?.id]), [['Anna', 'z'], ['Bea', 'h'], ['Sara', 'k']])
+  assert.deepEqual(L.healthFacts(s, 'Bea', t).meds.map(m => m.id), ['m'])
+  assert.deepEqual([{}, { noAllergies: true }, { allergies: 'Noci' }, null].map(L.allergyText), ['Non indicate', 'Nessuna conosciuta', 'Noci', 'Non indicate'])
+  assert.deepEqual(['2016-12-18', '2016-12-19', '2027-01-01', ''].map(b => L.ageOn(b, t)), [10, 9, null, null])
+  assert.match(L.healthText(l[1], L.healthFacts(s, 'Bea', t), t), /Allergie: Penicillina\nMedicine segnate nell’app:\n- X, alle 08:00/)
+  assert.equal(L.filled({ name: 'X', by: 'a', at: 1 }), false)
+})

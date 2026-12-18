@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, CATS, levelData, blank, toDate } from './logic.js'
-const KEY = 'dicasa-demo-13'
+const KEY = 'dicasa-demo-14'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -44,6 +44,10 @@ export function seed() {
       { id: 'padel', kind: 'sport', title: 'Padel', date: D(-12), time: '19:00', who: 'Luca', place: 'Centro sportivo', note: '', remind: 60, repeat: 'w' },
       { id: 'neve', kind: 'viaggio', title: 'Weekend in montagna', date: D(16), to: D(18), time: '', who: '', place: '', note: '', remind: 2880, repeat: '' },
     ].map(e => ({ notify: [], skip: [], to: '', by: 'marta', at: now, ...e })),
+    health: [
+      { id: 'h1', member: 'nonna', name: 'Nonna Pia', born: '1946-05-14', blood: '0+', allergies: 'Penicillina', noAllergies: false, conditions: 'Pressione alta, protesi all’anca destra (2019)', doctor: 'Medico', doctorPhone: '06 000 0001', contact: 'Marta', contactPhone: '333 000 0001', cf: '', note: 'Porta gli occhiali e un apparecchio acustico', by: 'marta', at: now },
+      { id: 'h2', member: null, name: 'Sara', born: `${+t.slice(0, 4) - 9}${D(3).slice(4)}`, blood: '', allergies: '', noAllergies: true, conditions: '', doctor: '', doctorPhone: '', contact: '', contactPhone: '', cf: '', note: '', by: 'marta', at: now },
+    ],
     cards: [['sup', 'Supermercato', '8001234567897', 'EAN13', 'verde', ''], ['far', 'Farmacia', 'FA20418833', 'Code128', 'rosso', 'Marta'], ['bri', 'Fai da te', '2900417755', 'ITF', 'arancio', 'Luca']].map(([id, name, num, format, color, who]) => ({ id, name, num, format, color, who, note: '', by: 'marta', at: now })),
     chores: [
       ['spazz', 'Spazzatura', { days: [toDate(t).getDay(), toDate(D(3)).getDay()], due: t, time: '20:30' }, 'marta', [['luca', 4]]],

@@ -129,3 +129,7 @@ test('agenda, faccende e limite', async () => {
   await ok(setDoc(F('marta', 'cards', 'k'), { name: 'Coop', num: '1' })); await ok(getDoc(F('luca', 'cards', 'k'))); await no(setDoc(F('luca', 'cards', 'k'), { name: 'X' })); await no(getDoc(F('x', 'cards', 'k')))
   await ok(updateDoc(F('marta'), { limit: 900 })); await no(updateDoc(F('luca'), { limit: 1 }))
 })
+
+test('schede salute', async () => {
+  await ok(setDoc(F('marta', 'health', 'h'), { name: 'Pia', allergies: 'Penicillina' })); await ok(getDoc(F('luca', 'health', 'h'))); await no(updateDoc(F('luca', 'health', 'h'), { allergies: '' })); await no(deleteDoc(F('luca', 'health', 'h'))); await no(getDoc(F('x', 'health', 'h')))
+})
