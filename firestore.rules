@@ -29,7 +29,7 @@ service cloud.firestore {
     match /families/{fid} {
       allow get: if isMember(fid);
       allow create: if signedIn() && request.resource.data.owner == me();
-      allow update: if full(fid) && changed().hasOnly(['name', 'place', 'lat', 'lon', 'numbers', 'usual', 'limit']);
+      allow update: if full(fid) && changed().hasOnly(['name', 'place', 'lat', 'lon', 'numbers', 'usual', 'usualMeds', 'limit']);
 
       match /members/{uid} {
         allow get: if signedIn() && (me() == uid || isMember(fid));

@@ -457,3 +457,22 @@ export function linesToItems(text, old = [], newId) {
   const left = [...old]
   return text.split('\n').map(x => x.replace(/^\s*[-•*]\s+/, '').trim()).filter(Boolean).map(text => { const i = left.findIndex(o => o.text === text); return i < 0 ? { id: newId(), text } : left.splice(i, 1)[0] })
 }
+
+// ---- Lista medicine ----
+// Voci da farmacia per nome comune, senza marche né dosi. Come la lista prodotti, ogni famiglia la cambia (family.usualMeds)
+export const MED_CATS = ['Dolore e febbre', 'Raffreddore e tosse', 'Stomaco e intestino', 'Allergie e occhi', 'Ferite e pelle', 'Vitamine e integratori', 'Strumenti', 'Altre medicine']
+export const MED_EMOJI = { 'Dolore e febbre': '🤒', 'Raffreddore e tosse': '🤧', 'Stomaco e intestino': '🫖', 'Allergie e occhi': '🌼', 'Ferite e pelle': '🩹', 'Vitamine e integratori': '🍊', Strumenti: '🌡️', 'Altre medicine': '💊' }
+const MED_START = Object.entries({
+  'Dolore e febbre': 'Paracetamolo,Ibuprofene,Cerotti riscaldanti,Pomata per dolori', 'Raffreddore e tosse': 'Spray nasale,Soluzione fisiologica,Sciroppo per la tosse,Pastiglie per la gola,Fazzoletti',
+  'Stomaco e intestino': 'Antiacido,Fermenti lattici,Antidiarroico,Lassativo,Sali reidratanti', 'Allergie e occhi': 'Antistaminico,Collirio,Lacrime artificiali', 'Ferite e pelle': 'Cerotti,Disinfettante,Garze,Crema per scottature,Crema per punture',
+  'Vitamine e integratori': 'Vitamina C,Vitamina D,Magnesio,Multivitaminico', Strumenti: 'Termometro,Misura pressione,Siringhe,Mascherine',
+}).flatMap(([cat, l]) => l.split(',').map(name => ({ name, cat })))
+export const usualMedsOf = family => family?.usualMeds || MED_START
+const MED_WORDS = [
+  ['Strumenti', /termometr|misura|siring|mascherin|aerosol|strisce|aghi|guant|saturimetr|ghiaccio/i], ['Vitamine e integratori', /vitamin|magnesi|potassio|integrator|ferro|omega|melatonin|propoli|calcio/i],
+  ['Stomaco e intestino', /acido|ferment|diarr|lassativ|nausea|digest|reidrat|gastr|supposte di glicerina|carbone/i], ['Raffreddore e tosse', /naso|nasal|tosse|gola|fisiologic|raffredd|sciropp|fazzolett|balsamic/i],
+  ['Allergie e occhi', /allerg|stamin|collir|lacrim|occhi/i], ['Ferite e pelle', /cerott|disinfett|garz|scottatur|puntur|crema|pomata|bend|ossigenata|solare|pelle/i], ['Dolore e febbre', /paracetamol|ibuprofen|febbre|dolor|mal di|antidolor|aspirin|acetilsalic/i],
+]
+export const guessMedCat = n => /dolor|riscaldant/i.test(n) ? 'Dolore e febbre' : MED_WORDS.find(([, re]) => re.test(n))?.[0] || 'Altre medicine'
+const MED_PICS = [[/termometr|febbre/i, '🌡️'], [/riscaldant/i, '🔥'], [/pomata|crema/i, '🧴'], [/spray|soluzione|disinfett|collir|lacrim/i, '💧'], [/sciropp/i, '🥄'], [/gola|caramell/i, '🍬'], [/fazzolett/i, '🤧'], [/ferment/i, '🦠'], [/cerott|garz|bend/i, '🩹'], [/vitamina c/i, '🍊'], [/vitamina d/i, '☀️'], [/siring/i, '💉'], [/mascherin/i, '😷'], [/pressione/i, '🩺'], [/sali/i, '🧂'], [/stamin|allerg/i, '🌼'], [/acido|antidiarr|lassativ/i, '🫖']]
+export const medEmoji = n => MED_PICS.find(([re]) => re.test(n))?.[1] || '💊'

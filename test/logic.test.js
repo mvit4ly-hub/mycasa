@@ -270,3 +270,9 @@ test('blocco note', () => {
   assert.deepEqual(L.sortNotes([{ id: 1, at: 1 }, { id: 2, at: 3 }, { id: 3, at: 2, pin: true }]).map(n => n.id), [3, 2, 1])
   assert.equal(L.noteText({ title: 'T', list: true, items: old, done: { a: 'x' } }), 'T\n✓ Guanti\n- Sci')
 })
+
+test('lista medicine', () => {
+  const l = L.usualMedsOf({}); assert.ok(l.length > 25 && l.every(x => L.MED_CATS.includes(x.cat))); assert.equal(new Set(l.map(x => x.name)).size, l.length)
+  for (const x of l) assert.equal(L.guessMedCat(x.name), x.cat, x.name)
+  assert.equal(L.guessMedCat('Pippo'), 'Altre medicine'); assert.deepEqual(L.usualMedsOf({ usualMeds: [] }), [])
+})

@@ -466,6 +466,7 @@ function Medicine({ c }) {
     <Head c={c} k="medicine" title="Promemoria medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
     {(c.can.edit || s.meds.length > 0) && <div class="quick">{s.meds.length > 0 && <input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} onInput={e => setQ(e.target.value)} />}{c.can.edit && <button class="btn prim" onClick={() => c.open('editMed')}><Icon n="plus" s={20} />{s.meds.length ? 'Aggiungi' : 'Aggiungi una medicina'}</button>}</div>}
+    {c.can.edit && <ListaBtn c={c} k="medicine" figs={['💊', '🩹', '🌡️', '🍊']} />}
     {c.notice?.()}
     {s.meds.length === 0 ? <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
       {!f && <Fold class="tint" id="dosi" head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</Fold>}
@@ -485,9 +486,10 @@ function Medicine({ c }) {
     </div>
   </>
 }
-function EditMed({ c, data: old }) {
+function EditMed({ c, data }) {
+  const old = data?.id ? data : null // senza id è solo il nome scelto dalla lista medicine
   const left0 = L.hasStock(old) ? L.num(Math.max(0, old.left)) : ''
-  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, days: old.days || [], notify: old.notify || [], leftS: left0, perS: L.num(old.per || 1), low: old.low ?? 5 } : { name: '', dose: '', who: c.me.name, times: ['08:00'], days: [], from: c.today, to: '', notify: [], note: '', paused: false, leftS: '', perS: '1', low: 5 })
+  const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, days: old.days || [], notify: old.notify || [], leftS: left0, perS: L.num(old.per || 1), low: old.low ?? 5 } : { name: data?.name || '', dose: '', who: c.me.name, times: ['08:00'], days: [], from: c.today, to: '', notify: [], note: '', paused: false, leftS: '', perS: '1', low: 5 })
   const [err, setErr] = useState({}), up = p => set({ ...v, ...p })
   const save = e => {
     e.preventDefault()
@@ -586,7 +588,7 @@ function Spesa({ c }) {
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
-    {c.can.edit && <div class="usual"><button onClick={() => c.open('usual')}><span class="u-ic"><Icon n="list" s={22} /></span><strong>Lista prodotti</strong><span class="u-fig" aria-hidden="true">{['🍎', '🥖', '🥛', '🧀'].map(x => <i key={x}>{x}</i>)}</span><Icon n="next" s={20} /></button></div>}
+    {c.can.edit && <ListaBtn c={c} k="spesa" figs={['🍎', '🥖', '🥛', '🧀']} />}
     {SHOPS.map(([k, icon, title, vuoto]) => {
       const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = k === 'altri' && c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
@@ -599,38 +601,45 @@ function Spesa({ c }) {
     </div>
   </>
 }
-// Lista predefinita: si toccano i prodotti che servono e si aggiungono tutti insieme. È della famiglia e si può cambiare.
-function UsualSheet({ c }) {
-  const list = L.usualOf(c.s.family), [sel, setSel] = useKeep(c.slot + '.scelti', []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
-  const there = n => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n)), picked = list.filter(x => sel.includes(x.name) && !there(x.name))
-  const shown = list.filter(x => !f || x.name.toLowerCase().includes(f.toLowerCase())), groups = L.CATS.map(k => [k, shown.filter(x => x.cat === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length)
-  const put = (usual, msg) => c.write([{ op: 'patch', col: 'family', data: { usual } }], msg, [{ op: 'patch', col: 'family', data: { usual: c.s.family.usual || null } }])
-  const create = () => { const name = f[0].toUpperCase() + f.slice(1), cat = L.guessCat(name); put([...list, { name, cat }], `${name} aggiunto in ${cat}`); setFold('l-' + cat, true); if (!edit) setSel([...sel, name]); setQ('') }
+// Liste pronte: si toccano le voci che servono e si aggiungono tutte insieme. Sono della famiglia e si possono cambiare.
+const LISTE = {
+  spesa: { title: 'Lista prodotti', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: L.CATS, guess: L.guessCat, pic: L.emojiOf, catPic: L.CAT_EMOJI, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.', done: 'alla spesa' },
+  medicine: { title: 'Lista medicine', uno: 'medicina', tanti: 'medicine', reparto: 'Tabella', key: 'usualMeds', of: L.usualMedsOf, cats: L.MED_CATS, guess: L.guessMedCat, pic: L.medEmoji, catPic: { ...L.MED_EMOJI, 'In uso': '🏠' }, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria.', done: 'nella spesa, in Farmacia' },
+}
+const ListaBtn = ({ c, k, figs }) => <div class="usual"><button onClick={() => c.open('usual', k)}><span class="u-ic"><Icon n="list" s={22} /></span><strong>{LISTE[k].title}</strong><span class="u-fig" aria-hidden="true">{figs.map(x => <i key={x}>{x}</i>)}</span><Icon n="next" s={20} /></button></div>
+function UsualSheet({ c, data: kind = 'spesa' }) {
+  const K = LISTE[kind], med = kind === 'medicine', list = K.of(c.s.family), [sel, setSel] = useKeep(c.slot + '.scelti.' + kind, []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
+  // Le medicine con un promemoria compaiono per prime, senza doverle riscrivere
+  const mine = med ? [...new Set(c.s.meds.map(m => m.name))].map(name => ({ name, cat: 'In uso' })) : [], all = [...mine, ...list.filter(x => !mine.some(m => L.sameItem(m.name, x.name)))]
+  const there = n => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n)), picked = all.filter(x => sel.includes(x.name) && !there(x.name))
+  const shown = (edit ? list : all).filter(x => !f || x.name.toLowerCase().includes(f.toLowerCase())), groups = ['In uso', ...K.cats].map(k => [k, shown.filter(x => x.cat === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length)
+  const put = (v, msg) => c.write([{ op: 'patch', col: 'family', data: { [K.key]: v } }], msg, [{ op: 'patch', col: 'family', data: { [K.key]: c.s.family[K.key] || null } }])
+  const create = () => { const name = f[0].toUpperCase() + f.slice(1), cat = K.guess(name); put([...list, { name, cat }], `${name}: in “${cat}”`); setFold(K.pre + cat, true); if (!edit) setSel([...sel, name]); setQ('') }
   const add = () => {
-    const ops = L.shopOps(c.s.shopping, picked, c.uid, newId), back = ops.map(o => { const x = c.s.shopping.find(i => i.id === o.id); return x ? { op: 'set', col: 'shopping', id: o.id, data: x } : { op: 'del', col: 'shopping', id: o.id } })
-    for (const x of picked) setFold(L.shopFold(x.cat), true)
-    c.close(); c.write(ops, picked.length === 1 ? `${picked[0].name} aggiunto alla spesa` : `${picked.length} prodotti aggiunti alla spesa`, back)
+    const ops = L.shopOps(c.s.shopping, med ? picked.map(x => ({ name: x.name, cat: 'Farmacia' })) : picked, c.uid, newId), back = ops.map(o => { const x = c.s.shopping.find(i => i.id === o.id); return x ? { op: 'set', col: 'shopping', id: o.id, data: x } : { op: 'del', col: 'shopping', id: o.id } })
+    for (const x of picked) setFold(med ? 'farmacia' : L.shopFold(x.cat), true)
+    setSel([]); c.close(); c.write(ops, `${picked.length === 1 ? picked[0].name : `${picked.length} ${K.tanti}`}: ${K.done}`, back)
   }
   const save = e => {
-    e.preventDefault(); const name = form.name.trim(); if (!name) return setForm({ ...form, err: 'Scrivi il nome del prodotto.' })
+    e.preventDefault(); const name = form.name.trim(); if (!name) return setForm({ ...form, err: 'Scrivi il nome.' })
     if (list.some(x => x.name !== form.was && L.sameItem(x.name, name))) return setForm({ ...form, err: 'C’è già nella lista.' })
-    put(list.map(x => x.name === form.was ? { name, cat: form.cat } : x), `${name} aggiornato`); setSel(sel.map(n => n === form.was ? name : n)); setForm(null)
+    put(list.map(x => x.name === form.was ? { name, cat: form.cat } : x), `${name}: modifica salvata`); setSel(sel.map(n => n === form.was ? name : n)); setForm(null)
   }
-  if (form) return <Sheet title="Modifica prodotto" onClose={() => setForm(null)}><form onSubmit={save} noValidate>
-    <Field label="Prodotto" error={form.err}>{id => <input id={id} value={form.name} maxLength={60} onInput={e => setForm({ ...form, name: e.target.value, err: '' })} />}</Field>
-    <Field label="Reparto">{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{L.CATS.map(x => <option key={x}>{x}</option>)}</select>}</Field>
+  if (form) return <Sheet title={`Modifica ${K.uno}`} onClose={() => setForm(null)}><form onSubmit={save} noValidate>
+    <Field label="Nome" error={form.err}>{id => <input id={id} value={form.name} maxLength={60} onInput={e => setForm({ ...form, name: e.target.value, err: '' })} />}</Field>
+    <Field label={K.reparto}>{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{K.cats.map(x => <option key={x}>{x}</option>)}</select>}</Field>
     <button class="btn prim wide">Salva</button>
-    <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was} tolto dalla lista prodotti`); setForm(null) }}>Togli dalla lista prodotti</button></form></Sheet>
-  return <Sheet title="Lista prodotti" onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : <button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : `Aggiungi ${picked.length === 1 ? '1 prodotto' : picked.length + ' prodotti'}`}</button>}>
-    <div class="ust"><input type="search" aria-label="Cerca o aggiungi un prodotto" placeholder="Cerca o aggiungi" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon n="edit" s={18} />{edit ? 'Fatto' : 'Modifica'}</button></div>
-    {!edit && <p class="hint">Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.</p>}
-    {edit && <p class="hint">Tocca un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo qui sopra.</p>}
-    {f && !list.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
+    <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was}: fuori dalla ${K.title.toLowerCase()}`); setForm(null) }}>Togli dalla {K.title.toLowerCase()}</button></form></Sheet>
+  return <Sheet title={K.title} onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : <>{med && picked.length === 1 && <button class="btn" onClick={() => { setSel([]); c.open('editMed', { name: picked[0].name }) }}><Icon n="bell" s={20} />Promemoria</button>}<button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : med && picked.length === 1 ? 'Nella spesa' : `Aggiungi ${picked.length === 1 ? `1 ${K.uno}` : `${picked.length} ${K.tanti}`}`}</button></>}>
+    <div class="ust"><input type="search" aria-label={`Cerca o aggiungi ${med ? 'una medicina' : 'un prodotto'}`} placeholder="Cerca o aggiungi" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon n="edit" s={18} />{edit ? 'Fatto' : 'Modifica'}</button></div>
+    <p class="hint">{edit ? `Tocca ${med ? 'una medicina per cambiarla o toglierla. Per aggiungerne una, scrivila' : 'un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo'} qui sopra.` : K.hint}</p>
+    {f && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
     <div class="over usl">{groups.map(([k, l]) => { const n = l.filter(x => sel.includes(x.name) && !there(x.name)).length
-      return <Fold key={k} class="tint" id={'l-' + k} force={!!f} head={<><i class="cem" aria-hidden="true">{L.CAT_EMOJI[k]}</i>{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}><div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <i aria-hidden="true">{L.emojiOf(x.name, x.cat)}</i>
+      return <Fold key={k} class="tint" id={K.pre + k} force={!!f} head={<><i class="cem" aria-hidden="true">{K.catPic[k]}</i>{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}><div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <i aria-hidden="true">{K.pic(x.name, x.cat)}</i>
         return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}>{pic}<span>{x.name}</span><b><Icon n="edit" s={12} /></b></button>
           : <button key={x.name} aria-pressed={on || has} disabled={has} onClick={() => setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name])}>{pic}<span>{x.name}</span>{(on || has) && <b><Icon n="check" s={13} /></b>}</button> })}</div></Fold> })}</div>
-    {edit && c.s.family.usual && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
+    {med && !edit && <p class="hint">È un elenco per la spesa, non un consiglio: su cosa prendere e quanto, chiedi al medico o al farmacista.</p>}
+    {edit && c.s.family[K.key] && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
   </Sheet>
 }
 // Chiudere un carrello: il totale dello scontrino è facoltativo e finisce nelle Uscite. Gli altri carrelli restano aperti
