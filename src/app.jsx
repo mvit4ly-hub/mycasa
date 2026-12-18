@@ -545,12 +545,11 @@ function RefillSheet({ c, data: id }) {
 }
 
 // ---------- Spesa ----------
-// Un carrello per tipo di negozio: ognuno si chiude con il suo scontrino
-const CARTS = [['farmacia', 'carrello-farmacia', 'Carrello farmacia'], ['negozio', 'carrello', 'Carrello alimentari'], ['altri', 'carrello-altri', 'Carrello altri negozi']]
+// Una tabella per tipo di negozio, con sotto il suo carrello: ognuno si chiude con il suo scontrino
+const SHOPS = [['farmacia', 'pill', 'Farmacia'], ['negozio', 'store', 'Alimentari'], ['altri', 'tool', 'Altri negozi']]
 function Spesa({ c }) {
   const { s, uid } = c, [text, setText] = useKeep(c.slot + '.spesa', ''), ref = useRef()
   const miss = s.shopping.filter(i => i.status === 'manca'), cart = s.shopping.filter(i => i.status === 'carrello')
-  const pharm = miss.filter(i => i.cat === 'Farmacia'), food = miss.filter(i => L.shopFold(i.cat) === 'negozio'), other = miss.filter(i => L.shopFold(i.cat) === 'altri')
   const old = s.shopping.filter(i => i.status === 'dispensa').sort((a, b) => b.at - a.at)
   const f = text.trim().toLowerCase(), busy = n => s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n))
   // Mentre si scrive: suggerimenti da quello già comprato e dalla lista predefinita
@@ -587,14 +586,16 @@ function Spesa({ c }) {
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim" disabled={!text.trim()}><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <div class="usual"><button class="btn" onClick={() => c.open('usual')}><Icon n="list" s={20} />Scegli dalla lista predefinita</button></div>}
-    {pharm.length > 0 && <Fold class="incart todo pharm" id="farmacia" head={<><Icon n="pill" />Farmacia<span>{pharm.length}</span></>}><ul class="shopl">{pharm.sort((a, b) => a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
-    {food.length > 0 && <Fold class="incart todo" id="negozio" head={<><Icon n="store" />Alimentari<span>{food.length}</span></>}><ul class="shopl">{food.sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)).map(Row)}</ul></Fold>}
-    {(other.length > 0 || c.can.edit) && <Fold class="incart todo" id="altri" head={<><Icon n="tool" />Altri negozi{other.length > 0 && <span>{other.length}</span>}</>}>{other.length > 0 ? <ul class="shopl">{other.sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)).map(Row)}</ul> : <p class="calm">Ferramenta, ricambi auto e tutto quello che non si trova al supermercato.</p>}
-      {c.can.edit && <button class="btn wide" onClick={() => c.open('other')}><Icon n="plus" s={18} />Aggiungi qui</button>}</Fold>}
+    {SHOPS.map(([k, icon, title]) => {
+      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = k === 'altri' && c.can.edit
+      return (todo.length + got.length > 0 || add) && <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}
+        foot={got.length > 0 && <button class="btn prim wide" aria-label={`Chiudi la spesa: ${title.toLowerCase()}`} onClick={() => c.open('close', k)}>Chiudi la spesa</button>}>
+        {todo.length > 0 ? <ul class="shopl">{todo.map(Row)}</ul> : <p class="calm">{got.length ? 'Preso tutto.' : 'Ferramenta, ricambi auto e tutto quello che non si trova al supermercato.'}</p>}
+        {add && <button class="btn wide" onClick={() => c.open('other')}><Icon n="plus" s={18} />Aggiungi qui</button>}
+        {got.length > 0 && <div class="got"><h3><Icon n="cart" s={19} />Nel carrello<span>{got.length}</span></h3><ul class="shopl">{got.map(Row)}</ul></div>}
+      </Fold> })}
     {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
-    {CARTS.map(([k, id, title]) => { const l = cart.filter(i => L.shopFold(i.cat) === k).sort((a, b) => b.at - a.at)
-      return l.length > 0 && <Fold key={id} class="incart" id={id} foot={<button class="btn prim wide" aria-label={`Chiudi la spesa: ${title.toLowerCase()}`} onClick={() => c.open('close', k)}>Chiudi la spesa</button>} head={<><Icon n="cart" />{title}<span>{l.length}</span></>}><ul class="shopl">{l.map(Row)}</ul></Fold> })}
     <Carte c={c} />
     </div>
   </>
