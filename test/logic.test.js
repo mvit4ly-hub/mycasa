@@ -285,3 +285,9 @@ test('spazio per le barre del telefono', async () => {
   assert.equal(giaDentro(915, 915, 48), false) // pagina a tutto schermo
   assert.equal(giaDentro(825, 754, 0), false); assert.equal(giaDentro(915, 890, 72), false)
 })
+
+test('lista costi', () => {
+  const l = L.usualCostsOf({}); assert.ok(l.length > 110 && L.COST_CATS.every(k => l.some(x => x.cat === k) && L.KINDS[L.COST_KIND[k]] && L.COST_EMOJI[k])); assert.equal(new Set(l.map(x => x.name.toLowerCase())).size, l.length)
+  for (const x of l) { assert.equal(L.guessCostCat(x.name), x.cat); assert.ok(L.costEmoji(x.name, x.cat), x.name) }
+  for (const [n, k] of [['Pizzeria da Mario', 'Svago e sport'], ['Veterinario notturno', 'Animali'], ['Pippo', 'Altri costi'], ['Benzina moto', 'Auto e trasporti'], ['Visita oculista', 'Spese mediche']]) assert.equal(L.guessCostCat(n), k, n)
+})

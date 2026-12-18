@@ -182,31 +182,33 @@ function Speso({ c, back = 0, setBack }) {
       : <p class="calm">Niente di segnato in questo mese.</p>}
   </section>
 }
+// Dalla lista costi alla scheda da riempire: resta solo da scrivere quanto. Il carburante ha la sua scheda, con litri e km
+const segnaCosto = (c, x, when) => x.name === 'Carburante' && c.s.cars.length ? c.open('fuel', when) : c.open('entry', { ...when, name: x.name, cat: L.COST_KIND[x.cat] || null })
 function Scadenze({ c }) {
-  // Due ricerche separate: quando si scrive in una, l'altra si svuota
-  const [{ k, q }, setQ] = useState({ k: 's', q: '' }), [back, setBack] = useState(0)
-  const { today } = c, f = q.trim(), inS = f && k === 's', inU = f && k === 'u', cap = f.replace(/^./, x => x.toUpperCase())
-  const list = inU ? [] : c.s.deadlines.filter(d => !f || L.found(`${d.title} ${d.ref || ''} ${d.note || ''} ${L.typeOf(d).label}`, f))
+  const [q, setQ] = useState(''), [back, setBack] = useState(0)
+  const { today } = c, f = q.trim(), cap = f.replace(/^./, x => x.toUpperCase()), when = back ? { date: dayIn(c, back) } : {}
+  const list = c.s.deadlines.filter(d => !f || L.found(`${d.title} ${d.ref || ''} ${d.note || ''} ${L.typeOf(d).label}`, f))
   const open = list.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due)), done = list.filter(d => d.done).sort((a, b) => b.done - a.done)
   const groups = [['Scadute', d => d < 0], ['Entro 30 giorni', d => d >= 0 && d <= 30], ['Più avanti', d => d > 30]]
     .map(([t, fn]) => [t, open.filter(d => fn(L.daysBetween(today, d.due)))]).filter(x => x[1].length)
   const every = c.s.deadlines.filter(d => !d.done), late = every.filter(d => d.due < today).length
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
-  const found = inU ? L.monthList(c.s, '').entries.filter(l => L.found(`${l.name} ${l.note || ''} ${l.who || ''}`, f)) : []
-  const cerca = (key, ph) => <input type="search" placeholder={ph} aria-label={ph} value={k === key ? q : ''} maxLength={60} onInput={e => setQ({ k: key, q: e.target.value })} />
+  const found = f ? L.monthList(c.s, '').entries.filter(l => L.found(`${l.name} ${l.note || ''} ${l.who || ''}`, f)) : []
+  // Dopo due lettere: le voci della lista costi, da segnare con un tocco
+  const hints = f.length < 2 ? [] : L.usualCostsOf(c.s.family).filter(x => L.found(x.name, f)).sort((a, b) => L.byStart(f)(a, b) || a.name.localeCompare(b.name)).slice(0, 12)
   return <>
     <Head c={c} k="scadenze" title="Costi e scadenze" sub={sub} />
     <div class="over">
-    <div class="tools due-righe">
-      <div class="quick">{cerca('s', 'Cerca scadenza')}{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', inS && !list.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Aggiungi</button>}</div>
-      <div class="quick">{cerca('u', 'Cerca spesa')}<button class="btn prim" aria-label="Aggiungi spesa" onClick={() => c.open('entry', { ...(back ? { date: dayIn(c, back) } : {}), ...(inU && !found.length ? { name: cap } : {}) })}><Icon n="plus" s={20} />Aggiungi</button></div></div>
+    <div class="quick"><input type="search" placeholder="Cerca costi" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', f && !list.length && !found.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Aggiungi</button>}</div>
+    {hints.length > 0 && <div class="again"><p class="hint">Tocca per segnare il costo</p><div class="chips scroll">{hints.map(x => <button key={x.name} onClick={() => segnaCosto(c, x, when)}><Icon n="plus" s={16} />{x.name}</button>)}</div></div>}
+    <ListaBtn c={c} k="costi" figs={['🏠', '🩺', '🚗', '🎁']} data={{ k: 'costi', ...when }} />
     {!f && <Speso c={c} back={back} setBack={setBack} />}
     {(back === 0 || f) && groups.map(([t, l]) => <Fold key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')} id={t} force={!!f} head={<><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></>}><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>)}
     {!f ? <>{back === 0 && !open.length && <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>}
       <Mese c={c} back={back} onBack={() => setBack(0)} /></> : <>
       {found.length > 0 && <section class="tint"><h2><Icon n="book" />Spese trovate<span>{found.length}</span></h2><ul class="rows">{found.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
       {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già pagate<span>{done.length}</span></h2><ul class="rows">{done.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
-      {!open.length && !found.length && !done.length && <Empty icon="cal" title={inU ? 'Nessuna spesa trovata' : 'Nessuna scadenza trovata'}>{`Prova un’altra parola, oppure cerca ${inU ? 'tra le scadenze' : 'tra le spese'}.`}</Empty>}</>}
+      {!open.length && !found.length && !done.length && <Empty icon="cal" title="Non trovo niente">Prova un’altra parola.</Empty>}</>}
     </div>
   </>
 }
@@ -364,7 +366,7 @@ function EntrySheet({ c, data }) {
     {!start && ideas.length > 0 && <Chips label="Già segnate" value={v.name} onChange={n => up({ name: n })} options={ideas.map(n => [n, n])} />}
     {cat === 'salute' && <Who c={c} value={who} ro={!mine} onChange={who => up({ who })} />}
     <div class="two"><Field label="Data" error={err.date}>{id => <input id={id} type="date" max={c.today} value={v.date} readOnly={!mine} onInput={e => up({ date: e.target.value })} />}</Field>
-      <Field label="Costo in euro" error={err.price} hint={last ? `L’ultima volta ${L.euro(last.price)}` : ''}>{id => <input id={id} data-focus={start ? true : undefined} inputMode="decimal" placeholder="Facoltativo" value={v.price} readOnly={!mine} onInput={e => up({ price: e.target.value })} />}</Field></div>
+      <Field label="Costo in euro" error={err.price} hint={last ? `L’ultima volta ${L.euro(last.price)}` : ''}>{id => <input id={id} data-focus={start || data?.name ? true : undefined} inputMode="decimal" placeholder="Facoltativo" value={v.price} readOnly={!mine} onInput={e => up({ price: e.target.value })} />}</Field></div>
     <Field label="Nota">{id => <input id={id} placeholder="Negozio, garanzia, chi è venuto" value={v.note} maxLength={200} readOnly={!mine} onInput={e => up({ note: e.target.value })} />}</Field>
     {!log && !match && c.can.edit && <label class="sw"><input type="checkbox" checked={again} onChange={e => up({ again: e.target.checked })} /><span>Si ripete ogni tanto<small class="hint">L’app calcola ogni quanto e ti avvisa.</small></span></label>}
     {mine && <button class="btn prim wide">{log ? 'Salva modifiche' : 'Segna'}</button>}
@@ -615,14 +617,16 @@ function Spesa({ c }) {
 const LISTE = {
   spesa: { title: 'Lista prodotti', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: L.CATS, guess: L.guessCat, pic: L.emojiOf, catPic: L.CAT_EMOJI, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.', done: 'alla spesa' },
   medicine: { title: 'Lista medicine', uno: 'medicina', tanti: 'medicine', reparto: 'Tabella', key: 'usualMeds', of: L.usualMedsOf, cats: L.MED_CATS, guess: L.guessMedCat, pic: L.medEmoji, catPic: { ...L.MED_EMOJI, 'In uso': '🏠' }, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria.', done: 'nella spesa, in Farmacia' },
+  costi: { title: 'Lista costi', btn: 'Aggiungi costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pic: L.costEmoji, catPic: L.COST_EMOJI, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso.' },
 }
-const ListaBtn = ({ c, k, figs }) => <div class="usual"><button onClick={() => c.open('usual', k)}><span class="u-ic"><Icon n="list" s={22} /></span><strong>{LISTE[k].title}</strong><span class="u-fig" aria-hidden="true">{figs.map(x => <i key={x}>{x}</i>)}</span><Icon n="next" s={20} /></button></div>
-function UsualSheet({ c, data: kind = 'spesa' }) {
-  const K = LISTE[kind], med = kind === 'medicine', list = K.of(c.s.family), [sel, setSel] = useKeep(c.slot + '.scelti.' + kind, []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
+const ListaBtn = ({ c, k, figs, data }) => <div class="usual"><button onClick={() => c.open('usual', data || k)}><span class="u-ic"><Icon n="list" s={22} /></span><strong>{LISTE[k].btn || LISTE[k].title}</strong><span class="u-fig" aria-hidden="true">{figs.map(x => <i key={x}>{x}</i>)}</span><Icon n="next" s={20} /></button></div>
+function UsualSheet({ c, data }) {
+  const { k: kind, ...when } = data?.k ? data : { k: data || 'spesa' }
+  const K = LISTE[kind], med = kind === 'medicine', costi = kind === 'costi', primo = costi ? 'Si ripetono' : 'In uso', list = K.of(c.s.family), [sel, setSel] = useKeep(c.slot + '.scelti.' + kind, []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
   // Le medicine con un promemoria compaiono per prime, senza doverle riscrivere
-  const mine = med ? [...new Set(c.s.meds.map(m => m.name))].map(name => ({ name, cat: 'In uso' })) : [], all = [...mine, ...list.filter(x => !mine.some(m => L.sameItem(m.name, x.name)))]
-  const there = n => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n)), picked = all.filter(x => sel.includes(x.name) && !there(x.name))
-  const shown = (edit ? list : all).filter(x => !f || L.found(x.name, f)), groups = ['In uso', ...K.cats].map(k => [k, shown.filter(x => x.cat === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length)
+  const mine = med || costi ? [...new Set((med ? c.s.meds : c.s.things).map(m => m.name))].map(name => ({ name, cat: primo })) : [], all = [...mine, ...list.filter(x => !mine.some(m => L.sameItem(m.name, x.name)))]
+  const there = n => !costi && c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n)), picked = all.filter(x => sel.includes(x.name) && !there(x.name))
+  const shown = (edit ? list : all).filter(x => !f || L.found(x.name, f)), groups = [primo, ...K.cats].map(k => [k, shown.filter(x => x.cat === k).sort((a, b) => a.name.localeCompare(b.name))]).filter(g => g[1].length)
   const put = (v, msg) => c.write([{ op: 'patch', col: 'family', data: { [K.key]: v } }], msg, [{ op: 'patch', col: 'family', data: { [K.key]: c.s.family[K.key] || null } }])
   const create = () => { const name = f[0].toUpperCase() + f.slice(1), cat = K.guess(name); put([...list, { name, cat }], `${name}: in “${cat}”`); setFold(K.pre + cat, true); if (!edit) setSel([...sel, name]); setQ('') }
   const add = () => {
@@ -641,15 +645,17 @@ function UsualSheet({ c, data: kind = 'spesa' }) {
     <button class="btn prim wide">Salva</button>
     <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was}: fuori dalla ${K.title.toLowerCase()}`); setForm(null) }}>Togli dalla {K.title.toLowerCase()}</button></form></Sheet>
   // Chi ha già modificato la sua lista può prendere i prodotti nuovi senza perdere le modifiche
-  const extra = c.s.family[K.key] ? L.missingOf(list, med ? L.startMeds : L.STAPLES) : []
-  return <Sheet title={K.title} onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : <>{med && picked.length === 1 && <button class="btn" onClick={() => { setSel([]); c.open('editMed', { name: picked[0].name }) }}><Icon n="bell" s={20} />Promemoria</button>}<button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : med && picked.length === 1 ? 'Nella spesa' : `Aggiungi ${picked.length === 1 ? `1 ${K.uno}` : `${picked.length} ${K.tanti}`}`}</button></>}>
-    <div class="ust"><input type="search" aria-label={`Cerca o aggiungi ${med ? 'una medicina' : 'un prodotto'}`} placeholder="Cerca o aggiungi" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon n="edit" s={18} />{edit ? 'Fatto' : 'Modifica'}</button></div>
+  const extra = c.s.family[K.key] ? L.missingOf(list, med ? L.startMeds : K.start || L.STAPLES) : []
+  return <Sheet title={K.title} onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : costi ? <button class="btn prim" onClick={() => c.open('entry', when)}><Icon n="edit" s={20} />Scrivi un altro costo</button> : <>{med && picked.length === 1 && <button class="btn" onClick={() => { setSel([]); c.open('editMed', { name: picked[0].name }) }}><Icon n="bell" s={20} />Promemoria</button>}<button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : med && picked.length === 1 ? 'Nella spesa' : `Aggiungi ${picked.length === 1 ? `1 ${K.uno}` : `${picked.length} ${K.tanti}`}`}</button></>}>
+    <div class="ust"><input type="search" aria-label={costi ? 'Cerca un costo' : `Cerca o aggiungi ${med ? 'una medicina' : 'un prodotto'}`} placeholder="Cerca o aggiungi" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn" aria-pressed={edit} onClick={() => setEdit(!edit)}><Icon n="edit" s={18} />{edit ? 'Fatto' : 'Modifica'}</button>}</div>
     <p class="hint">{edit ? `Tocca ${med ? 'una medicina per cambiarla o toglierla. Per aggiungerne una, scrivila' : 'un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo'} qui sopra.` : K.hint}</p>
-    {f && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
+    {f && costi && !edit && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={() => segnaCosto(c, { name: f[0].toUpperCase() + f.slice(1) }, when)}><Icon n="plus" s={18} />Segna “{f}”</button>}
+    {f && (!costi || edit) && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
     {extra.length > 0 && !f && (edit || list.length < 150) && <button class="btn wide" onClick={() => put([...list, ...extra], extra.length === 1 ? `${extra[0].name}: di nuovo nella lista` : `${extra.length} ${K.tanti} ${med ? 'aggiunte' : 'aggiunti'} alla lista`)}><Icon n="plus" s={18} />Aggiungi {extra.length === 1 ? `${med ? 'la medicina' : 'il prodotto'} che manca` : `${med ? 'le' : 'i'} ${extra.length} ${K.tanti} che mancano`}</button>}
     <div class="over usl">{groups.map(([k, l]) => { const n = l.filter(x => sel.includes(x.name) && !there(x.name)).length
       return <Fold key={k} class="tint" id={K.pre + k} force={!!f} head={<><i class="cem" aria-hidden="true">{K.catPic[k]}</i>{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}><div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <i aria-hidden="true">{K.pic(x.name, x.cat)}</i>
         return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}>{pic}<span>{x.name}</span><b><Icon n="edit" s={12} /></b></button>
+          : costi ? <button key={x.name} onClick={() => segnaCosto(c, x, when)}>{pic}<span>{x.name}</span></button>
           : <button key={x.name} aria-pressed={on || has} disabled={has} onClick={() => setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name])}>{pic}<span>{x.name}</span>{(on || has) && <b><Icon n="check" s={13} /></b>}</button> })}</div></Fold> })}</div>
     {med && !edit && <p class="hint">È un elenco per la spesa, non un consiglio: su cosa prendere e quanto, chiedi al medico o al farmacista. Per le medicine con ricetta, tocca “Modifica” e scrivi il nome esatto della tua.</p>}
     {edit && c.s.family[K.key] && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}

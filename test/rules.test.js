@@ -127,7 +127,7 @@ test('agenda, faccende e limite', async () => {
   await ok(setDoc(F('marta', 'chores', 'c'), { name: 'Piatti', due: '2026-12-18', turn: '', log: [] })); await no(setDoc(F('luca', 'chores', 'z'), { name: 'X' }))
   await ok(updateDoc(F('luca', 'chores', 'c'), { due: '2026-12-19', turn: 'marta', log: [{ by: 'luca', day: '2026-12-18' }] })); await no(updateDoc(F('luca', 'chores', 'c'), { name: 'Altro' })); await no(updateDoc(F('x', 'chores', 'c'), { turn: '' }))
   await ok(setDoc(F('marta', 'cards', 'k'), { name: 'Coop', num: '1' })); await ok(getDoc(F('luca', 'cards', 'k'))); await no(setDoc(F('luca', 'cards', 'k'), { name: 'X' })); await no(getDoc(F('x', 'cards', 'k')))
-  await ok(updateDoc(F('marta'), { limit: 900 })); await ok(updateDoc(F('marta'), { usualMeds: [{ name: 'Garze', cat: 'Ferite e pelle' }] })); await no(updateDoc(F('luca'), { usualMeds: null })); await no(updateDoc(F('luca'), { limit: 1 }))
+  await ok(updateDoc(F('marta'), { limit: 900 })); await ok(updateDoc(F('marta'), { usualMeds: [{ name: 'Garze', cat: 'Ferite e pelle' }] })); await ok(updateDoc(F('marta'), { usualCosts: [{ name: 'Treno', cat: 'Auto e trasporti' }] })); await no(updateDoc(F('luca'), { usualMeds: null })); await no(updateDoc(F('luca'), { limit: 1 }))
 })
 
 test('schede salute', async () => {

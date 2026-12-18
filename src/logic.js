@@ -1,6 +1,7 @@
 // Regole dell'app senza interfaccia: date, ricorrenze, spesa, notifiche.
 import { PRODOTTI } from './prodotti.js'
 import { MEDICINE } from './medicine.js'
+import { COSTI } from './costi.js'
 import { agendaOf, evTitle, evAge, myEvents, planAgenda, choresFor, limitInfo, dayLabel } from './agenda.js'
 export * from './agenda.js'
 export * from './salute.js'
@@ -474,6 +475,24 @@ export function linesToItems(text, old = [], newId) {
   const left = [...old]
   return text.split('\n').map(x => x.replace(/^\s*[-•*]\s+/, '').trim()).filter(Boolean).map(text => { const i = left.findIndex(o => o.text === text); return i < 0 ? { id: newId(), text } : left.splice(i, 1)[0] })
 }
+
+// ---- Lista costi ----
+// Ogni tabella corrisponde a una categoria del registro. Ogni famiglia la cambia (family.usualCosts)
+export const COST_KIND = { Casa: 'casa', 'Riparazioni e lavori': 'casa', Supermercato: 'spesa', 'Spese mediche': 'salute', Animali: 'animali', 'Cura persona': 'persona', 'Auto e trasporti': 'extra', 'Figli e scuola': 'extra', 'Svago e sport': 'extra', 'Abbigliamento e regali': 'extra', 'Altri costi': 'extra' }
+export const COST_CATS = Object.keys(COST_KIND)
+export const COST_EMOJI = { 'Si ripetono': '🔁', Casa: '🏠', 'Riparazioni e lavori': '🔧', Supermercato: '🛒', 'Spese mediche': '🩺', Animali: '🐶', 'Cura persona': '💇', 'Auto e trasporti': '🚗', 'Figli e scuola': '🎒', 'Svago e sport': '🍿', 'Abbigliamento e regali': '🎁', 'Altri costi': '📁' }
+const COST_NAME = new Map(COSTI.map(x => [x.name.toLowerCase(), x])), COST_WORDS = [
+  ['Auto e trasporti', /\bauto\b|moto\b|meccanic|gomm[ea]|carrozz|parchegg|pedagg|autostrad|multa|treno|autobus|taxi|benzina|gasolio|bici/i], ['Figli e scuola', /scuol|scolastic|asilo|mensa|universit|giocattol|quadern|zaino/i],
+  ['Svago e sport', /ristorant|pizzer|\bbar\b|cinema|teatr|concert|palestr|piscin|viaggi|vacanz|hotel|museo|sport|gioc/i], ['Abbigliamento e regali', /abbigliam|vestit|scarp|regal|complean|matrimon|gioiell|bors[ae]/i], ['Riparazioni e lavori', /ripar|idraul|elettricist|murator|imbian|fabbro|tecnic|falegnam/i],
+]
+export const startCosts = COSTI.map(({ name, cat }) => ({ name, cat }))
+export const usualCostsOf = family => family?.usualCosts || startCosts
+export const guessCostCat = n => {
+  const same = COST_NAME.get(norm(n)); if (same) return same.cat
+  const w = COST_WORDS.find(([, re]) => re.test(n)); if (w) return w[0]
+  return KIND_WORDS.some(([, re]) => re.test(n)) ? COST_CATS.find(k => COST_KIND[k] === guessKind(n)) : 'Altri costi'
+}
+export const costEmoji = (n, cat) => COST_NAME.get(norm(n))?.pic || COST_EMOJI[cat] || COST_EMOJI[guessCostCat(n)]
 
 // ---- Lista medicine ----
 // Voci da farmacia per nome comune, senza marche né dosi. Come la lista prodotti, ogni famiglia la cambia (family.usualMeds)
