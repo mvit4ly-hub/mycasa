@@ -483,6 +483,7 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 :is(.mattina,.giorno).w-nebbia{background:linear-gradient(#5f6e88 34%,#cdd4dd)}
 /* Fiocchi sparsi, non in fila */
 .w-neve .fall{inset:-190px 0 0;background:radial-gradient(circle at 12% 20%,#fff 2.4px,transparent 3px) 0 0/83px 95px,radial-gradient(circle at 70% 60%,#fff 1.8px,transparent 2.4px) 0 0/61px 95px,radial-gradient(circle at 40% 85%,rgb(255 255 255/.8) 1.4px,transparent 2px) 0 0/47px 63.333px,radial-gradient(circle at 85% 10%,rgb(255 255 255/.85) 2px,transparent 2.6px) 0 0/109px 190px;animation:w-fiocchi 9s linear infinite}@keyframes w-fiocchi{to{transform:translate(0,190px)}}
-/* Saluto della home in stampatello tondo, da cartone animato */
+/* Saluto della home e titoli delle pagine in stampatello tondo, da cartone animato */
 @font-face{font-family:Chewy;src:url('@fontsource/chewy/files/chewy-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
 .sky:not(.pagina) :is(.hi h1,.nm){font-family:Chewy,Familjen,sans-serif;font-weight:400;font-size:clamp(24px,7.9cqw,40px);line-height:1.15;letter-spacing:.015em}.sky:not(.pagina) .nm{padding-bottom:3px}
+.pagina .hi h1{font-family:Chewy,Familjen,sans-serif;font-weight:400;font-size:clamp(26px,8.7cqw,40px);line-height:1.12;letter-spacing:.015em}
