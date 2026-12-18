@@ -494,6 +494,8 @@ export const guessCostCat = n => {
   const w = COST_WORDS.find(([, re]) => re.test(n)); if (w) return w[0]
   return KIND_WORDS.some(([, re]) => re.test(n)) ? COST_CATS.find(k => COST_KIND[k] === guessKind(n)) : 'Altri costi'
 }
+// La categoria di una spesa la decide l'app: serve al grafico e alle spese mediche. `from`: la voce toccata nella lista costi
+export const autoKind = (name, from) => from?.cat && sameItem(name, from.name || '') ? from.cat : COST_KIND[guessCostCat(name)]
 export const costEmoji = (n, cat) => COST_NAME.get(norm(n))?.pic || COST_EMOJI[cat] || COST_EMOJI[guessCostCat(n)]
 
 // ---- Lista medicine ----

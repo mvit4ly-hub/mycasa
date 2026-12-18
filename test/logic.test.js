@@ -291,3 +291,8 @@ test('lista costi', () => {
   for (const x of l) { assert.equal(L.guessCostCat(x.name), x.cat); assert.ok(L.costEmoji(x.name, x.cat), x.name) }
   for (const [n, k] of [['Pizzeria da Mario', 'Svago e sport'], ['Veterinario notturno', 'Animali'], ['Pippo', 'Altri costi'], ['Benzina moto', 'Auto e trasporti'], ['Viaggio a Parigi', 'Viaggi e vacanze'], ['Rata divano', 'Bollette e tasse'], ['Visita oculista', 'Spese mediche']]) assert.equal(L.guessCostCat(n), k, n)
 })
+
+test('categoria automatica delle spese', () => {
+  for (const [n, k] of [['Dentista', 'salute'], ['Supermercato', 'spesa'], ['Cinema', 'extra'], ['Idraulico', 'casa'], ['Crocchette cane', 'animali'], ['Parrucchiera', 'persona'], ['Pippo', 'extra']]) assert.equal(L.autoKind(n), k, n)
+  assert.equal(L.autoKind('Ausilio', { name: 'ausilio', cat: 'salute' }), 'salute'); assert.equal(L.autoKind('Cinema', { name: 'Ausilio', cat: 'salute' }), 'extra')
+})

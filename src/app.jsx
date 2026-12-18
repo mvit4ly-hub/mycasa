@@ -224,7 +224,7 @@ function Mese({ c, back, onBack }) {
     {!now && x.open.length > 0 && <Fold class="tint hot" id="sospeso" head={<><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></>}><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
     <Fold class="tint" id="pagate" head={<><Icon n="check" />Scadenze pagate<Tot n={sum(x.paid, 'amount')} /></>}>{x.paid.length ? <ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul> : <p class="calm">Niente di pagato {a(key)}.</p>}</Fold>
     <Fold class="tint" id="registro" head={<><Icon n="book" />Spese generali<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
-      {x.reg.map(r => <div class="rg" key={r.k}><h3 class="sub"><Icon n={L.KINDS[r.k][1]} s={19} />{L.KINDS[r.k][0]}</h3><ul class="rows">{r.list.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></div>)}
+      {x.reg.length > 0 && <ul class="rows">{x.entries.filter(l => l.cat !== 'salute').map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul>}
       {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}.</p>}</Fold>
     <Autos c={c} month={key} at={a(key)} day={day} />
     <Fold class="tint" id="mediche" head={<><Icon n="cross" />Spese mediche<Tot n={sum(x.health, 'price')} /></>}>{x.health.length ? <ul class="rows">{x.health.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul> : <p class="calm">Nessuna {a(key)}.</p>}
@@ -341,7 +341,7 @@ function EntrySheet({ c, data }) {
   useEffect(() => { if (gone) c.close() }, [gone])
   if (gone) return null
   const mine = !log || c.can.edit || log.by === c.uid, name = v.name.trim()
-  const match = !log && c.s.things.find(t => L.sameItem(t.name, name)), known = L.THINGS.find(t => L.sameItem(t[0], name)), again = v.again ?? (!!known || /crocchett|antiparass/i.test(name)), cat = match ? L.kindOfEntry(match) : v.cat || L.guessKind(name)
+  const match = !log && c.s.things.find(t => L.sameItem(t.name, name)), known = L.THINGS.find(t => L.sameItem(t[0], name)), again = v.again ?? (!!known || /crocchett|antiparass/i.test(name)), cat = match ? L.kindOfEntry(match) : log ? v.cat : L.autoKind(name, data)
   const last = match && L.thingInfo(match, c.s.thinglog, c.today).all.find(l => l.price != null)
   const who = v.who ?? (match && L.thingInfo(match, c.s.thinglog, c.today).all.find(l => l.who)?.who) ?? c.me.name
   // Mentre si scrive, propone solo le cose già nel registro che si ripetono: così restano unite
@@ -362,8 +362,7 @@ function EntrySheet({ c, data }) {
     c.close(); c.write(ops, log ? 'Spesa aggiornata' : `${name}${price ? `, ${L.euro(price)}` : ''}: segnata`, undo)
   }
   return <Sheet title={log ? (mine ? 'Modifica spesa' : log.name) : 'Segna una spesa'} onClose={c.close}><form onSubmit={save} noValidate>
-    {!start && !own && mine && <fieldset><legend>Categoria</legend><Chips label="Categoria" value={cat} onChange={k => up({ cat: k })} options={Object.entries(L.KINDS).map(([k, x]) => [k, x[0]])} /></fieldset>}
-    <Field label="Cosa" error={err.name}>{id => <input id={id} placeholder={L.KINDS[cat][2].slice(-2).join(', ')} value={v.name} maxLength={50} readOnly={!mine || !!own} onInput={e => up({ name: e.target.value })} />}</Field>
+    <Field label="Cosa" error={err.name}>{id => <input id={id} placeholder="Cinema, idraulico, regalo" value={v.name} maxLength={50} readOnly={!mine || !!own} onInput={e => up({ name: e.target.value })} />}</Field>
     {!start && ideas.length > 0 && <Chips label="Già segnate" value={v.name} onChange={n => up({ name: n })} options={ideas.map(n => [n, n])} />}
     {cat === 'salute' && <Who c={c} value={who} ro={!mine} onChange={who => up({ who })} />}
     <div class="two"><Field label="Data" error={err.date}>{id => <input id={id} type="date" max={c.today} value={v.date} readOnly={!mine} onInput={e => up({ date: e.target.value })} />}</Field>
