@@ -483,3 +483,6 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 :is(.mattina,.giorno).w-nebbia{background:linear-gradient(#5f6e88 34%,#cdd4dd)}
 /* Fiocchi sparsi, non in fila */
 .w-neve .fall{inset:-190px 0 0;background:radial-gradient(circle at 12% 20%,#fff 2.4px,transparent 3px) 0 0/83px 95px,radial-gradient(circle at 70% 60%,#fff 1.8px,transparent 2.4px) 0 0/61px 95px,radial-gradient(circle at 40% 85%,rgb(255 255 255/.8) 1.4px,transparent 2px) 0 0/47px 63.333px,radial-gradient(circle at 85% 10%,rgb(255 255 255/.85) 2px,transparent 2.6px) 0 0/109px 190px;animation:w-fiocchi 9s linear infinite}@keyframes w-fiocchi{to{transform:translate(0,190px)}}
+/* Saluto della home scritto a mano */
+@font-face{font-family:Pacifico;src:url('@fontsource/pacifico/files/pacifico-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+.sky:not(.pagina) :is(.hi h1,.nm){font-family:Pacifico,Familjen,cursive;font-weight:400;font-size:clamp(22px,7.5cqw,36px);line-height:1.3}.sky:not(.pagina) .nm{margin:-3px 0 0 -4px;padding:0 4px 9px;line-height:1.4}.sky:not(.pagina) .hi>p{margin-top:-1px}

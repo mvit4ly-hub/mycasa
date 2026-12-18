@@ -20,6 +20,7 @@
     "@capacitor/local-notifications": "^8.3.1",
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/pacifico": "^5.3.1",
     "bwip-js": "^4.11.4",
     "firebase": "^13.5.1",
     "preact": "^11.3.0",
