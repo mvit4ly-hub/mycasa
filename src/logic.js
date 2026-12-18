@@ -420,7 +420,7 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
   }
   if (page === 'spesa') {
     const who = s.shopper && s.shopper.by !== uid && s.members.find(m => m.id === s.shopper.by)?.name
-    if (cart.length && !miss.length) add('Preso tutto? Chiudi la spesa!', 'close', shopFold(cart[0].cat))
+    if (cart.length && !miss.length) add('Preso tutto? Segna il totale dello scontrino!', 'close', shopFold(cart[0].cat))
     if (cart.length && s.cards?.length) add(s.cards.length === 1 ? `Alla cassa ricordati la carta ${s.cards[0].name}` : 'Alla cassa ricordati la carta fedeltà!', s.cards.length === 1 ? 'card' : null, s.cards[0].id)
     if (who && miss.length) add(`${who} fa la spesa: manca qualcosa?`)
     if (pharm.length) add(pharm.length === 1 ? `In farmacia: ${pharm[0].name}` : `In farmacia ci sono ${pharm.length} cose da prendere`)
