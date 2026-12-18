@@ -545,6 +545,8 @@ function RefillSheet({ c, data: id }) {
 }
 
 // ---------- Spesa ----------
+// Un carrello per tipo di negozio: ognuno si chiude con il suo scontrino
+const CARTS = [['farmacia', 'carrello-farmacia', 'Carrello farmacia'], ['negozio', 'carrello', 'Carrello alimentari'], ['altri', 'carrello-altri', 'Carrello altri negozi']]
 function Spesa({ c }) {
   const { s, uid } = c, [text, setText] = useKeep(c.slot + '.spesa', ''), ref = useRef()
   const miss = s.shopping.filter(i => i.status === 'manca'), cart = s.shopping.filter(i => i.status === 'carrello')
@@ -591,7 +593,8 @@ function Spesa({ c }) {
       {c.can.edit && <button class="btn wide" onClick={() => c.open('other')}><Icon n="plus" s={18} />Aggiungi qui</button>}</Fold>}
     {!total && <Empty icon="cart" title="Non manca niente">{c.can.edit ? 'Scrivi qui sopra cosa serve: chi è al supermercato lo vede subito.' : 'Quando qualcuno aggiunge un prodotto, lo vedi qui.'}</Empty>}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, chiudi la spesa.</p>}
-    {cart.length > 0 && <Fold class="incart" id="carrello" foot={<button class="btn prim wide" onClick={() => c.open('close')}>Chiudi la spesa</button>} head={<><Icon n="cart" />Nel carrello<span>{cart.length}</span></>}><ul class="shopl">{cart.sort((a, b) => b.at - a.at).map(Row)}</ul></Fold>}
+    {CARTS.map(([k, id, title]) => { const l = cart.filter(i => L.shopFold(i.cat) === k).sort((a, b) => b.at - a.at)
+      return l.length > 0 && <Fold key={id} class="incart" id={id} foot={<button class="btn prim wide" aria-label={`Chiudi la spesa: ${title.toLowerCase()}`} onClick={() => c.open('close', k)}>Chiudi la spesa</button>} head={<><Icon n="cart" />{title}<span>{l.length}</span></>}><ul class="shopl">{l.map(Row)}</ul></Fold> })}
     <Carte c={c} />
     </div>
   </>
@@ -630,32 +633,26 @@ function UsualSheet({ c }) {
     {edit && c.s.family.usual && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
   </Sheet>
 }
-// Chiudere la spesa: il totale dello scontrino è facoltativo e finisce nelle Spese generali
-function CloseSheet({ c }) {
-  const { s } = c, cart = s.shopping.filter(i => i.status === 'carrello'), left = s.shopping.filter(i => i.status === 'manca').length
-  const pharm = cart.some(i => i.cat === 'Farmacia'), food = cart.some(i => L.shopFold(i.cat) === 'negozio')
-  const els = [...new Set(cart.filter(i => L.shopFold(i.cat) === 'altri').map(i => i.cat))], other = els.length > 0, where = els.length === 1 ? els[0] : 'Altri negozi', many = food + pharm + other > 1
-  const [v, set] = useKeep(c.slot + '.form', { food: '', pharm: '', other: '' }), [err, setErr] = useState({})
+// Chiudere un carrello: il totale dello scontrino è facoltativo e finisce nelle Uscite. Gli altri carrelli restano aperti
+function CloseSheet({ c, data }) {
+  const { s } = c, inCart = s.shopping.filter(i => i.status === 'carrello'), k = data || L.shopFold(inCart[0]?.cat), cart = inCart.filter(i => L.shopFold(i.cat) === k), left = s.shopping.filter(i => i.status === 'manca' && L.shopFold(i.cat) === k).length
+  const cats = [...new Set(cart.map(i => i.cat))], [name, cat] = k === 'farmacia' ? ['Farmacia', 'salute'] : k === 'negozio' ? ['Supermercato', 'spesa'] : cats.length > 1 ? ['Altri negozi', 'extra'] : [cats[0], cats[0] === 'Ferramenta' ? 'casa' : 'extra']
+  const [v, set] = useKeep(c.slot + '.form', ''), [err, setErr] = useState('')
   useEffect(() => { if (!cart.length) c.close() }, [!cart.length])
   if (!cart.length) return null
   const finish = skip => {
-    const now = Date.now(), bad = {}, paid = []
-    for (const [k, on, name, cat] of [['food', food, 'Supermercato', 'spesa'], ['pharm', pharm, 'Farmacia', 'salute'], ['other', other, where, where === 'Ferramenta' ? 'casa' : 'extra']]) if (on && !skip) {
-      const price = L.parseEuro(v[k])
-      if (Number.isNaN(price)) bad[k] = 'Scrivi così: 32,50'
-      else if (price) paid.push({ op: 'set', col: 'thinglog', id: newId(), data: { thing: null, cat, name, who: '', date: c.today, price, note: '', by: c.uid, at: now } })
-    }
-    setErr(bad); if (Object.keys(bad).length) return
-    const sum = paid.reduce((n, o) => n + o.data.price, 0), rest = left ? ` ${left === 1 ? 'Resta 1 cosa' : `Restano ${left} cose`} in lista.` : ''
+    const now = Date.now(), price = skip ? null : L.parseEuro(v)
+    if (Number.isNaN(price)) return setErr('Scrivi così: 32,50')
+    const paid = price ? [{ op: 'set', col: 'thinglog', id: newId(), data: { thing: null, cat, name, who: '', date: c.today, price, note: '', by: c.uid, at: now } }] : []
+    const last = cart.length === inCart.length, rest = left ? ` ${left === 1 ? 'Resta 1 cosa' : `Restano ${left} cose`} in lista.` : ''
     c.close()
-    c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: now } })), { op: 'set', col: 'shopper', data: null }, ...paid],
-      (sum ? `Spesa chiusa: ${L.euro(sum)} nelle Uscite.` : left ? 'Spesa chiusa.' : 'Spesa chiusa, preso tutto.') + rest,
-      [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), { op: 'set', col: 'shopper', data: s.shopper }, ...paid.map(o => ({ op: 'del', col: 'thinglog', id: o.id }))])
+    c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: now } })), ...(last ? [{ op: 'set', col: 'shopper', data: null }] : []), ...paid],
+      (price ? `Spesa chiusa: ${L.euro(price)} nelle Uscite.` : left ? 'Spesa chiusa.' : 'Spesa chiusa, preso tutto.') + rest,
+      [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), ...(last ? [{ op: 'set', col: 'shopper', data: s.shopper }] : []), ...paid.map(o => ({ op: 'del', col: 'thinglog', id: o.id }))])
   }
-  const money = (k, label) => <Field label={label} error={err[k]}>{id => <input id={id} data-focus={k === (food ? 'food' : pharm ? 'pharm' : 'other') ? true : undefined} inputMode="decimal" placeholder="0,00" value={v[k]} maxLength={10} onInput={e => { set({ ...v, [k]: e.target.value }); setErr({}) }} />}</Field>
-  return <Sheet title="Chiudi la spesa" onClose={c.close}><form noValidate onSubmit={e => { e.preventDefault(); finish() }}>
+  return <Sheet title={{ farmacia: 'Chiudi farmacia', negozio: 'Chiudi alimentari', altri: 'Chiudi altri negozi' }[k]} onClose={c.close}><form noValidate onSubmit={e => { e.preventDefault(); finish() }}>
     <p>Quanto hai pagato? Lo trovi in fondo allo scontrino.</p>
-    {food && money('food', many ? 'Scontrino del supermercato, in euro' : 'Totale in euro')}{pharm && money('pharm', many ? 'Scontrino della farmacia, in euro' : 'Totale in euro')}{other && money('other', many ? `${where}: scontrino, in euro` : 'Totale in euro')}
+    <Field label="Totale in euro" error={err}>{id => <input id={id} data-focus inputMode="decimal" placeholder="0,00" value={v} maxLength={10} onInput={e => { set(e.target.value); setErr('') }} />}</Field>
     <button class="btn prim wide">Salva e chiudi</button>
     <button type="button" class="btn wide" onClick={() => finish(true)}>Chiudi senza totale</button></form></Sheet>
 }
