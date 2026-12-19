@@ -8,7 +8,7 @@ import { Vista } from './cruscotto.jsx'
 import { Quaderno } from './scenette.jsx'
 import * as L from './logic.js'
 
-const CARTA = { giallo: '#ffe98a', verde: '#c5efb5', azzurro: '#bfe4ff', rosa: '#ffcfe0', arancio: '#ffd3a3', viola: '#dccfff' }, KEYS = Object.keys(CARTA)
+const CARTA = { giallo: '#fbe66b', verde: '#b9e08f', azzurro: '#9fd3ec', rosa: '#f9b3c9', arancio: '#fbbf7d', viola: '#cbb8ec' }, KEYS = Object.keys(CARTA)
 const open = n => n.items.filter(i => !n.done?.[i.id]).length
 const toggle = (c, n, i) => { const on = !!n.done?.[i.id], k = 'done.' + i.id; c.write([{ op: 'patch', col: 'notes', id: n.id, data: { [k]: on ? null : c.uid } }]) }
 export const segnaNota = (c, x) => c.write(L.noteDoneOps(x.n, x, c.uid, !x.log), x.log ? 'Conferma tolta' : `${L.noteName(x.n)}: fatto`, L.noteDoneOps(x.n, x, c.uid, !!x.log))
@@ -17,7 +17,7 @@ const Quando = ({ c, n }) => { if (!n.rem) return null
   const due = L.notesDue([n], c.today).filter(x => !x.log), late = due.some(x => x.day < c.today || x.time < c.hm), ok = n.rem.once && L.notesFor([n], n.rem.from).every(x => x.log)
   return <span class={'quando' + (ok ? ' ok' : late ? ' tardi' : '')}><Icon n={ok ? 'check' : 'bell'} s={15} />{ok ? 'Fatto' : L.noteWhen(n, c.today)}</span> }
 // Il foglietto mostra la nota per intero; toccandolo si apre
-const Foglio = ({ c, n }) => <button class="foglio" style={{ '--k': CARTA[n.color] || CARTA.giallo }} onClick={() => c.open('note', n.id)}>{n.pin ? <i class="puntina" aria-label="In evidenza" role="img" /> : <i class="scotch" />}{n.title && <strong>{n.title}</strong>}
+const Foglio = ({ c, n }) => <button class="foglio" style={{ '--k': CARTA[n.color] || CARTA.giallo }} onClick={() => c.open('note', n.id)}>{n.pin && <i class="puntina" aria-label="In evidenza" role="img" />}{n.title && <strong>{n.title}</strong>}
   {n.list ? <span class="voci">{L.noteItems(n).map(i => <span key={i.id} class={n.done?.[i.id] ? 'ok' : ''}><Icon n={n.done?.[i.id] ? 'check' : 'box0'} s={15} /><span>{i.text}</span></span>)}</span> : <span class="testo">{n.text}</span>}<Quando c={c} n={n} /></button>
 // Quello che Otto scrive sul quaderno
 const VUOTO = ['Cose da ricordare', 'Misure e regali', 'Idee per casa', 'Numeri utili'].map((t, i) => ({ t, k: CARTA[KEYS[i]] }))
