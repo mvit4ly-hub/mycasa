@@ -11,6 +11,13 @@ export const EVENTS = {
   sport: ['Sport', 'ball', 'Allenamento'],
   viaggio: ['Viaggio', 'plane', 'Weekend al mare'],
 }
+// Il tipo non si sceglie: lo capisce l'app da quello che c'è scritto. Serve per il disegno, per gli anni dei compleanni e per le schede salute
+const EV_WORDS = [
+  ['compleanno', /^(il )?complean/i], ['visita', /visit[ae]\b(?! (a|ai|al|alla|dai|guidata))|dottor|medic[oi]\b|dentist|oculist|pediatr|cardiolog|dermatolog|ginecolog|ortoped|fisioterap|psicolog|analisi|esami? del sangue|prelievo|ecograf|radiograf|risonanza|vaccin|ospedal|controllo medico|terapia/i],
+  ['scuola', /scuol|colloqui|recita|gita|lezion|compit|verific|interrogaz|\basilo|maestr|professor|universit|\besame\b/i], ['sport', /allenament|partita|palestr|calci|calcett|piscin|nuoto|tennis|padel|danza|basket|pallavol|volley|judo|karate|corsa|\bgara\b|torneo|yoga|ginnastic/i],
+  ['viaggio', /viaggi|vacanz|weekend|week-end|\bvolo\b|aereo|partenza|\btreno\b|hotel|\bmare\b|montagna|crocier|campegg/i],
+]
+export const guessEvent = title => EV_WORDS.find(([, re]) => re.test(title.trim()))?.[0] || 'impegno'
 export const evKind = e => EVENTS[e.kind] || EVENTS.impegno
 export const EV_REPEAT = { '': 'Non si ripete', w: 'Ogni settimana', w2: 'Ogni 2 settimane', m: 'Ogni mese', y: 'Ogni anno' }
 // Minuti di anticipo. Senza orario l'impegno conta dalle 9 del mattino

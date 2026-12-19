@@ -297,3 +297,7 @@ test('categoria automatica delle spese', () => {
   for (const [n, k] of [['Dentista', 'salute'], ['Supermercato', 'spesa'], ['Cinema', 'extra'], ['Idraulico', 'casa'], ['Crocchette cane', 'animali'], ['Parrucchiera', 'persona'], ['Pippo', 'extra']]) assert.equal(L.autoKind(n), k, n)
   assert.equal(L.autoKind('Ausilio', { name: 'ausilio', cat: 'salute' }), 'salute'); assert.equal(L.autoKind('Cinema', { name: 'Ausilio', cat: 'salute' }), 'extra')
 })
+
+test('tipo di impegno dal titolo', () => {
+  for (const [n, k] of [['Compleanno di Sara', 'compleanno'], ['Festa di compleanno di Leo', 'impegno'], ['Dentista', 'visita'], ['Visita cardiologo', 'visita'], ['Visita ai nonni', 'impegno'], ['Colloqui', 'scuola'], ['Partita di Luca', 'sport'], ['Weekend al mare', 'viaggio'], ['Cena dai nonni', 'impegno'], ['', 'impegno']]) assert.equal(L.guessEvent(n), k, n)
+})

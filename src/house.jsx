@@ -45,7 +45,7 @@ export function EventSheet({ c, data }) {
   const age = L.evAge(e, data.date), timed = L.remindOptions(!!e.time), back = [{ op: 'set', col: 'events', id: e.id, data: e }]
   return <Sheet title={L.evTitle(e)} onClose={c.close} foot={c.can.edit && <button class="btn prim" onClick={() => c.open('editEvent', e)}><Icon n="edit" s={18} />Modifica</button>}>
     <div class="fig">{e.time && <strong>{e.time}</strong>}<span>{L.evWhen({ e, date: data.date }, c.today)}{age > 0 ? `, compie ${age} ${age === 1 ? 'anno' : 'anni'}` : ''}</span></div>
-    <dl><dt>Tipo</dt><dd>{L.evKind(e)[0]}</dd><dt>Per chi</dt><dd>{e.who || 'Tutta la famiglia'}</dd>{e.place && <><dt>Dove</dt><dd>{e.place}</dd></>}
+    <dl><dt>Per chi</dt><dd>{e.who || 'Tutta la famiglia'}</dd>{e.place && <><dt>Dove</dt><dd>{e.place}</dd></>}
       {e.repeat && <><dt>Ripetizione</dt><dd>{L.EV_REPEAT[e.repeat]}{e.to ? `, fino al ${L.fmtDate(e.to, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</dd></>}<dt>Avviso</dt><dd>{timed[e.remind ?? 60]}</dd>{e.note && <><dt>Nota</dt><dd>{e.note}</dd></>}</dl>
     {c.can.edit && <>{e.repeat && e.kind !== 'compleanno' && <button class="btn wide sk" onClick={() => { c.close(); c.write([{ op: 'patch', col: 'events', id: e.id, data: { skip: [...(e.skip || []).filter(d => d >= L.addDays(c.today, -60)), data.date] } }], `Tolto solo ${L.dayLabel(data.date, c.today).toLowerCase()}`, back) }}>Salta solo questa volta</button>}
       <Confirm class="btn danger wide" text={e.repeat ? 'Elimina tutte le volte' : 'Elimina'} sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'events', id: e.id }], `${L.evTitle(e)}: eliminato`, back) }} /></>}
@@ -54,32 +54,34 @@ export function EventSheet({ c, data }) {
 export function EditEvent({ c, data }) {
   const old = data?.id ? data : null
   const [v, set] = useKeep(c.slot + '.impegno', () => old ? { ...old, to: old.to || '', born: old.born ? String(old.born) : '', remind: String(old.remind ?? 60) } : { kind: 'impegno', title: '', date: data?.date || '', to: '', time: '', who: '', place: '', note: '', born: '', repeat: '', remind: '60', notify: [] })
-  const [err, setErr] = useState({}), up = p => { set({ ...v, ...p }); setErr({}) }, bd = v.kind === 'compleanno', opts = L.remindOptions(!!v.time && !bd)
-  const pick = kind => up({ kind, ...(kind === 'compleanno' ? { repeat: 'y', time: '', to: '', who: '', remind: '1440' } : v.kind === 'compleanno' ? { repeat: '', remind: '60' } : {}) })
+  const [err, setErr] = useState({}), up = p => { set({ ...v, ...p }); setErr({}) }
+  // Un compleanno già salvato resta un compleanno; per gli altri decide il titolo
+  const kind = old && (old.kind === 'compleanno' || old.title === v.title.trim()) ? old.kind : L.guessEvent(v.title), bd = kind === 'compleanno', opts = L.remindOptions(!!v.time && !bd), name = bd && !/complean/i.test(v.title) && old
+  const avviso = opts[v.remind] ? v.remind : bd && !old ? '1440' : '0'
   const save = ev => {
     ev.preventDefault(); const bad = {}, born = v.born.trim()
-    if (!v.title.trim()) bad.title = bd ? 'Scrivi di chi è.' : 'Scrivi che impegno è.'
+    if (!v.title.trim()) bad.title = name ? 'Scrivi di chi è.' : 'Scrivi che impegno è.'
     if (!v.date) bad.date = 'Scegli il giorno.'
     if (v.to && v.date && v.to < v.date) bad.to = 'Viene prima dell’inizio.'
     if (bd && born && !(/^\d{4}$/.test(born) && +born > 1900 && +born <= +c.today.slice(0, 4))) bad.born = 'Scrivi l’anno così: 2015'
     setErr(bad); if (Object.keys(bad).length) return
-    const time = bd ? '' : v.time, remind = L.remindOptions(!!time)[v.remind] ? +v.remind : 0
-    const d = { kind: v.kind, title: v.title.trim(), date: v.date, to: bd ? '' : v.to, time, who: bd ? '' : v.who.trim(), place: v.place.trim(), note: v.note.trim(), born: bd && born ? +born : null, repeat: v.repeat, remind, notify: v.notify || [], skip: old && old.date === v.date && old.repeat === v.repeat ? old.skip || [] : [], by: old?.by || c.uid, at: old?.at || Date.now() }
+    const time = bd ? '' : v.time, remind = +avviso
+    const d = { kind, title: v.title.trim(), date: v.date, to: bd ? '' : v.to, time, who: bd ? '' : v.who.trim(), place: v.place.trim(), note: v.note.trim(), born: bd && born ? +born : null, repeat: bd ? 'y' : v.repeat, remind, notify: v.notify || [], skip: old && old.date === v.date && old.repeat === v.repeat && old.kind === kind ? old.skip || [] : [], by: old?.by || c.uid, at: old?.at || Date.now() }
     const id = old?.id || newId(); c.close()
     c.write([{ op: 'set', col: 'events', id, data: d }], old ? 'Impegno aggiornato' : `${L.evTitle(d)}: in agenda`, [old ? { op: 'set', col: 'events', id, data: old } : { op: 'del', col: 'events', id }])
   }
   return <Sheet title={old ? 'Modifica impegno' : 'Nuovo impegno'} onClose={c.close}><form onSubmit={save} noValidate>
-    <fieldset><legend>Tipo</legend><Chips label="Tipo" value={v.kind} onChange={pick} options={Object.entries(L.EVENTS).map(([k, x]) => [k, x[0]])} /></fieldset>
-    <Field label={bd ? 'Di chi è' : 'Cosa'} error={err.title}>{id => <input id={id} placeholder={L.EVENTS[v.kind]?.[2]} value={v.title} maxLength={60} onInput={e => up({ title: e.target.value })} />}</Field>
+    <Field label={name ? 'Di chi è' : 'Cosa'} error={err.title}>{id => <input id={id} placeholder="Dentista, compleanno di Sara" value={v.title} maxLength={60} onInput={e => up({ title: e.target.value })} />}</Field>
     <div class="two"><Field label="Giorno" error={err.date}>{id => <input id={id} type="date" value={v.date} onInput={e => up({ date: e.target.value })} />}</Field>
       {bd ? <Field label="Anno di nascita" error={err.born}>{id => <input id={id} inputMode="numeric" placeholder="Facoltativo" maxLength={4} value={v.born} onInput={e => up({ born: e.target.value })} />}</Field>
         : <Field label="Ora">{id => <input id={id} type="time" value={v.time} onInput={e => up({ time: e.target.value })} />}</Field>}</div>
+    {bd && <p class="hint nx-h">Torna da solo ogni anno.</p>}
     {!bd && <><p class="hint nx-h">Senza ora vale per tutto il giorno.</p>
       <div class="two"><Field label="Si ripete">{id => <select id={id} value={v.repeat} onChange={e => up({ repeat: e.target.value })}>{Object.entries(L.EV_REPEAT).map(([k, x]) => <option key={k} value={k}>{x}</option>)}</select>}</Field>
         <Field label={v.repeat ? 'Smette il' : 'Ultimo giorno'} hint="Facoltativo" error={err.to}>{id => <input id={id} type="date" min={v.date} value={v.to} onInput={e => up({ to: e.target.value })} />}</Field></div>
       <Who c={c} value={v.who} onChange={who => up({ who })} /><p class="hint nx-h">Vuoto vuol dire tutta la famiglia.</p>
       <Field label="Dove">{id => <input id={id} placeholder="Facoltativo" value={v.place} maxLength={80} onInput={e => up({ place: e.target.value })} />}</Field></>}
-    <Field label="Avviso sul telefono">{id => <select id={id} value={opts[v.remind] ? v.remind : '0'} onChange={e => up({ remind: e.target.value })}>{Object.entries(opts).sort((a, b) => a[0] - b[0]).map(([k, x]) => <option key={k} value={k}>{x}</option>)}</select>}</Field>
+    <Field label="Avviso sul telefono">{id => <select id={id} value={avviso} onChange={e => up({ remind: e.target.value })}>{Object.entries(opts).sort((a, b) => a[0] - b[0]).map(([k, x]) => <option key={k} value={k}>{x}</option>)}</select>}</Field>
     {c.s.members.length > 1 && v.remind !== '-1' && <fieldset><legend>Chi riceve l’avviso</legend><Chips multi label="Chi riceve l’avviso" value={v.notify || []} onChange={notify => up({ notify })} options={c.s.members.map(m => [m.id, m.name])} /><p class="hint">Nessuno selezionato vuol dire tutti.</p></fieldset>}
     <Field label="Nota">{id => <input id={id} placeholder="Facoltativo" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi in agenda'}</button>
