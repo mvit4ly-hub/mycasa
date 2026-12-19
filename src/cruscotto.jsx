@@ -7,8 +7,14 @@ import { toggleChore } from './house.jsx'
 import * as L from './logic.js'
 
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches
+// Disegna il contenuto solo quando entra nello schermo: così l'animazione si vede anche se sta più in basso. `alto`: proporzioni del posto vuoto
+export function Vista({ alto, children }) {
+  const r = useRef(), [si, set] = useState(!window.IntersectionObserver)
+  useEffect(() => { if (si) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { set(true); o.disconnect() } }, { threshold: .35 }); o.observe(r.current); return () => o.disconnect() }, [si])
+  return si ? children : <div ref={r} style={{ aspectRatio: alto }} />
+}
 // Un numero che sale fino al suo valore
-function Conta({ n, show = x => x }) {
+export function Conta({ n, show = x => x }) {
   const [v, set] = useState(() => calm() ? n : 0), from = useRef(0)
   useEffect(() => {
     if (calm()) { set(n); return }
@@ -110,7 +116,7 @@ function Spese({ c }) {
   return <section class="tint az cr cr-spese"><h2><Icon n="wallet" />Le spese<button class="vai" aria-label="Apri i costi" onClick={() => c.go('scadenze')}><Icon n="next" s={20} /></button></h2>
     <div class="sp-top"><strong><Conta n={sel.total} show={L.euro} /></strong><span>{/^[ao]/.test(a) ? 'ad' : 'a'} {a}</span></div>
     {lim && <p class={'sp-lim' + (left < 0 ? ' rosso' : '')}><Icon n={left < 0 ? 'bell' : 'target'} s={17} /><span>{left < 0 ? `${L.euro(-left)} oltre il limite` : `${sel === now ? 'Restano' : 'Avanzati'} ${L.euro(left)}`}<small>, limite {L.euro(lim.limit).replace(/,00/, '')}</small></span></p>}
-    {!l.some(x => x.total) ? <p class="calm">Quando segnate le spese, qui ogni mese diventa un palazzo: più è alto, più avete speso.</p> : <div class="sp-gr"><Quartiere l={l} sel={sel} lim={lim} top={top} night={h < 6 || h >= 19} />
+    {!l.some(x => x.total) ? <p class="calm">Quando segnate le spese, qui ogni mese diventa un palazzo: più è alto, più avete speso.</p> : <div class="sp-gr"><Vista alto="320/184"><Quartiere l={l} sel={sel} lim={lim} top={top} night={h < 6 || h >= 19} /></Vista>
       <div class="sp-mesi">{l.map(x => <button key={x.key} aria-pressed={sel === x} aria-label={`${mese(x.key)}: ${L.euro(x.total)}`} onClick={() => setK(x.key)}><span>{mese(x.key, 'short')}</span></button>)}</div></div>}
   </section>
 }

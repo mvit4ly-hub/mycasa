@@ -12,6 +12,7 @@ import { Salute, SaluteSheet, EditSalute } from './salute.jsx'
 import { HomeNote, Note, NoteSheet, EditNote } from './note.jsx'
 import { Carte, CardSheet, EditCard } from './carte.jsx'
 import { Cruscotto } from './cruscotto.jsx'
+import { PiuComprati } from './carrello.jsx'
 import { Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
 
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
@@ -448,7 +449,7 @@ export function buyMed(c, m) {
   const old = s.shopping.find(i => L.sameItem(i.name, m.name))
   if (old?.status === 'manca' || old?.status === 'carrello') return c.say(`${m.name} è già nella lista della spesa.`)
   const id = old?.id || newId()
-  c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now() } }], `${m.name}: nella spesa, in Farmacia`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+  c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }], `${m.name}: nella spesa, in Farmacia`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
 }
 export const inList = (c, m) => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, m.name))
 const daysText = m => !m.days?.length || m.days.length === 7 ? 'ogni giorno' : [1, 2, 3, 4, 5, 6, 0].filter(d => m.days.includes(d)).map(d => L.DAYS[d].toLowerCase()).join(', ')
@@ -593,10 +594,10 @@ function Spesa({ c }) {
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
         {todo.length > 0 ? <ul class="shopl">{todo.map(Row)}</ul> : <p class="calm">{got.length ? 'Preso tutto.' : vuoto}</p>}
         {add && <button class="btn wide" onClick={() => c.open('other')}><Icon n="plus" s={18} />Aggiungi qui</button>}
-        {got.length > 0 && <div class="got"><h3><Icon n="cart" s={19} />Nel carrello<span>{got.length}</span></h3><ul class="shopl">{got.map(Row)}</ul><button class="btn prim wide" aria-label={`Totale scontrino: ${title.toLowerCase()}`} onClick={() => c.open('close', k)}>Totale scontrino</button></div>}
+        {got.length > 0 && <div class="got"><h3><Icon n="cart" s={19} />Nel carrello<span>{got.length}</span></h3><ul class="shopl">{got.map(Row)}</ul><button class="btn prim wide" aria-label={`Inserisci totale scontrino: ${title.toLowerCase()}`} onClick={() => c.open('close', k)}>Inserisci totale scontrino</button></div>}
       </Fold> })}
-    {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, tocca “Totale scontrino”.</p>}
-    <Carte c={c} />
+    {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, tocca “Inserisci totale scontrino”.</p>}
+    <Carte c={c} /><PiuComprati c={c} />
     </div>
   </>
 }
@@ -667,9 +668,9 @@ function CloseSheet({ c, data }) {
     const paid = price ? [{ op: 'set', col: 'thinglog', id: newId(), data: { thing: null, cat, name, who: '', date: c.today, price, note: k === 'altri' ? cart.map(i => i.name).join(', ').slice(0, 200) : '', by: c.uid, at: now } }] : []
     const last = cart.length === inCart.length, rest = left ? ` ${left === 1 ? 'Resta 1 cosa' : `Restano ${left} cose`} in lista.` : ''
     c.close()
-    c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: now } })), ...(last ? [{ op: 'set', col: 'shopper', data: null }] : []), ...paid],
+    c.write([...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'dispensa', at: now, buys: L.addBuy(i, c.today) } })), ...(last ? [{ op: 'set', col: 'shopper', data: null }] : []), ...paid],
       (price ? `Spesa chiusa: ${L.euro(price)} nei Costi.` : left ? 'Spesa chiusa.' : 'Spesa chiusa, preso tutto.') + rest,
-      [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at } })), ...(last ? [{ op: 'set', col: 'shopper', data: s.shopper }] : []), ...paid.map(o => ({ op: 'del', col: 'thinglog', id: o.id }))])
+      [...cart.map(i => ({ op: 'patch', col: 'shopping', id: i.id, data: { status: 'carrello', at: i.at, buys: i.buys || null } })), ...(last ? [{ op: 'set', col: 'shopper', data: s.shopper }] : []), ...paid.map(o => ({ op: 'del', col: 'thinglog', id: o.id }))])
   }
   return <Sheet title={{ farmacia: 'Acquisti in farmacia', negozio: 'Acquisti alimentari', altri: 'Acquisti vari' }[k]} onClose={c.close}><form noValidate onSubmit={e => { e.preventDefault(); finish() }}>
     <p>Quanto hai pagato? Lo trovi in fondo allo scontrino.</p>
@@ -688,7 +689,7 @@ function OtherSheet({ c }) {
     const old = c.s.shopping.find(i => L.sameItem(i.name, name)), id = old?.id || newId()
     if (old && old.status !== 'dispensa') return setErr('È già nella lista della spesa.')
     setFold('altri', true); c.close()
-    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now() } }], `${name}: in lista, acquisti vari`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }], `${name}: in lista, acquisti vari`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
   }
   return <Sheet title="Acquisti vari" onClose={c.close}><form onSubmit={save} noValidate>
     <Field label="Cosa serve" error={err}>{f => <input id={f} placeholder="Viti, tergicristalli" value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
@@ -702,7 +703,7 @@ function NewItem({ c }) {
     const old = c.s.shopping.find(i => L.sameItem(i.name, name)), id = old?.id || newId()
     if (old && old.status !== 'dispensa') return setErr('È già nella lista della spesa.')
     setFold(L.shopFold(cat), true); c.close()
-    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now() } }], `${name}: nella spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }], `${name}: nella spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
   }
   return <Sheet title="Nuovo prodotto" onClose={c.close}><form onSubmit={save} noValidate>
     <div class="two"><Field label="Prodotto" error={err}>{f => <input id={f} data-focus value={v.name} placeholder="Pane, mele" maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field><Field label="Quantità">{f => <input id={f} value={v.qty} placeholder="2, 500 g" maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field></div>

@@ -315,3 +315,9 @@ test('prima pagina: la giornata, la settimana e i mesi', () => {
   assert.deepEqual(L.lastMonths(s, '2027-02-10').map(x => x.key), ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02'])
   assert.equal(L.dayPart('06:00'), 0); assert.equal(L.dayPart('15:00'), .5); assert.equal(L.dayPart('02:00'), 0)
 })
+
+test('prodotti più comprati', () => {
+  const t = '2026-12-19', at = new Date('2026-12-10T10:00').getTime(), l = L.bought([{ id: 'a', name: 'Latte', status: 'manca', buys: ['2026-12-18', '2026-12-01', '2025-01-01'] }, { id: 'b', name: 'Pane', status: 'dispensa', at }, { id: 'c', name: 'Sale', status: 'manca', at }, { id: 'd', name: 'Olio', status: 'carrello', buys: ['2026-12-01', '2026-11-01', '2026-10-01'] }], t)
+  assert.deepEqual(l.map(x => [x.name, x.n, x.last]), [['Olio', 3, '2026-12-01'], ['Latte', 2, '2026-12-18'], ['Pane', 1, '2026-12-10']])
+  assert.deepEqual(L.addBuy({ buys: ['x'] }, t), [t, 'x']); assert.equal(L.addBuy({ buys: Array(100).fill('x') }, t).length, 100)
+})

@@ -68,7 +68,7 @@ test('spesa e medicine', async () => {
   await no(updateDoc(F('pia', 'shopping', 's'), { status: 'carrello', name: 'x' }))
   await no(setDoc(F('pia', 'shopping', 'nuovo'), { name: 'Vino', status: 'manca' }))
   await no(deleteDoc(F('pia', 'shopping', 's')))
-  await ok(updateDoc(F('pia', 'shopping', 's'), { status: 'dispensa' }))
+  await no(updateDoc(F('pia', 'shopping', 's'), { status: 'dispensa', buys: 'x' })); await ok(updateDoc(F('pia', 'shopping', 's'), { status: 'dispensa', buys: ['2026-12-19'] }))
   await no(updateDoc(F('pia', 'shopping', 's'), { status: 'manca' }))
   await ok(setDoc(F('marta', 'shopping', 'nuovo'), { name: 'Vino', status: 'manca' }))
   await no(setDoc(F('luca', 'meds', 'm'), { name: 'x' }))

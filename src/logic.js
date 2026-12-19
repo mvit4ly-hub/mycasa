@@ -350,6 +350,12 @@ export const shopOps = (shopping, items, uid, newId, at = Date.now()) => items.m
   const ex = shopping.find(i => sameItem(i.name, x.name))
   return ex ? { op: 'patch', col: 'shopping', id: ex.id, data: { status: 'manca', by: uid, at, qty: '' } } : { op: 'set', col: 'shopping', id: newId(), data: { name: x.name, qty: '', cat: x.cat, note: '', status: 'manca', by: uid, at } }
 })
+// Quante volte è stato comprato ogni prodotto nell'ultimo anno, dal più comprato. `buys`: i giorni in cui è stato chiuso lo scontrino, dal più recente.
+// Chi usava l'app prima di questo conto parte da un acquisto per ogni cosa già comprata
+export const bought = (shopping, today) => { const from = addDays(today, -365)
+  return shopping.map(i => ({ i, d: (i.buys || (i.status === 'dispensa' ? [ymd(new Date(i.at))] : [])).filter(x => x > from) })).filter(x => x.d.length)
+    .map(({ i, d }) => ({ id: i.id, name: i.name, cat: i.cat, n: d.length, last: d[0] })).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last) || a.name.localeCompare(b.name)) }
+export const addBuy = (i, today) => [today, ...(i.buys || [])].slice(0, 100)
 export const splitItems = text => text.split(/\n|;|,(?!\d)/).map(s => s.trim()).filter(Boolean)
 export const sameItem = (a, b) => norm(a) === norm(b)
 

@@ -603,3 +603,9 @@ textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-h
 /* Tutte le tabelle con il colore di Famiglia. I tre riquadri della prima pagina restano azzurro, verde e rosso */
 .app.app.app,.app.app .over :is(.tint,.incart),.app.app .sheet :is(.tint,.usl),.app.app .usual .fila{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70);--ico:light-dark(#5540b0,#bfaeff);--mut:light-dark(#545c78,#a6adc6)}
 .app.app .fila .fi-n i{background:light-dark(#fff,#453a70)}
+
+/* Spesa: il carrello dei prodotti più comprati */
+.over>.piu{order:90}.carr{display:block;width:calc(100% + 8px);margin:8px -4px 10px;overflow:visible}.carr text{text-anchor:middle;font-family:sans-serif}
+.k-va{animation:k-va .9s cubic-bezier(.2,.8,.3,1) backwards}@keyframes k-va{from{transform:translateX(-300px)}}.k-r{animation:k-r .9s cubic-bezier(.2,.8,.3,1) backwards}@keyframes k-r{from{transform:rotate(-900deg)}}
+.k-p{cursor:pointer;animation:k-p .7s cubic-bezier(.4,0,.6,1) backwards;transition:opacity .2s}@keyframes k-p{0%{transform:translateY(-190px)}60%{transform:none}76%{transform:translateY(-12px)}90%{transform:none}96%{transform:translateY(-3px)}}.k-p.giu{opacity:.35}.k-d{animation:k-d 5.6s ease-in-out infinite;transition:scale .25s}@keyframes k-d{0%,86%,100%{transform:none}90%{transform:rotate(-7deg)}95%{transform:rotate(6deg)}}.k-p.su .k-d{scale:1.18}
+.cats.prod{--c:#7a5ad6}.cats.prod i{font:normal 22px/1 sans-serif;background:var(--t1)}.piu .mid strong{font-size:30px}

@@ -127,7 +127,8 @@ service cloud.firestore {
         allow read: if isMember(fid);
         allow create, delete: if full(fid);
         // Chi ha lettura spunta e chiude la spesa, ma non rimette in lista prodotti già comprati
-        allow update: if full(fid) || (isMember(fid) && changed().hasOnly(['status', 'at', 'took'])
+        allow update: if full(fid) || (isMember(fid) && changed().hasOnly(['status', 'at', 'took', 'buys'])
+          && (request.resource.data.get('buys', null) == null || (request.resource.data.buys is list && request.resource.data.buys.size() <= 100))
           && request.resource.data.status in ['manca', 'carrello', 'dispensa']
           && (resource.data.status != 'dispensa' || request.resource.data.status != 'manca'));
       }
