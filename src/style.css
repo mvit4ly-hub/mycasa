@@ -547,10 +547,10 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 
 /* Lista prodotti: pulsante con le figurine che saltellano una alla volta */
 .usual button{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:8px 12px 8px 10px;border-radius:20px;color:#fff;text-align:left;background:linear-gradient(100deg,#2440b4,#3f63ea 70%,#5b82ff);box-shadow:0 5px 14px rgb(36 64 180/.28);transition:transform .12s}.usual button:active{transform:scale(.98)}
-.usual strong{flex:1;font:700 18px/1.15 Familjen,sans-serif}.usual button svg{color:#fff;flex:none}.u-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:rgb(255 255 255/.18)}
-.u-fig{display:flex}.u-fig i{display:grid;place-items:center;width:36px;height:36px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgb(10 20 70/.3);font-style:normal;font-size:20px;line-height:1;animation:u-salta 5s ease-in-out infinite}.u-fig i:nth-child(2){animation-delay:.25s}.u-fig i:nth-child(3){animation-delay:.5s}.u-fig i:nth-child(4){animation-delay:.75s}@keyframes u-salta{0%,12%,100%{transform:none}6%{transform:translateY(-6px) rotate(-8deg)}}
-.usual strong{white-space:nowrap}.u-fig i{width:34px;height:34px;margin-left:-10px}.u-fig i:first-child{margin-left:0}
-@container (max-width:430px){.u-fig i:nth-child(4){display:none}}@container (max-width:345px){.usual button{gap:8px}.usual strong{font-size:17px}.u-fig i:nth-child(3){display:none}}
+.usual button svg{color:#fff;flex:none}
+
+
+@container (max-width:430px){}@container (max-width:345px){.usual button{gap:8px}}
 
 /* Blocco note: foglietti di carta */
 .i-note{--i:light-dark(#c58a00,#ffd62e)}
@@ -599,3 +599,7 @@ textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-h
 .usual .fila{background:var(--t1,light-dark(#e6edfd,#1c2547));box-shadow:none;border-radius:26px}.usual .fila>svg{color:var(--ico,light-dark(#2848c4,#9db2ff))}.fila .fi-n i{background:light-dark(#fff,var(--t2,#33406f));box-shadow:0 1px 4px rgb(10 20 70/.14)}
 .sheet>header>.ust{flex:1;min-width:0}.sheet>header.senza{gap:2px;padding:14px 6px 10px 18px}.sheet>header>.ust .btn{padding:0 13px}.sheet>header>.ust .btn svg{display:none}.sheet>header>.ust input{padding-inline:14px 6px}.sheet>header.senza+.body{padding-top:0}.sheet>header.senza+.body>.hint{margin-top:0}
 .ust input:placeholder-shown::-webkit-search-cancel-button{display:none}@container (max-width:335px){.sheet>header>.ust input::placeholder{font-size:14.5px}.sheet>header>.ust .btn{padding:0 11px}}
+
+/* Tutte le tabelle con il colore di Famiglia. I tre riquadri della prima pagina restano azzurro, verde e rosso */
+.app.app.app,.app.app .over :is(.tint,.incart),.app.app .sheet :is(.tint,.usl),.app.app .usual .fila{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70);--ico:light-dark(#5540b0,#bfaeff);--mut:light-dark(#545c78,#a6adc6)}
+.app.app .fila .fi-n i{background:light-dark(#fff,#453a70)}
