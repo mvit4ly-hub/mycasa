@@ -227,19 +227,6 @@ test('agenda: ripetizioni, viaggi, salti e avvisi', () => {
   s.members[0].simple = true
   assert.deepEqual(L.planNotifications({ ...s, events: [e({ id: '1', date: '2026-12-19', who: 'Bea' }), e({ id: '2', date: '2026-12-19', who: 'anna' })] }, 'a', now).map(x => x.ref), ['2'])
 })
-test('faccende: giorni fissi, turni, annullo', () => {
-  const ms = [{ id: 'a' }, { id: 'b' }, { id: 'c' }], t = '2026-12-18' // venerdì
-  const ch = { id: 'x', name: 'Spazzatura', days: [1, 5], every: 0, due: t, turns: ['a', 'c'], turn: 'a', log: [], time: '20:00' }, after = { ...ch, ...L.doChore(ch, ms, 'b', t)[0].data }
-  assert.deepEqual([after.due, after.turn, after.log[0].by], ['2026-12-21', 'c', 'b']); assert.ok(L.doneToday(after, t)); assert.equal(L.doneToday(after, '2026-12-19'), null)
-  const back = { ...after, ...L.undoChore(after)[0].data }; assert.deepEqual([back.due, back.turn, back.log.length], [t, 'a', 0])
-  assert.equal(L.nextDue({ ...ch, due: '2026-12-21' }, t), '2026-12-25') // fatta in anticipo: quel lunedì è già coperto
-  assert.equal(L.nextDue({ every: 3, due: '2026-12-14' }, t), '2026-12-21'); assert.equal(L.nextDue({ every: 0, due: '' }, t), '')
-  assert.equal(L.turnOf({ turns: ['z', 'c'], turn: 'z' }, ms), 'c'); assert.equal(L.turnOf({ turns: [] }, ms), '')
-  assert.equal(L.choresFor([ch], ms, 'b', t).length, 0); assert.equal(L.choresFor([ch, { ...ch, turns: [] }], ms, 'b', t).length, 1)
-  const st = { deadlines: [], meds: [], medlog: [], members: ms, chores: [ch] }, now = new Date(2026, 11, 18, 10)
-  assert.equal(L.planNotifications(st, 'a', now).length, 1); assert.equal(L.planNotifications(st, 'b', now).length, 0)
-  assert.deepEqual(L.choreWeek([after], t), [['b', 1]])
-})
 test('limite di spesa', () => {
   const s = p => ({ family: { limit: 100 }, deadlines: [{ due: '2026-12-30', amount: 20, done: null }], fuel: [], things: [], thinglog: [{ name: 'Pane', cat: 'spesa', price: p, date: '2026-12-02' }] })
   assert.deepEqual([50, 80, 100, 100.5].map(p => L.limitInfo(s(p), '2026-12').state), ['ok', 'near', 'near', 'over'])
@@ -306,12 +293,11 @@ test('prima pagina: la giornata, la settimana e i mesi', () => {
   const t = '2026-12-19', s = { ...L.blank(), family: { limit: 100 }, members: [{ id: 'u', name: 'Anna' }, { id: 'v', name: 'Bea' }],
     deadlines: [{ id: 'd', type: 'gas', title: 'Gas', due: '2026-12-18', amount: 10, acks: {} }, { id: 'f', type: 'luce', title: 'Luce', due: '2026-12-24', amount: 5, remind: 1 }],
     meds: [{ id: 'm', name: 'Pillola', who: 'Bea', times: ['08:00', '20:00'], days: [], from: '2026-12-01', to: '' }], medlog: [],
-    events: [{ id: 'e', kind: 'impegno', title: 'Cena', date: t, time: '19:30', to: '', repeat: '' }, { id: 'w', kind: 'viaggio', title: 'Viaggio', date: '2026-12-21', to: '2026-12-23', time: '', repeat: '' }],
-    chores: [{ id: 'c', name: 'Piante', every: 7, due: t, log: [] }] }
+    events: [{ id: 'e', kind: 'impegno', title: 'Cena', date: t, time: '19:30', to: '', repeat: '' }, { id: 'w', kind: 'viaggio', title: 'Viaggio', date: '2026-12-21', to: '2026-12-23', time: '', repeat: '' }] }
   const b = L.dayBoard(s, 'u', t, '12:00')
-  assert.deepEqual(b.items.map(x => x.title + (x.time || '')), ['Gas', 'Pillola08:00', 'Cena19:30', 'Pillola20:00', 'Piante']); assert.deepEqual([b.done, b.total, b.items[0].ack, b.items[1].late], [0, 3, true, true])
+  assert.deepEqual(b.items.map(x => x.title + (x.time || '')), ['Gas', 'Pillola08:00', 'Cena19:30', 'Pillola20:00']); assert.deepEqual([b.done, b.total, b.items[0].ack, b.items[1].late], [0, 2, true, true])
   const c = L.dayBoard({ ...s, medlog: [{ id: 'm_2026-12-19_0800', by: 'u' }] }, 'u', t, '21:00'); assert.equal(c.done, 1); assert.equal(c.items.at(-1).done, true); assert.equal(c.items.find(x => x.k === 'evento').past, true)
-  assert.deepEqual(L.weekBoard(s, t).map(x => x.items.length), [2, 0, 1, 1, 1, 1, 0])
+  assert.deepEqual(L.weekBoard(s, t).map(x => x.items.length), [1, 0, 1, 1, 1, 1, 0])
   assert.deepEqual(L.lastMonths(s, '2027-02-10').map(x => x.key), ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02'])
   assert.equal(L.dayPart('06:00'), 0); assert.equal(L.dayPart('15:00'), .5); assert.equal(L.dayPart('02:00'), 0)
 })

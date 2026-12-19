@@ -2,12 +2,13 @@
 import { PRODOTTI } from './prodotti.js'
 import { MEDICINE } from './medicine.js'
 import { COSTI } from './costi.js'
-import { agendaOf, evTitle, evAge, myEvents, planAgenda, choresFor, limitInfo, dayLabel } from './agenda.js'
+import { agendaOf, evTitle, evAge, myEvents, planAgenda, limitInfo, dayLabel } from './agenda.js'
 export * from './agenda.js'
 export * from './salute.js'
 export * from './giornata.js'
 
 // Elenchi salvati: aggiungendone uno qui, tutti gli archivi lo leggono
+// `chores`: le vecchie faccende, tolte dall'app; l'elenco resta solo per non perdere i dati già scritti
 export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores', 'cards', 'health', 'notes']
 export const blank = () => ({ family: null, shopper: null, ...Object.fromEntries(LISTS.map(k => [k, []])) })
 
@@ -117,7 +118,7 @@ export const myDoses = (doses, members, me) => doses.filter(x => isMine(x.med, m
 // Sul telefono con la versione semplice suonano tutte e solo le proprie medicine: niente scadenze, scorte o dosi degli altri
 export const alertsFor = (state, uid) => {
   const me = state.members?.find(m => m.id === uid)
-  return !me?.simple ? state : { ...state, deadlines: [], things: [], chores: [], events: myEvents(state.events, me), meds: state.meds.filter(m => isMine(m, state.members, me)).map(({ left, ...m }) => ({ ...m, notify: [] })) }
+  return !me?.simple ? state : { ...state, deadlines: [], things: [], events: myEvents(state.events, me), meds: state.meds.filter(m => isMine(m, state.members, me)).map(({ left, ...m }) => ({ ...m, notify: [] })) }
 }
 // ok: presa; late: passata da un'ora; ora: da un'ora prima; dopo: più tardi
 export const doseState = (x, hm) => { const min = t => t.slice(0, 2) * 60 + +t.slice(3), d = min(hm) - min(x.time); return x.log ? 'ok' : d > 60 ? 'late' : d >= -60 ? 'ora' : 'dopo' }
@@ -249,7 +250,7 @@ export function monthList({ deadlines, fuel, thinglog, things = [] }, month, g =
 }
 
 // ---- Cosa dice il cagnolino ---- dal più importante; [testo, sezione da aprire]
-export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me, events = [], chores = [], limit }) {
+export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me, events = [], notes = [], limit }) {
   const out = []
   const late = doses.filter(x => !x.log && x.time < hm), mine = late.filter(x => !x.med.who || sameItem(x.med.who, me)), other = late.find(x => !mine.includes(x))
   if (mine.length) out.push([mine.length === 1 ? `Devi prendere: ${mine[0].med.name}!` : `Hai ${mine.length} medicine da prendere!`, 'medicine'])
@@ -261,7 +262,7 @@ export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow
   if (snow) out.push(['Nevica! Copriti bene', 'meteo']); else if (rain >= 50 && hour < 20) out.push(['Oggi prendi l’ombrello!', 'meteo'])
   if (lows.length) out.push([`Sta finendo: ${lows[0].name}`, 'medicine'])
   if (things.length) out.push([isService(things[0]) ? `È quasi ora: ${things[0].name}` : `Sta per finire: ${things[0].name}?`, 'scadenze'])
-  if (chores.length) out.push([chores.length === 1 ? `Da fare oggi: ${chores[0].name}` : `Hai ${chores.length} faccende da fare`, 'faccende'])
+  if (notes.length) out.push([notes.length === 1 ? `Da ricordare: ${noteName(notes[0].n)}` : `Hai ${notes.length} note da ricordare`, 'note'])
   if (limit?.state === 'near') out.push([`Attenzione: restano ${euro(limit.left)} per questo mese`, 'scadenze'])
   if (miss) out.push([miss === 1 ? 'Manca una cosa da comprare' : `Mancano ${miss} cose da comprare`, 'spesa'])
   return out.length ? out : [[hour >= 21 || hour < 5 ? 'Tutto a posto, buonanotte!' : 'Tutto a posto, bau!', 'oggi']]
@@ -467,7 +468,7 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
   }
   if (page === 'famiglia') {
     for (const x of agendaOf(s.events, today, addDays(today, 7)).filter(x => x.day > today || !x.e.time || x.e.time >= hm).slice(0, 2)) add(`${dayLabel(x.day, today)}${x.e.time ? ` alle ${x.e.time}` : ''}: ${evTitle(x.e)}${x.e.who && !sameItem(x.e.who, me) ? ` per ${x.e.who}` : ''}`, 'event', { id: x.e.id, date: x.date })
-    for (const ch of choresFor(s.chores, s.members, uid, today).slice(0, 2)) add(`Da fare: ${ch.name}`, 'chore', ch.id)
+    for (const x of notesDue(s.notes, today).filter(x => !x.log && noteMine(x.n, uid)).slice(0, 2)) add(`Da ricordare: ${noteName(x.n)}`, 'note', x.n.id)
     if (edit && s.health?.length === 0) add('Compilate le schede salute: servono in emergenza', 'editSalute', 'm:' + uid)
     for (const m of s.members) {
       const n = open.filter(d => needsAck(d, m.id, today)).length

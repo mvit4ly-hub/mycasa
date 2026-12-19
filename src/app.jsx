@@ -15,7 +15,7 @@ import { Carte, CardSheet, EditCard } from './carte.jsx'
 import { Cruscotto } from './cruscotto.jsx'
 import { PiuComprati } from './piucomprati.jsx'
 import { PiuUsati } from './piuusati.jsx'
-import { Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
+import { Agenda, EventSheet, EditEvent, LimitSheet, Limite } from './house.jsx'
 
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
@@ -47,20 +47,20 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   const c = {
     // Dentro Claude la pagina non può chiamare altri siti: lì il meteo c'è solo di esempio
     s, me, uid, slot, weather, canWx: !window.claude && !store.sample, notice: Notice && (() => <Notice say={say} />), can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
-    write, say, go: k => { if (['agenda', 'faccende'].includes(k)) { setFold(k, true); k = 'famiglia' } setTab(k) }, open: (kind, data) => setSheet({ kind, data }), close: () => setSheet(null),
+    write, say, go: k => { if (['agenda', 'note'].includes(k)) { setFold(k, true); k = 'famiglia' } setTab(k) }, open: (kind, data) => setSheet({ kind, data }), close: () => setSheet(null),
     by: id => id === uid ? 'te' : c.name(id),
     name: id => id === uid ? 'Tu' : s.members.find(m => m.id === id)?.name || 'Ex familiare',
   }
-  const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length, famiglia: L.choresFor(s.chores, s.members, uid, c.today).length }
+  const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length, famiglia: L.notesDue(s.notes, c.today).filter(x => !x.log && L.noteMine(x.n, uid)).length }
   const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
-  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, newItem: NewItem, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, chore: ChoreSheet, editChore: EditChore, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute, note: NoteSheet, editNote: EditNote }[sheet.kind]
+  const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, newItem: NewItem, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute, note: NoteSheet, editNote: EditNote }[sheet.kind]
   if (me.simple) return <div class="app is-simple"><div class="shell"><Simple c={c} toggle={x => toggleDose(c, x)} /></div>
     <div class="toasts" role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div></div>
   return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
     <main ref={main} key={tab}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
       <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTap(true); setTab(id) }}>
-        <span class="ni"><Icon n={icon} />{todo[id] > 0 && <b class={id === 'oggi' ? 'hot' : ''} aria-label={`${todo[id]} ${{ oggi: 'avvisi da confermare', spesa: 'da comprare', medicine: 'da prendere oggi', famiglia: 'faccende da fare' }[id]}`}>{todo[id]}</b>}</span>{label}
+        <span class="ni"><Icon n={icon} />{todo[id] > 0 && <b class={id === 'oggi' ? 'hot' : ''} aria-label={`${todo[id]} ${{ oggi: 'avvisi da confermare', spesa: 'da comprare', medicine: 'da prendere oggi', famiglia: 'note da ricordare' }[id]}`}>{todo[id]}</b>}</span>{label}
       </button>)}</nav>
   </div>
     {S && <S key={sheet.kind} c={c} data={sheet.data} />}
@@ -87,7 +87,7 @@ function Oggi({ c }) {
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const rainy = w && !w.down ? w.days.find(d => d.date === today)?.rain ?? 0 : 0
   const says = L.dogSays({ doses, alerts, overdue: open.filter(d => d.due < today), lows: lows.map(x => x[0]), things: s.things.filter(t => L.thingInfo(t, s.thinglog, today).soon), miss, rain: rainy, snow: w && !w.down && kindOf(w.code) === 'neve', hour, hm: c.hm, me: c.me.name,
-    events: L.agendaOf(s.events, today, today).filter(x => !x.e.time || x.e.time >= c.hm), chores: L.choresFor(s.chores, s.members, uid, today), limit: L.limitInfo(s, today.slice(0, 7)) })
+    events: L.agendaOf(s.events, today, today).filter(x => !x.e.time || x.e.time >= c.hm), notes: L.notesDue(s.notes, today).filter(x => !x.log && L.noteMine(x.n, uid)), limit: L.limitInfo(s, today.slice(0, 7)) })
   const names = s.shopping.filter(i => i.status === 'manca').sort((a, b) => b.at - a.at).slice(0, 2).map(i => i.name).join(', ')
   return <>
     <Scene slot={c.slot} go={c.go} hour={hour} name={c.me.name.length < 10 ? c.me.name : ''} says={says} onTap={to => to === 'meteo' ? c.open('weather') : to !== 'oggi' && c.go(to)} wx={w && !w.down && kindOf(w.code)}><header class="hi"><div class="hd"><h1 aria-label={`${greet(hour)}, ${c.me.name}`}>{greet(hour)},</h1>
@@ -740,7 +740,7 @@ function Famiglia({ c }) {
     <div class="over">
     {(c.can.edit || nums.length > 0) && <Fold class="tint" id="numeri" stay head={<><Icon n="phone" />Chiamate urgenti</>}>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}
       {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</Fold>}
-    <Agenda c={c} /><Faccende c={c} /><Note c={c} />
+    <Agenda c={c} /><Note c={c} />
     <Fold class="tint" id="famiglia" head={<><Icon n="users" />Ruoli familiari<span>{c.s.members.length}</span></>}><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.levelOf(m)].label}</span></span></button>{m.phone && m.id !== c.uid && <a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a>}</li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</Fold>
     {c.can.edit && inv.length > 0 && <Fold class="tint" id="inviti" head={<><Icon n="mail" />Inviti aperti<span>{inv.length}</span></>}><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.levelOf(i)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></Fold>}
     <Salute c={c} />

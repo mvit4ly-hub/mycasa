@@ -14,9 +14,9 @@ export const segnaNota = (c, x) => c.write(L.noteDoneOps(x.n, x, c.uid, !x.log),
 const Quando = ({ c, n }) => { if (!n.rem) return null
   const due = L.notesDue([n], c.today).filter(x => !x.log), late = due.some(x => x.day < c.today || x.time < c.hm), ok = n.rem.once && L.notesFor([n], n.rem.from).every(x => x.log)
   return <span class={'quando' + (ok ? ' ok' : late ? ' tardi' : '')}><Icon n={ok ? 'check' : 'bell'} s={15} />{ok ? 'Fatto' : L.noteWhen(n, c.today)}</span> }
-// Anteprima: il foglietto si apre toccandolo
+// Il foglietto mostra la nota per intero; toccandolo si apre
 const Foglio = ({ c, n }) => <button class="foglio" style={{ '--k': CARTA[n.color] || CARTA.giallo }} onClick={() => c.open('note', n.id)}>{n.pin && <i class="puntina" aria-label="In evidenza" role="img" />}{n.title && <strong>{n.title}</strong>}
-  {n.list ? <span class="voci">{L.noteItems(n).slice(0, 5).map(i => <span key={i.id} class={n.done?.[i.id] ? 'ok' : ''}><Icon n={n.done?.[i.id] ? 'check' : 'box0'} s={15} /><span>{i.text}</span></span>)}{n.items.length > 5 && <small>e {n.items.length === 6 ? 'un’altra' : `altre ${n.items.length - 5}`}</small>}</span> : <span class="testo">{n.text}</span>}<Quando c={c} n={n} /></button>
+  {n.list ? <span class="voci">{L.noteItems(n).map(i => <span key={i.id} class={n.done?.[i.id] ? 'ok' : ''}><Icon n={n.done?.[i.id] ? 'check' : 'box0'} s={15} /><span>{i.text}</span></span>)}</span> : <span class="testo">{n.text}</span>}<Quando c={c} n={n} /></button>
 export function HomeNote({ c }) {
   const list = L.sortNotes(c.s.notes).filter(n => n.pin)
   return list.length > 0 && <section class="tint vi cr"><h2><Icon n="note" />Note in evidenza</h2><div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div></section>

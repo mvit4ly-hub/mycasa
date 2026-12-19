@@ -54,13 +54,6 @@ export function seed() {
       { id: 'h2', member: null, name: 'Sara', born: `${+t.slice(0, 4) - 9}${D(3).slice(4)}`, blood: '', allergies: '', noAllergies: true, conditions: '', doctor: '', doctorPhone: '', contact: '', contactPhone: '', cf: '', note: '', by: 'marta', at: now },
     ],
     cards: [['sup', 'Supermercato', '8001234567897', 'EAN13', 'verde', ''], ['far', 'Farmacia', 'FA20418833', 'Code128', 'rosso', 'Marta'], ['bri', 'Fai da te', '2900417755', 'ITF', 'arancio', 'Luca']].map(([id, name, num, format, color, who]) => ({ id, name, num, format, color, who, note: '', by: 'marta', at: now })),
-    chores: [
-      ['spazz', 'Spazzatura', { days: [toDate(t).getDay(), toDate(D(3)).getDay()], due: t, time: '20:30' }, 'marta', [['luca', 4]]],
-      ['lava', 'Lavatrice', { every: 3, due: t }, '', [['marta', 3], ['marta', 6]]],
-      ['piante', 'Piante', { every: 4, due: D(-1) }, 'luca', [['marta', 5]]],
-      ['bagno', 'Pulire il bagno', { every: 7, due: D(2) }, 'luca', [['marta', 5], ['luca', 12]]],
-      ['vetri', 'Vetri', { every: 0, due: '' }, '', []],
-    ].map(([id, name, o, turn, log]) => ({ id, name, days: [], every: 0, time: '', note: '', turns: turn ? ['marta', 'luca'] : [], turn, at: now, ...o, log: log.map(([by, n]) => ({ by, day: D(-n), at: now - n * 864e5, due: D(-n), turn: '' })) })),
     shopper: { by: 'luca', at: now },
   }
 }
@@ -90,7 +83,7 @@ function browserStore(KEY, seed) {
   let s, subs = new Set()
   try { s = JSON.parse(localStorage.getItem(KEY)) } catch {}
   if (!s?.members) s = seed()
-  s = { ...blank(), ...s } // dati salvati prima che esistessero registro, agenda e faccende
+  s = { ...blank(), ...s } // dati salvati prima che esistessero registro e agenda
   const emit = () => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch {} subs.forEach(f => f(s)) }
   return {
     get: () => s,

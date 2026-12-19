@@ -438,7 +438,7 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 @container (min-width:560px){.ugr{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .usl h2 em{background:#2848c4!important}.ugr b{width:18px;height:18px;top:3px;right:3px}
 
-/* Agenda e faccende: viola come la pagina Famiglia, anche nella home */
+/* Agenda: viola come la pagina Famiglia, anche nella home */
 .over .vi{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70);--ico:light-dark(#5540b0,#bfaeff)}
 .i-cake{--i:light-dark(#d6408c,#ff8fc6)}.i-school{--i:light-dark(#c58a00,#ffd62e)}.i-ball{--i:light-dark(#17845a,#4fcf98)}.i-plane{--i:light-dark(#0b87c9,#6cc9ff)}.i-broom{--i:light-dark(#a8641f,#f0b878)}.i-shirt{--i:light-dark(#0b87c9,#6cc9ff)}.i-leaf{--i:light-dark(#17845a,#4fcf98)}.i-dish{--i:light-dark(#7a5ad6,#c3aeff)}.i-target{--i:light-dark(#d3263a,#ff8793)}
 .cal-h{margin:0 -8px 2px}.cal-h h3{flex:1;text-align:center;font-size:18px}.cal-h .ico:disabled{opacity:.25}
@@ -554,13 +554,13 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 
 /* Blocco note: foglietti di carta */
 .i-note{--i:light-dark(#c58a00,#ffd62e)}
-.fogli{columns:2;column-gap:10px;margin-top:12px}.foglio{position:relative;display:block;width:100%;break-inside:avoid;margin-bottom:10px;padding:13px 13px 15px;border-radius:5px 5px 18px 5px;text-align:left;color:#23263a;background:linear-gradient(170deg,color-mix(in srgb,var(--k) 82%,#fff),var(--k));box-shadow:0 3px 8px rgb(20 20 50/.16);transition:transform .12s}button.foglio:active{transform:scale(.98)}
-.foglio strong{display:block;font:700 17px/1.2 Familjen,sans-serif;margin-bottom:5px;overflow-wrap:anywhere}.foglio .testo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}.foglio .testo,.foglio p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.38}
+.fogli{display:grid;gap:12px;margin-top:12px}.foglio{position:relative;display:block;width:100%;padding:14px 15px 16px;border-radius:5px 5px 18px 5px;text-align:left;color:#23263a;background:linear-gradient(170deg,color-mix(in srgb,var(--k) 82%,#fff),var(--k));box-shadow:0 3px 8px rgb(20 20 50/.16);transition:transform .12s}button.foglio:active{transform:scale(.98)}
+.foglio strong{display:block;font:700 17px/1.2 Familjen,sans-serif;margin-bottom:5px;overflow-wrap:anywhere}.foglio .testo{display:block}.foglio .testo,.foglio p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.38}
 .puntina{position:absolute;top:-6px;right:14px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a9a,#d3263a 55%,#8f1424);box-shadow:1px 3px 4px rgb(0 0 0/.35)}
 .voci{display:grid;gap:4px;font-size:15px;line-height:1.3}.voci>span{display:flex;gap:6px;overflow-wrap:anywhere}.voci svg{flex:none;margin-top:2px;color:#23263a!important}.voci .ok,.foglio .ok span{opacity:.6;text-decoration:line-through}.voci small{opacity:.75}
 .foglio.grande{padding:16px 16px 20px;margin-bottom:12px}.grande p{font-size:17px!important}.grande li button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;font-size:17px;overflow-wrap:anywhere}.grande li+li{border-top:1px solid rgb(30 30 60/.14)}.grande svg{flex:none;color:#23263a}
 textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-height:1.4;resize:vertical;min-height:170px}textarea.carta::placeholder{color:#5a5d70}.tinte.sei{grid-template-columns:repeat(6,1fr)}.tinte.sei button{color:#23263a;border:1px solid rgb(0 0 0/.12)}
-.s-nota{white-space:pre-line;display:block}@container (min-width:560px){.fogli{columns:3}}
+.s-nota{white-space:pre-line;display:block}
 .azioni-nota{display:grid;gap:8px;margin-top:12px}.azioni-nota .btn{width:100%}
 
 /* La pagina sta già in mezzo alle barre del telefono: niente spazio doppio (bordi.js) */

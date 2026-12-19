@@ -1,4 +1,4 @@
-// Agenda di famiglia, faccende di casa e limite di spesa del mese.
+// Agenda di famiglia e limite di spesa del mese.
 import { useState, useEffect } from 'preact/hooks'
 import { Icon, Ti, Avatar, Sheet, Field, Chips, Confirm } from './ui.jsx'
 import { Fold, setFold } from './fold.jsx'
@@ -79,73 +79,6 @@ export function EditEvent({ c, data }) {
     <Field label="Nota">{id => <input id={id} placeholder="Facoltativo" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi in agenda'}</button>
     {old?.repeat && <p class="hint">Le modifiche valgono per tutte le volte.</p>}
-  </form></Sheet>
-}
-
-// ---------- Faccende ----------
-export const toggleChore = (c, ch) => {
-  const l = L.doneToday(ch, c.today)
-  if (!l) return c.write(L.doChore(ch, c.s.members, c.uid, c.today), `${ch.name}: fatto`, L.backChore(ch))
-  if (!c.can.edit && l.by !== c.uid) return c.say(`Segnata da ${c.by(l.by)}: può toglierla solo chi l’ha fatta o chi ha accesso completo.`)
-  c.write(L.undoChore(ch), 'Di nuovo da fare', L.backChore(ch))
-}
-const who = (c, id) => id === c.uid ? 'tocca a te' : `tocca a ${c.name(id)}`
-const ChoreRow = ({ c, ch }) => {
-  const l = L.doneToday(ch, c.today), turn = L.turnOf(ch, c.s.members), late = !l && ch.due && ch.due < c.today, m = c.s.members.find(x => x.id === (l ? l.by : turn))
-  return <li class={l ? 'ok' : late ? 'late' : ''}><button class="tick" role="checkbox" aria-checked={!!l} aria-label={`${ch.name} fatta`} onClick={() => toggleChore(c, ch)}><Icon n="check" /></button>
-    <button class="main" onClick={() => c.open('chore', ch.id)}><Ti n={L.choreIcon(ch.name)} /><span class="tx"><strong>{ch.name}</strong><span>{l ? `Fatta da ${c.by(l.by)}` : [L.choreWhen(ch, c.today), turn && who(c, turn)].filter(Boolean).join(', ')}</span></span>{m && <Avatar m={m} />}</button></li>
-}
-export function Faccende({ c }) {
-  const { today } = c, all = c.s.chores, now = L.choresToday(all, today), rest = all.filter(x => !now.includes(x)).sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.name.localeCompare(b.name)), left = now.filter(x => !L.doneToday(x, today)).length, week = L.choreWeek(all, today)
-  if (!all.length && !c.can.edit) return null
-  return <Fold class="tint" id="faccende" head={<><Icon n="broom" />Faccende di casa{left > 0 && <span>{left} oggi</span>}</>}>
-    {!all.length && <p class="calm">Spazzatura, lavatrice, piante: l’app ricorda quando e a chi tocca, e tiene il conto di chi le ha fatte.</p>}
-    {now.length > 0 && <><h3 class="sub f0">Oggi</h3><ul class="rows fac">{now.map(x => <ChoreRow key={x.id} c={c} ch={x} />)}</ul></>}
-    {rest.length > 0 && <><h3 class={'sub' + (now.length ? '' : ' f0')}>Prossime</h3><ul class="rows fac">{rest.map(x => <ChoreRow key={x.id} c={c} ch={x} />)}</ul></>}
-    {week.length > 0 && <><h3 class="sub">Fatte negli ultimi 7 giorni</h3><ul class="conta">{week.map(([id, n]) => <li key={id}><Avatar m={c.s.members.find(m => m.id === id)} /><span>{c.name(id)}</span><i><b style={{ width: n / week[0][1] * 100 + '%' }} /></i><strong>{n}</strong></li>)}</ul></>}
-    {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editChore')}><Icon n="plus" s={18} />Aggiungi faccenda</button></div>}
-  </Fold>
-}
-const everyText = ch => ch.days?.length ? (ch.days.length === 7 ? 'Ogni giorno' : [1, 2, 3, 4, 5, 6, 0].filter(d => ch.days.includes(d)).map(d => L.DAYS[d]).join(', ')) : L.CHORE_EVERY[ch.every || 0]
-export function ChoreSheet({ c, data: id }) {
-  const ch = c.s.chores.find(x => x.id === id)
-  useEffect(() => { if (!ch) c.close() }, [!ch])
-  if (!ch) return null
-  const l = L.doneToday(ch, c.today), turn = L.turnOf(ch, c.s.members), log = ch.log || [], next = L.nextTurn(ch, c.s.members)
-  return <Sheet title={ch.name} onClose={c.close} foot={<>{c.can.edit && <button class="btn" onClick={() => c.open('editChore', ch)}><Icon n="edit" s={18} />Modifica</button>}<button class={'btn' + (l ? '' : ' prim')} onClick={() => { c.close(); toggleChore(c, ch) }}>{l ? 'Non è fatta' : <><Icon n="check" s={18} />Fatta</>}</button></>}>
-    <dl><dt>Quando</dt><dd>{everyText(ch)}</dd><dt>La prossima</dt><dd>{L.choreWhen(ch, c.today)}</dd><dt>Tocca a</dt><dd>{turn ? c.name(turn) : 'Chi può'}</dd>{ch.time && <><dt>Avviso</dt><dd>Alle {ch.time}</dd></>}{ch.note && <><dt>Nota</dt><dd>{ch.note}</dd></>}</dl>
-    {turn && next !== turn && <button class="btn wide sk" onClick={() => c.write([{ op: 'patch', col: 'chores', id, data: { turn: next } }], `Ora tocca a ${next === c.uid ? 'te' : c.name(next)}`, [{ op: 'patch', col: 'chores', id, data: { turn: ch.turn || '' } }])}>Passa il turno a {next === c.uid ? 'te' : c.name(next)}</button>}
-    <h3>Le ultime volte</h3>{log.length ? <ul class="hist">{log.slice(0, 15).map(x => <li key={x.at}><span class="tx"><strong>{L.dayLabel(x.day, c.today)}</strong><span>{c.name(x.by)}</span></span></li>)}</ul> : <p class="calm">Non è ancora stata segnata.</p>}
-  </Sheet>
-}
-export function EditChore({ c, data: old }) {
-  const [v, set] = useKeep(c.slot + '.faccenda', () => old ? { ...old, mode: old.days?.length ? 'days' : String(old.every || 0) } : { name: '', mode: '7', days: [], turns: [], turn: '', due: c.today, time: '', note: '' })
-  const [err, setErr] = useState({}), up = p => { set({ ...v, ...p }); setErr({}) }
-  const save = e => {
-    e.preventDefault(); const bad = {}, name = v.name.trim(), days = v.mode === 'days' ? v.days : [], every = v.mode === 'days' ? 0 : +v.mode
-    if (!name) bad.name = 'Scrivi che faccenda è.'
-    if (v.mode === 'days' && !days.length) bad.days = 'Scegli almeno un giorno.'
-    if (every > 1 && !v.due) bad.due = 'Scegli il giorno.'
-    setErr(bad); if (Object.keys(bad).length) return
-    const same = old && String(old.days) === String(days)
-    const due = days.length ? (same && old.due ? old.due : L.firstDue({ days }, c.today)) : every ? v.due || c.today : ''
-    const turns = c.s.members.filter(m => v.turns.includes(m.id)).map(m => m.id), turn = turns.includes(v.turn) ? v.turn : turns[0] || ''
-    const d = { name, days, every, due, turns, turn, time: v.time || '', note: (v.note || '').trim() }, id = old?.id || newId(); c.close(); setFold('faccende', true)
-    c.write([old ? { op: 'patch', col: 'chores', id, data: d } : { op: 'set', col: 'chores', id, data: { ...d, log: [], at: Date.now() } }], old ? 'Faccenda aggiornata' : `${name}: aggiunta`, old ? null : [{ op: 'del', col: 'chores', id }])
-  }
-  const ideas = old || v.name.trim() ? [] : L.CHORES.filter(([n]) => !c.s.chores.some(x => L.sameItem(x.name, n)))
-  return <Sheet title={old ? 'Modifica faccenda' : 'Nuova faccenda'} onClose={c.close}><form onSubmit={save} noValidate>
-    <Field label="Cosa" error={err.name}>{id => <input id={id} placeholder="Spazzatura" value={v.name} maxLength={50} onInput={e => up({ name: e.target.value })} />}</Field>
-    {ideas.length > 0 && <Chips label="Idee" value="" onChange={n => { const p = L.CHORES.find(x => x[0] === n)[1]; up({ name: n, mode: p.mode, days: p.days || [] }) }} options={ideas.map(([n]) => [n, n])} />}
-    <Field label="Quando">{id => <select id={id} value={v.mode} onChange={e => up({ mode: e.target.value })}>{['days', '1', '2', '3', '4', '7', '14', '30', '90', '0'].map(k => <option key={k} value={k}>{L.CHORE_EVERY[k]}</option>)}</select>}</Field>
-    {v.mode === 'days' && <fieldset class="wk"><legend>Giorni</legend><Chips multi label="Giorni" value={v.days} onChange={days => up({ days })} options={[1, 2, 3, 4, 5, 6, 0].map(d => [d, L.DAYS[d]])} />{err.days && <p class="err" role="alert">{err.days}</p>}</fieldset>}
-    {+v.mode > 1 && <Field label="La prossima volta" error={err.due} hint="Poi si conta da quando viene fatta davvero.">{id => <input id={id} type="date" value={v.due} onInput={e => up({ due: e.target.value })} />}</Field>}
-    {c.s.members.length > 1 && <fieldset><legend>A chi tocca</legend><Chips multi label="A chi tocca" value={v.turns} onChange={turns => up({ turns })} options={c.s.members.map(m => [m.id, m.name])} /><p class="hint">{v.turns.length > 1 ? 'Si alternano: ogni volta che è fatta, tocca al prossimo.' : v.turns.length ? 'Tocca sempre alla stessa persona.' : 'Nessuno selezionato vuol dire chi può.'}</p></fieldset>}
-    {v.turns.length > 1 && <Field label="Il prossimo turno è di">{id => <select id={id} value={v.turns.includes(v.turn) ? v.turn : c.s.members.find(m => v.turns.includes(m.id))?.id} onChange={e => up({ turn: e.target.value })}>{c.s.members.filter(m => v.turns.includes(m.id)).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select>}</Field>}
-    {v.mode !== '0' && <Field label="Avviso sul telefono alle" hint="Facoltativo. Lo riceve chi è di turno, oppure tutti.">{id => <input id={id} type="time" value={v.time} onInput={e => up({ time: e.target.value })} />}</Field>}
-    <Field label="Nota">{id => <input id={id} placeholder="Facoltativo" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
-    <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi faccenda'}</button>
-    {old && <Confirm class="btn danger wide" text="Elimina faccenda" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'chores', id: old.id }], `${old.name}: eliminata`, [{ op: 'set', col: 'chores', id: old.id, data: old }]) }} />}
   </form></Sheet>
 }
 
