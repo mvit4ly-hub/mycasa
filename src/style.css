@@ -603,3 +603,6 @@ textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-h
 /* Tutte le tabelle con il colore di Famiglia. I tre riquadri della prima pagina restano azzurro, verde e rosso */
 .app.app.app,.app.app .over :is(.tint,.incart),.app.app .sheet :is(.tint,.usl),.app.app .usual .fila{--t1:light-dark(#eeeafb,#282145);--t2:light-dark(#d8cff5,#453a70);--ico:light-dark(#5540b0,#bfaeff);--mut:light-dark(#545c78,#a6adc6)}
 .app.app .fila .fi-n i{background:light-dark(#fff,#453a70)}
+/* Costi: i due pulsanti per aggiungere stanno in colonna, larghi uguali */
+.lunga .btn,.riga2>.btn{width:126px;justify-content:center}.over .quick.lunga .btn{padding:0 12px 0 8px;gap:5px}.riga2{display:flex;align-items:center;gap:8px;padding:12px 18px 0}.riga2 .usual{flex:1;min-width:0;padding:0}.riga2>.btn{flex:none;min-height:50px;border-radius:25px;padding:0 14px 0 8px;gap:5px}
+@container (max-width:335px){.lunga .btn,.riga2>.btn{width:112px}}

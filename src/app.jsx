@@ -184,9 +184,9 @@ function Scadenze({ c }) {
   return <>
     <Head c={c} k="scadenze" title="Costi e scadenze" sub={sub} />
     <div class="over">
-    <div class="quick lunga"><input type="search" placeholder="Cerca costi e scadenze" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', f && !list.length && !found.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Aggiungi</button>}</div>
+    <div class="quick lunga"><input type="search" placeholder="Cerca costi e scadenze" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', f && !list.length && !found.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Scadenza</button>}</div>
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per segnare il costo</p><div class="chips scroll">{hints.map(x => <button key={x.name} onClick={() => segnaCosto(c, x, when)}><Icon n="plus" s={16} />{x.name}</button>)}</div></div>}
-    <FilaBtn c={c} k="costi" data={{ k: 'costi', ...when }} />
+    <div class="riga2"><FilaBtn c={c} k="costi" data={{ k: 'costi', ...when }} /><button class="btn prim" aria-label="Aggiungi costo" onClick={() => c.open('entry', { ...when, ...(f && !list.length && !found.length ? { name: cap } : {}) })}><Icon n="plus" s={20} />Costo</button></div>
     {!f && <Speso c={c} back={back} setBack={setBack} />}
     {(back === 0 || f) && groups.map(([t, l]) => <Fold key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')} id={t} force={!!f} head={<><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></>}><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>)}
     {!f ? <>{back === 0 && !open.length && <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>}
