@@ -190,11 +190,12 @@ function Scadenze({ c }) {
     <div class="quick lunga"><input type="search" placeholder="Cerca costi e scadenze" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn prim" aria-label="Aggiungi costo" onClick={() => c.open('entry', { ...when, ...(nuovo || {}) })}><Icon n="plus" s={20} />Aggiungi</button></div>
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per segnare il costo</p><div class="chips scroll">{hints.map(x => <button key={x.name} onClick={() => segnaCosto(c, x, when)}><Icon n="plus" s={16} />{x.name}</button>)}</div></div>}
     <FilaBtn c={c} k="costi" data={{ k: 'costi', ...when }} />
-    {!f && <Speso c={c} back={back} setBack={setBack} />}
-    {(back === 0 || f) && groups.map(([t, l]) => <Fold key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')} id={t} force={!!f} head={<><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></>}><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>)}
-    {!f ? <>{back === 0 && (c.can.edit || !open.length) && <section class="tint"><h2><Icon n="cal" />{open.length ? 'Scadenze aperte' : 'Nessuna scadenza aperta'}{open.length > 0 && <span>{open.length}</span>}</h2>
+    {!f && back === 0 && (c.can.edit || !open.length) && <section class="tint"><h2><Icon n="cal" />{open.length ? 'Scadenze aperte' : 'Nessuna scadenza aperta'}{open.length > 0 && <span>{open.length}</span>}</h2>
         {!open.length && <p class="calm">{c.can.edit ? 'Bollette, bollo, revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</p>}
         {piuScadenza}</section>}
+    {!f && <Speso c={c} back={back} setBack={setBack} />}
+    {(back === 0 || f) && groups.map(([t, l]) => <Fold key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')} id={t} force={!!f} head={<><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></>}><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>)}
+    {!f ? <>
       <Mese c={c} back={back} onBack={() => setBack(0)} /></> : <>
       {found.length > 0 && <section class="tint"><h2><Icon n="book" />Spese trovate<span>{found.length}</span></h2><ul class="rows">{found.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
       {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già pagate<span>{done.length}</span></h2><ul class="rows">{done.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
