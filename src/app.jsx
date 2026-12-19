@@ -179,21 +179,27 @@ function Scadenze({ c }) {
   const every = c.s.deadlines.filter(d => !d.done), late = every.filter(d => d.due < today).length
   const sub = !every.length ? 'Niente in sospeso' : `${every.length} ${every.length === 1 ? 'aperta' : 'aperte'}${late ? `, ${late} in ritardo` : ''}`
   const found = f ? L.monthList(c.s, '').entries.filter(l => L.found(`${l.name} ${l.note || ''} ${l.who || ''}`, f)) : []
+  // Se la ricerca non trova niente, quello che c'è scritto diventa il nome della voce nuova
+  const nuovo = f && !list.length && !found.length ? { name: cap } : null
+  const piuScadenza = c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editDeadline', nuovo || undefined)}><Icon n="plus" s={18} />Aggiungi scadenza</button></div>
   // Dopo due lettere: le voci della lista costi, da segnare con un tocco
   const hints = f.length < 2 ? [] : L.usualCostsOf(c.s.family).filter(x => L.found(x.name, f) && (c.can.edit || x.cat !== L.BILLS)).sort((a, b) => L.byStart(f)(a, b) || a.name.localeCompare(b.name)).slice(0, 12)
   return <>
     <Head c={c} k="scadenze" title="Costi e scadenze" sub={sub} />
     <div class="over">
-    <div class="quick lunga"><input type="search" placeholder="Cerca costi e scadenze" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" aria-label="Aggiungi scadenza" onClick={() => c.open('editDeadline', f && !list.length && !found.length ? { name: cap } : undefined)}><Icon n="plus" s={20} />Scadenza</button>}</div>
+    <div class="quick lunga"><input type="search" placeholder="Cerca costi e scadenze" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn prim" aria-label="Aggiungi costo" onClick={() => c.open('entry', { ...when, ...(nuovo || {}) })}><Icon n="plus" s={20} />Aggiungi</button></div>
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per segnare il costo</p><div class="chips scroll">{hints.map(x => <button key={x.name} onClick={() => segnaCosto(c, x, when)}><Icon n="plus" s={16} />{x.name}</button>)}</div></div>}
-    <div class="riga2"><FilaBtn c={c} k="costi" data={{ k: 'costi', ...when }} /><button class="btn prim" aria-label="Aggiungi costo" onClick={() => c.open('entry', { ...when, ...(f && !list.length && !found.length ? { name: cap } : {}) })}><Icon n="plus" s={20} />Costo</button></div>
+    <FilaBtn c={c} k="costi" data={{ k: 'costi', ...when }} />
     {!f && <Speso c={c} back={back} setBack={setBack} />}
     {(back === 0 || f) && groups.map(([t, l]) => <Fold key={t} class={'tint' + (t === 'Scadute' ? ' hot' : '')} id={t} force={!!f} head={<><Icon n={{ Scadute: 'bell', 'Entro 30 giorni': 'cal' }[t] || 'clock'} />{t}<span>{L.euro(l.reduce((a, d) => a + (d.amount || 0), 0))}</span></>}><ul class="rows">{l.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>)}
-    {!f ? <>{back === 0 && !open.length && <Empty icon="cal" title="Nessuna scadenza aperta">{c.can.edit ? 'Aggiungi la prima bolletta, il bollo o la revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty>}
+    {!f ? <>{back === 0 && (c.can.edit || !open.length) && <section class="tint"><h2><Icon n="cal" />{open.length ? 'Scadenze aperte' : 'Nessuna scadenza aperta'}{open.length > 0 && <span>{open.length}</span>}</h2>
+        {!open.length && <p class="calm">{c.can.edit ? 'Bollette, bollo, revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</p>}
+        {piuScadenza}</section>}
       <Mese c={c} back={back} onBack={() => setBack(0)} /></> : <>
       {found.length > 0 && <section class="tint"><h2><Icon n="book" />Spese trovate<span>{found.length}</span></h2><ul class="rows">{found.map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul></section>}
       {done.length > 0 && <section class="tint"><h2><Icon n="check" />Già pagate<span>{done.length}</span></h2><ul class="rows">{done.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></section>}
-      {!open.length && !found.length && !done.length && <Empty icon="cal" title="Non trovo niente">Prova un’altra parola.</Empty>}</>}
+      {!open.length && !found.length && !done.length && <Empty icon="cal" title="Non trovo niente">Prova un’altra parola.</Empty>}
+      {nuovo && piuScadenza}</>}
     </div>
   </>
 }
