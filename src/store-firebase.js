@@ -69,7 +69,7 @@ export function familyStore(fid, uid, { onOut, onError }) {
     stops.push(onSnapshot(path('family'), d => d.exists() && put('family', { ...d.data(), invites }), fail))
     stops.push(onSnapshot(path('shopper'), d => { const v = d.data(); s = { ...s, shopper: v?.by ? v : null }; if (ready()) subs.forEach(f => f(s)) }, fail))
     for (const c of LISTS) if (c !== 'medlog') list(c)
-    list('medlog', query(collection(db, 'families', fid, 'medlog'), where('date', '>=', addDays(ymd(new Date()), -14))))
+    list('medlog', query(collection(db, 'families', fid, 'medlog'), where('date', '>=', addDays(ymd(new Date()), -30))))
   }
   const watchInvites = () => {
     invitesOn = true

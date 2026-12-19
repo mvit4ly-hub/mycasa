@@ -350,6 +350,12 @@ export const shopOps = (shopping, items, uid, newId, at = Date.now()) => items.m
   const ex = shopping.find(i => sameItem(i.name, x.name))
   return ex ? { op: 'patch', col: 'shopping', id: ex.id, data: { status: 'manca', by: uid, at, qty: '' } } : { op: 'set', col: 'shopping', id: newId(), data: { name: x.name, qty: '', cat: x.cat, note: '', status: 'manca', by: uid, at } }
 })
+// Quante volte è stata presa ogni medicina negli ultimi 30 giorni. La stessa medicina presa da più persone conta una volta sola, con i nomi.
+// `t`: posto fisso per il colore, così non cambia quando cambia la classifica
+export const mostTaken = (meds, medlog, today) => { const from = addDays(today, -30), g = new Map()
+  ;[...meds].sort((a, b) => String(a.id).localeCompare(String(b.id))).forEach((m, i) => { const n = medlog.filter(x => x.med === m.id && x.date > from && x.date <= today).length; if (!n) return
+    const k = norm(m.name), o = g.get(k); if (o) { o.n += n; if (m.who && !o.who.includes(m.who)) o.who.push(m.who) } else g.set(k, { id: m.id, name: m.name, n, who: m.who ? [m.who] : [], t: i }) })
+  return [...g.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)) }
 // Quante volte è stato comprato ogni prodotto nell'ultimo anno, dal più comprato. `buys`: i giorni in cui è stato chiuso lo scontrino, dal più recente.
 // Chi usava l'app prima di questo conto parte da un acquisto per ogni cosa già comprata
 export const bought = (shopping, today) => { const from = addDays(today, -365)

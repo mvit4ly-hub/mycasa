@@ -321,3 +321,8 @@ test('prodotti più comprati', () => {
   assert.deepEqual(l.map(x => [x.name, x.n, x.last]), [['Olio', 3, '2026-12-01'], ['Latte', 2, '2026-12-18'], ['Pane', 1, '2026-12-10']])
   assert.deepEqual(L.addBuy({ buys: ['x'] }, t), [t, 'x']); assert.equal(L.addBuy({ buys: Array(100).fill('x') }, t).length, 100)
 })
+
+test('medicine più usate', () => {
+  const meds = [{ id: 'a', name: 'Ferro', who: 'Anna' }, { id: 'b', name: 'ferro ', who: 'Bea' }, { id: 'c', name: 'Zinco' }, { id: 'd', name: 'Mai' }], log = [['a', '2026-12-18'], ['b', '2026-12-18'], ['b', '2026-12-17'], ['c', '2026-12-01'], ['c', '2026-10-01']].map(([med, date]) => ({ med, date }))
+  assert.deepEqual(L.mostTaken(meds, log, '2026-12-19').map(x => [x.name, x.n, x.who.join()]), [['Ferro', 3, 'Anna,Bea'], ['Zinco', 1, '']])
+})

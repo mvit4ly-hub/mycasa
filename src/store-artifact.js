@@ -18,7 +18,7 @@ export function artifactStore(db, { onStatus }) {
   stops.push(db.doc('family/main').onSnapshot(d => put('family', d.exists ? { ...d.data(), invites: [] } : null, d.metadata.fromCache), dead))
   stops.push(db.doc('state/shopper').onSnapshot(d => put('shopper', d.exists && d.data().by ? d.data() : null, d.metadata.fromCache), dead))
   for (const c of LISTS) {
-    const q = c === 'medlog' ? db.collection(c).where('date', '>=', addDays(ymd(new Date()), -14)) : db.collection(c)
+    const q = c === 'medlog' ? db.collection(c).where('date', '>=', addDays(ymd(new Date()), -30)) : db.collection(c)
     stops.push(q.onSnapshot(r => put(c, r.docs.map(d => ({ ...d.data(), id: d.id })), r.metadata.fromCache), dead))
   }
   const send = async ({ op, col, id, data, field }, cur) => {
