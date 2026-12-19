@@ -589,6 +589,7 @@ function Spesa({ c }) {
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim"><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <FilaBtn c={c} k="spesa" />}
+    <PiuComprati c={c} />
     {SHOPS.map(([k, icon, title, vuoto]) => {
       const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = k === 'altri' && c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
@@ -597,7 +598,7 @@ function Spesa({ c }) {
         {got.length > 0 && <div class="got"><h3><Icon n="cart" s={19} />Nel carrello<span>{got.length}</span></h3><ul class="shopl">{got.map(Row)}</ul><button class="btn prim wide" aria-label={`Inserisci totale scontrino: ${title.toLowerCase()}`} onClick={() => c.open('close', k)}>Inserisci totale scontrino</button></div>}
       </Fold> })}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, tocca “Inserisci totale scontrino”.</p>}
-    <Carte c={c} /><PiuComprati c={c} />
+    <Carte c={c} />
     </div>
   </>
 }
