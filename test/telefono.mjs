@@ -39,7 +39,10 @@ ok(top().includes(PKG), 'dopo la telefonata si torna nell’app')
 const shot = (await device.screenshot()).length; ok(shot > 40000, `la pagina è ancora lì, non vuota (${shot} byte)`)
 // Lo strumento di prova resta ad aspettare una navigazione che non c'è: si riapre l'app
 sh(`am force-stop ${PKG}`); await wait(2); sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`); await wait(4)
-page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
+// Il collegamento dello strumento può cadere mentre la pagina si ricarica: si riprova, ma solo se l'app non si è chiusa
+const vivo = () => { try { return sh(`pidof ${PKG}`).trim() } catch { return '' } }, pid1 = vivo()
+for (let i = 1; ; i++) try { page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000); await page.locator('nav button').first().waitFor(); break } catch (e) { console.log('collegamento caduto', i, 'app', pid1, vivo(), String(e).slice(0, 120)); if (i > 5) throw e; await wait(5) }
+ok(pid1 && pid1 === vivo(), 'riaperta, l’app non si è mai chiusa'); ok(!sh('logcat -d -b crash').includes(PKG), 'nessun arresto anomalo nel registro')
 await page.locator('nav button').nth(2).click(); await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
 await page.getByLabel('Nome').fill('Pastiglia di prova')
 const at = new Date(Date.now() + 150000), hm = await page.evaluate(t => new Date(t).toTimeString().slice(0, 5), at.getTime())
