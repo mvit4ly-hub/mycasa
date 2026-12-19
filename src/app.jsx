@@ -398,7 +398,7 @@ function ThingSheet({ c, data: id }) {
       <button class="btn prim wide">{dup ? 'Aggiorna quel giorno' : 'Segna'}</button></form>
     {x.all.length > 0 && <><h3>Le volte precedenti</h3><ul class="hist">{x.all.slice(0, 24).map((l, i) => <li key={l.id}><span class="tx"><strong>{L.fmtDate(l.date, { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>{[l.price != null && L.euro(l.price), x.all[i + 1] && x.all[i + 1].date !== l.date && `dopo ${L.daysBetween(x.all[i + 1].date, l.date)} giorni`, l.who ? `per ${l.who}` : `da ${c.by(l.by)}`].filter(Boolean).join(', ')}</span></span>
       {(c.can.edit || l.by === c.uid) && <button class="ico" aria-label={`Togli ${L.fmtDate(l.date)}`} onClick={() => c.write([{ op: 'del', col: 'thinglog', id: l.id }], 'Data tolta', [{ op: 'set', col: 'thinglog', id: l.id, data: l }])}><Icon n="bin" s={19} /></button>}</li>)}</ul></>}
-    {c.can.edit && <Confirm class="btn danger wide" text="Togli dalle spese generali" sure="Tocca ancora: si perdono le date" onYes={() => { c.close(); c.write([{ op: 'del', col: 'things', id }, ...x.all.map(l => ({ op: 'del', col: 'thinglog', id: l.id }))], `${t.name} tolta dalle spese generali`, [{ op: 'set', col: 'things', id, data: t }, ...x.all.map(l => ({ op: 'set', col: 'thinglog', id: l.id, data: l }))]) }} />}
+    {c.can.edit && <Confirm class="btn danger wide" text="Togli dai costi" sure="Tocca ancora: si perdono le date" onYes={() => { c.close(); c.write([{ op: 'del', col: 'things', id }, ...x.all.map(l => ({ op: 'del', col: 'thinglog', id: l.id }))], `${t.name} tolta dai costi`, [{ op: 'set', col: 'things', id, data: t }, ...x.all.map(l => ({ op: 'set', col: 'thinglog', id: l.id, data: l }))]) }} />}
   </Sheet>
 }
 
