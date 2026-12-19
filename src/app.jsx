@@ -456,7 +456,7 @@ function Medicine({ c }) {
     <div class="over">
     {(c.can.edit || s.meds.length > 0) && <div class="quick"><input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per metterla nella spesa, in Farmacia</p><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'cart'} s={16} />{m.name}</button>)}</div></div>}
-    {c.can.edit && <ListaBtn c={c} k="medicine" figs={['💊', '🩹', '🌡️', '🍊']} />}
+    {c.can.edit && <FilaBtn c={c} k="medicine" />}
     {c.notice?.()}
     {s.meds.length === 0 ? !f && <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
       {!f && <Fold class="tint" id="dosi" head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</Fold>}
@@ -580,7 +580,7 @@ function Spesa({ c }) {
     <div class="over">
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim"><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
-    {c.can.edit && <ListaBtn c={c} k="spesa" figs={['🍎', '🥖', '🥛', '🧀']} />}
+    {c.can.edit && <FilaBtn c={c} k="spesa" />}
     {SHOPS.map(([k, icon, title, vuoto]) => {
       const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = k === 'altri' && c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
@@ -599,6 +599,12 @@ const LISTE = {
   medicine: { title: 'Lista medicine', uno: 'medicina', tanti: 'medicine', reparto: 'Tabella', key: 'usualMeds', of: L.usualMedsOf, cats: L.MED_CATS, guess: L.guessMedCat, pic: L.medEmoji, catPic: { ...L.MED_EMOJI, 'In uso': '🏠' }, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria.', done: 'nella spesa, in Farmacia' },
   costi: { title: 'Lista costi', btn: 'Aggiungi costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pic: L.costEmoji, catPic: L.COST_EMOJI, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso.' },
 }
+// Lista prodotti e Lista medicine: niente scritte, solo figurine che scorrono e saltellano. La fila è ripetuta due volte per non avere interruzioni
+const FILE = {
+  spesa: ['🍎', '🥖', '🥛', '🧀', '🍝', '🥕', '🍌', '🐟', '🍪', '🥚', '🍅', '☕', '🧻', '🍇', '🧼', '🍕'],
+  medicine: ['💊', '🩹', '🌡️', '🍊', '🧴', '🍯', '💧', '🦷', '🍵', '💉', '🌼', '🩺', '😷', '🍬', '👓', '🌙'],
+}
+const FilaBtn = ({ c, k }) => <div class="usual"><button class="fila" aria-label={LISTE[k].title} onClick={() => c.open('usual', k)}><span class="fi-v" aria-hidden="true"><span class="fi-n">{[...FILE[k], ...FILE[k]].map((x, i) => <i key={i} style={{ animationDelay: -(i * 7 % 16) * .23 + 's' }}>{x}</i>)}</span></span><Icon n="next" s={20} /></button></div>
 const ListaBtn = ({ c, k, figs, data }) => <div class="usual"><button onClick={() => c.open('usual', data || k)}><span class="u-ic"><Icon n="list" s={22} /></span><strong>{LISTE[k].btn || LISTE[k].title}</strong><span class="u-fig" aria-hidden="true">{figs.map(x => <i key={x}>{x}</i>)}</span><Icon n="next" s={20} /></button></div>
 function UsualSheet({ c, data }) {
   const { k: kind, ...when } = data?.k ? data : { k: data || 'spesa' }
