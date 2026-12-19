@@ -1,6 +1,6 @@
-// I disegni animati con Otto. Spesa: la mongolfiera. Farmaci: il palombaro. Non si fermano mai, tranne quando non si vedono.
-import { useEffect, useRef } from 'preact/hooks'
-import { Pelo, Fronte } from './otto.jsx'
+// I disegni animati con Otto. Spesa: la mongolfiera. Farmaci: il palombaro. Blocco note: il quaderno. Non si fermano mai, tranne quando non si vedono.
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { Pelo, Fronte, Corsa } from './otto.jsx'
 import * as L from './logic.js'
 
 // Il riquadro della scena: fuori dallo schermo le animazioni vanno in pausa, così non consumano batteria
@@ -65,5 +65,27 @@ export function Palombaro({ l, sel, onPick, tinte }) {
       <g transform="translate(124 60) scale(.9)"><Fronte wear="" /></g>
       <circle cx="169" cy="88" r="38" fill="#dff6ff" fill-opacity=".2" stroke="#fff" stroke-width="2.600" /><path d="M141 74q7-17 23-20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85" /><path d="M141 115q28 15 56 0l3 8q-31 16-62 0z" fill="#e39a00" /><path d="M141 116q28 14 56 0" fill="none" stroke="#ffe27a" stroke-width="2" />{[147, 169, 191].map((x, i) => <circle key={x} cx={x} cy={i === 1 ? 126 : 122} r="1.800" fill="#8a5a00" />)}<circle cx="199" cy="78" r="5" fill="#e39a00" /></g></g>
     {v.map((m, i) => <Pesce key={m.id} i={i} quota={m.n / max} conta={m.n} tinta={tinte[m.t % 6]} cls={stato(sel, m)} onPick={() => m.n && onPick(m.id)} />)}
+  </Scenetta>
+}
+
+// ---------- Blocco note: il quaderno ----------
+// Otto corre sulle righe con la matita e scrive i titoli delle note, due per pagina; poi la pagina si gira.
+// `l`: [{ t: titolo, k: colore del foglietto, ok: già fatta, rem: ha un promemoria }]
+const Righe = () => <><rect y="10" width="320" height="162" fill="#fffdf4" />{[50, 72, 94, 116, 138, 160].map(y => <path key={y} d={`M0 ${y}h320`} stroke="#bcd3f5" stroke-width="1.200" />)}<path d="M38 10v162" stroke="#f3a0a8" stroke-width="1.600" /></>
+const RIGA = [94, 160]
+export function Quaderno({ l }) {
+  const [n, set] = useState(0), giro = Math.max(1, Math.ceil(l.length / 2)), due = [0, 1].map(i => l[(n % giro) * 2 + i])
+  return <Scenetta k="quad">
+    <Pelo /><defs>{RIGA.map((y, i) => <clipPath key={y} id={'nt-c' + i}><rect class={'nt-svela r' + i} x="-700" y={y - 46} width="700" height="62" /></clipPath>)}<linearGradient id="nt-l" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffcf3a" /><stop offset=".5" stop-color="#ffe27a" /><stop offset="1" stop-color="#e39a00" /></linearGradient></defs>
+    <Righe />
+    <g class="nt-pagina" onAnimationIteration={e => e.animationName === 'nt-gira' && set(n + 1)}><Righe />
+      {due.map((x, i) => x && <g key={i}><g class={'nt-post r' + i} style={{ transformOrigin: `19px ${RIGA[i] - 10}px` }}><path d={`M9 ${RIGA[i] - 21}h21v15l-6 6H9z`} fill={x.k} stroke="#23263a" stroke-opacity=".18" /><path d={`M30 ${RIGA[i] - 6}h-6v6z`} fill="#23263a" opacity=".22" />{x.ok && <path d={`M14 ${RIGA[i] - 11}l4 4 7-8`} fill="none" stroke="#23263a" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" />}</g>
+        <g clip-path={`url(#nt-c${i})`}><text class="nt-t" x="46" y={RIGA[i] - 5}>{x.t.length > 22 ? x.t.slice(0, 21).trim() + '…' : x.t}</text></g></g>)}
+      <g class="nt-stella" style={{ transformOrigin: '292px 34px' }}><path d="M292 22l3.600 7.600 8.200 1-6 5.700 1.500 8.200-7.300-4-7.300 4 1.500-8.200-6-5.700 8.200-1z" fill="#ffd23a" stroke="#e39a00" stroke-width="1.400" stroke-linejoin="round" /></g></g>
+    <g class="nt-aereo"><path d="M-58 8q26 14 50-2" fill="none" stroke="#8fa6d8" stroke-width="1.600" stroke-dasharray="4 5" stroke-linecap="round" /><path d="M0 0l30-9-20 19z" fill="#fff" stroke="#5a74c8" stroke-width="1.400" stroke-linejoin="round" /><path d="M30-9L6 3l2 10 5-6z" fill="#c9d8ff" stroke="#5a74c8" stroke-width="1.400" stroke-linejoin="round" /></g>
+    {/* Otto: la matita è legata dietro e la punta tocca la riga */}
+    <g class="nt-cane"><g class="nt-matita"><g transform="rotate(33 -2 57)"><path d="M-2 57l3-9h-6z" fill="#ffe0b5" /><path d="M-2 57l1.200-3.600h-2.400z" fill="#23263a" /><path d="M-5 48v-34h6v34z" fill="url(#nt-l)" /><path d="M-5 14v-4h6v4z" fill="#c3cbe0" /><path d="M-5 10v-3a3 3 0 0 1 6 0v3z" fill="#f58fa0" /></g></g>
+      <svg class="nt-otto" x="0" y="0" width="84" height="59.450" viewBox="0 0 130 92"><Corsa /></svg></g>
+    <rect width="320" height="16" fill="#5540b0" /><path d="M0 16h320" stroke="#3d2c8c" stroke-width="1.500" />{Array.from({ length: 13 }, (_, i) => 16 + i * 24).map(x => <g key={x}><circle cx={x} cy="22" r="3" fill="#3b3f55" opacity=".55" /><path d={`M${x} 22c-5-3-5-16 0-16s4 9 1 14`} fill="none" stroke="#e8ebf7" stroke-width="2.200" stroke-linecap="round" /></g>)}
   </Scenetta>
 }
