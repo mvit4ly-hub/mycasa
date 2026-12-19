@@ -626,3 +626,4 @@ textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-h
 .prese i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff}.prese i svg{opacity:0}.prese [aria-pressed=true]{background:light-dark(#17845a,#1f7a56)}.prese [aria-pressed=true] i{background:#fff;color:#17845a;animation:a-pop .35s cubic-bezier(.3,1.8,.5,1)}.prese [aria-pressed=true] svg{opacity:1}.prese .tardi{background:light-dark(#c3261c,#c9412a)}
 .nomi span{white-space:normal;line-height:1.15;font-size:14.5px;overflow-wrap:anywhere}.nomi button{padding-block:6px}.nomi em{flex:none}
 .nomi span{hyphens:auto}@container (max-width:335px){.nomi button{gap:5px;padding-inline:8px}.nomi em{width:10px;height:10px}.nomi span{font-size:13px}.nomi b{font-size:14px}}
+.over>.piu{order:9}.over>[data-fisso]+.piu{margin-top:16px}

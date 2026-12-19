@@ -466,10 +466,10 @@ function Medicine({ c }) {
     {(c.can.edit || s.meds.length > 0) && <div class="quick"><input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per metterla nella spesa, in Farmacia</p><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'cart'} s={16} />{m.name}</button>)}</div></div>}
     {c.can.edit && <FilaBtn c={c} k="medicine" />}
-    {!f && <PiuUsati c={c} />}
     {c.notice?.()}
+    {!f && s.meds.length > 0 && <Fold class="tint" id="dosi" stay head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</Fold>}
+    {!f && <PiuUsati c={c} />}
     {s.meds.length === 0 ? !f && <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
-      {!f && <Fold class="tint" id="dosi" head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</Fold>}
       <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Promemoria trovati' : 'Promemoria'}<span>{found.length}</span></>}>{!found.length && <p class="calm">Nessun promemoria con questo nome.</p>}<ul class="meds">{found.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
