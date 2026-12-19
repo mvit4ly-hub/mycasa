@@ -18,7 +18,6 @@ const R = {
   Igiene: 'Carta igienica🧻,Fazzoletti🤧,Sapone🧼,Sapone mani🧼,Bagnoschiuma🛁,Shampoo🧴,Balsamo🧴,Dentifricio🦷,Spazzolini🦷,Filo interdentale🦷,Collutorio🦷,Deodorante🧴,Detergente intimo🧴,Assorbenti🌸,Salvaslip🌸,Pannoloni🛏️,Crema viso🧴,Crema mani🧴,Crema corpo🧴,Crema solare🌞,Latte detergente🧴,Dischetti struccanti⚪,Cotton fioc⚪,Salviette umidificate🧻,Rasoi🪒,Schiuma da barba🪒,Dopobarba🪒,Gel capelli💇,Lacca💇,Tinta capelli💇,Smalto💅,Acetone💅',
   Bambini: 'Pannolini🍼,Salviette bimbo👶,Latte in polvere🍼,Omogeneizzati👶,Pappa pronta🥣,Crema di riso🥣,Biscotti bimbo🍪,Crema cambio👶,Shampoo bimbo👶,Biberon🍼',
   Animali: 'Croccantini cane🐶,Umido cane🐶,Snack cane🦴,Croccantini gatto🐱,Umido gatto🐱,Snack gatto🐱,Lettiera🐱,Sacchetti igienici🐾,Tappetini igienici🐾,Antiparassitario🐾,Mangime uccellini🐦,Mangime pesci🐠',
-  Ferramenta: 'Viti🔩,Tasselli🔩,Chiodi🔨,Silicone🧴,Colla🧴,Nastro isolante🩹,Fascette🔗,Prolunga🔌,Lucchetto🔒,Vernice🎨,Pennelli🖌️',
-  'Ricambi auto': 'Olio motore🛢️,Tergicristalli🚗,Liquido lavavetri🚗,Liquido radiatore🚗,Batteria auto🔋,Lampadine auto💡,Profumo auto🌲',
+  'Altri negozi': 'Viti🔩,Tasselli🔩,Chiodi🔨,Silicone🧴,Colla🧴,Nastro isolante🩹,Fascette🔗,Prolunga🔌,Lucchetto🔒,Vernice🎨,Pennelli🖌️,Olio motore🛢️,Tergicristalli🚗,Liquido lavavetri🚗,Liquido radiatore🚗,Batteria auto🔋,Lampadine auto💡,Profumo auto🌲',
 }
 export const PRODOTTI = Object.entries(R).flatMap(([cat, l]) => l.split(',').map(x => { const [, name, pic] = x.match(/^(.*?)(\p{Extended_Pictographic}.*)?$/u); return { name, cat, pic } }))

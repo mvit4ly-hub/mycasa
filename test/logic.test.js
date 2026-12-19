@@ -199,7 +199,7 @@ test('ordine delle tabelle', async () => {
   assert.deepEqual(applyOrder(['a', 'b', 'c', 'd'], ['d', 'b']), ['a', 'd', 'c', 'b'])
 })
 test('lista predefinita della spesa', () => {
-  assert.ok(L.STAPLES.length > 350 && L.CATS.filter(k => !['Farmacia', 'Altri negozi', 'Altro'].includes(k)).every(k => L.STAPLES.some(x => x.cat === k)) && L.STAPLES.every(x => L.CATS.includes(x.cat))); for (const x of L.STAPLES) assert.equal(L.STAPLES.filter(y => L.sameItem(x.name, y.name)).length, 1, x.name)
+  assert.ok(L.STAPLES.length > 350 && L.CATS.filter(k => !['Farmacia', 'Altro'].includes(k)).every(k => L.STAPLES.some(x => x.cat === k)) && L.STAPLES.every(x => L.CATS.includes(x.cat))); for (const x of L.STAPLES) assert.equal(L.STAPLES.filter(y => L.sameItem(x.name, y.name)).length, 1, x.name)
   for (const x of L.STAPLES) assert.equal(L.guessCat(x.name), x.cat, x.name)
   assert.ok(L.found('Caffè', 'caffe') && L.found('Tè', 'te')); assert.equal(L.missingOf([{ name: 'mele' }]).length, L.STAPLES.length - 1)
   assert.deepEqual(L.usualOf({ usual: [] }), []); assert.equal(L.usualOf({ usual: null }), L.STAPLES)
@@ -251,9 +251,10 @@ test('carte fedeltà: tipo di codice e numero', async () => {
 })
 test('altri negozi: ferramenta e ricambi', () => {
   const g = n => [n, L.guessCat(n)]
-  for (const n of ['Viti da legno', 'Silicone', 'Carta vetrata', 'Guarnizioni']) assert.deepEqual(g(n), [n, 'Ferramenta'])
-  for (const n of ['Olio motore', 'Tergicristalli', 'Batteria auto', 'Filtro olio']) assert.deepEqual(g(n), [n, 'Ricambi auto'])
+  for (const n of ['Viti da legno', 'Silicone', 'Carta vetrata', 'Guarnizioni']) assert.deepEqual(g(n), [n, 'Altri negozi'])
+  for (const n of ['Olio motore', 'Tergicristalli', 'Batteria auto', 'Filtro olio']) assert.deepEqual(g(n), [n, 'Altri negozi'])
   for (const [n, c] of [['Olio', 'Dispensa'], ['Vitello', 'Carne e pesce'], ['Vino', 'Bevande'], ['Carta igienica', 'Igiene'], ['Dado', 'Dispensa']]) assert.equal(L.guessCat(n), c, n)
+  assert.equal(L.usualOf({ usual: [{ name: 'Viti', cat: 'Ferramenta' }] })[0].cat, 'Altri negozi')
   assert.equal(L.shopFold('Ferramenta'), 'altri'); assert.equal(L.shopFold('Altro'), 'negozio'); assert.equal(L.shopFold('Farmacia'), 'farmacia')
 })
 test('schede salute', () => {
