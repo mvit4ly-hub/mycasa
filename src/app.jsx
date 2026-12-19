@@ -460,7 +460,7 @@ function Medicine({ c }) {
     {c.notice?.()}
     {s.meds.length === 0 ? !f && <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
       {!f && <Fold class="tint" id="dosi" head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</Fold>}
-      <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Medicine trovate' : 'Tutte le medicine'}<span>{found.length}</span></>}>{!found.length && <p class="calm">Nessun promemoria con questo nome.</p>}<ul class="meds">{found.map(m => {
+      <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Promemoria trovati' : 'Promemoria'}<span>{found.length}</span></>}>{!found.length && <p class="calm">Nessun promemoria con questo nome.</p>}<ul class="meds">{found.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
           <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
