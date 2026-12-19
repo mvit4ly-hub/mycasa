@@ -463,14 +463,14 @@ function Medicine({ c }) {
   return <>
     <Head c={c} k="medicine" title="Promemoria farmaci" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
-    {(c.can.edit || s.meds.length > 0) && <div class="quick"><input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
+    {<div class="quick"><input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per metterla nella spesa, in Farmacia</p><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'cart'} s={16} />{m.name}</button>)}</div></div>}
     {c.can.edit && <FilaBtn c={c} k="medicine" />}
     {c.notice?.()}
-    {!f && s.meds.length > 0 && <Fold class="tint" id="dosi" stay head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">Nessuna medicina prevista per oggi.</p>}</Fold>}
+    {/* Le tabelle ci sono sempre, anche vuote: così la pagina è uguale su tutti i telefoni */}
+    {!f && <Fold class="tint" id="dosi" stay head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">{s.meds.length ? 'Nessuna medicina prevista per oggi.' : c.can.edit ? 'Non c’è ancora nessuna medicina. Tocca “Aggiungi” e metti nome, dose e orari come indicati dal medico: il telefono suona all’ora giusta.' : 'Quando qualcuno aggiunge una medicina, la vedi qui.'}</p>}</Fold>}
     {!f && <PiuUsati c={c} />}
-    {s.meds.length === 0 ? !f && <Empty icon="pill" title="Nessuna medicina">{c.can.edit ? 'Aggiungi nome, dose e orari come indicati dal medico. Il telefono suona all’ora giusta.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</Empty> : <>
-      <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Promemoria trovati' : 'Promemoria'}<span>{found.length}</span></>}>{!found.length && <p class="calm">Nessun promemoria con questo nome.</p>}<ul class="meds">{found.map(m => {
+      <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Promemoria trovati' : 'Promemoria'}<span>{found.length}</span></>}>{!found.length && <p class="calm">{f ? 'Nessun promemoria con questo nome.' : 'Ancora nessun promemoria.'}</p>}<ul class="meds">{found.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
           <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
@@ -483,7 +483,7 @@ function Medicine({ c }) {
           {st && <div class={'stock' + (st.isLow ? ' low' : '')}><Icon n="box" s={20} /><span>{st.text}</span></div>}
           {c.can.edit && <div class="mb">{st && <button class="btn" onClick={() => c.open('refill', m.id)}><Icon n="plus" s={18} />Ricarica</button>}<button class="btn" disabled={inList(c, m)} onClick={() => buyMed(c, m)}><Icon n={inList(c, m) ? 'check' : 'cart'} s={18} />{inList(c, m) ? 'In lista' : 'Da Comprare'}</button></div>}
         </li>
-      })}</ul></Fold></>}
+      })}</ul></Fold>
     </div>
   </>
 }
