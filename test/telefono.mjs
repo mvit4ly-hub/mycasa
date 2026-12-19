@@ -22,7 +22,9 @@ const [device] = await _android.devices(); device.setDefaultTimeout(90000)
 let page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000)
 console.log('Android', api, 'pagina', page.url())
 await page.getByRole('button', { name: 'Salta' }).click()
-await page.getByLabel('Il tuo nome').fill('Anna'); await page.getByLabel('Nome della famiglia').fill('Casa'); await page.getByRole('button', { name: 'Inizia' }).click()
+await page.getByLabel('Il tuo nome').fill('Anna'); await page.getByLabel('Nome della famiglia').fill('Casa'); await page.getByRole('button', { name: 'Avanti' }).click()
+// Ultimo passaggio: il comune. Se il servizio non risponde, si può continuare senza
+await page.getByLabel('In che comune abiti?').fill('Roma'); const scelta = page.locator('.places button, button:has-text("Continua senza meteo")').first(); await scelta.waitFor(); console.log('comune:', (await scelta.innerText()).replace(/\n/g, ', ')); await scelta.click()
 if (api >= 33) ok(await page.getByText('I promemoria sono spenti').count() || (await wait(2), await page.getByText('I promemoria sono spenti').count()), 'senza permesso compare l’avviso')
 // Le tabelle partono chiuse
 const apri = async pg => { const b = pg.locator('.foldb[aria-expanded=false]'); await pg.locator('.foldb').first().waitFor(); while (await b.count()) await b.first().click() }

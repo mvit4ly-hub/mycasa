@@ -27,10 +27,10 @@ export const account = {
     f(s.data()?.familyId || null)
   }, () => f(null)),
 
-  async create(uid, name, familyName) {
+  async create(uid, name, familyName, luogo) {
     needNet()
     const fid = doc(collection(db, 'families')).id, b = writeBatch(db)
-    b.set(doc(db, 'families', fid), { name: familyName, owner: uid, createdAt: Date.now() })
+    b.set(doc(db, 'families', fid), { name: familyName, owner: uid, createdAt: Date.now(), ...luogo })
     b.set(doc(db, 'families', fid, 'members', uid), { name, role: 'completo' })
     b.set(doc(db, 'users', uid), { familyId: fid })
     await b.commit()

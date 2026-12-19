@@ -5,7 +5,8 @@ import { Simple } from './simple.jsx'
 import { callNow } from './calls.js'
 import { Fold, setFold } from './fold.jsx'
 import { PayArt, ShopArt, MedArt } from './cards.jsx'
-import { TRY, tryWeather, useWeather, findPlaces, kindOf, wordOf, Wx } from './weather.jsx'
+import { TRY, tryWeather, useWeather, kindOf, wordOf, Wx } from './weather.jsx'
+import { Comune } from './comune.jsx'
 import { useKeep } from './hot.js'
 import * as L from './logic.js'
 import { Salute, SaluteSheet, EditSalute } from './salute.jsx'
@@ -811,18 +812,8 @@ function WeatherSheet({ c }) {
   </Sheet>
 }
 function PlaceSheet({ c }) {
-  const [q, setQ] = useState(''), [list, setList] = useState(null), [msg, setMsg] = useState('')
-  const find = async e => {
-    e.preventDefault(); if (q.trim().length < 2) return
-    setMsg('Cerco…'); setList(null)
-    try { const r = await findPlaces(q.trim()); setList(r); setMsg(r.length ? '' : 'Nessun comune trovato. Controlla come è scritto.') } catch { setMsg('Non riesco a cercare. Controlla la connessione e riprova.') }
-  }
-  const pick = p => { c.write([{ op: 'patch', col: 'family', data: { place: p.name, lat: p.lat, lon: p.lon } }], `Meteo di ${p.name}`); c.close() }
-  return <Sheet title="Meteo di casa" onClose={c.close}><form onSubmit={find}>
-    <Field label="In che comune abiti?" hint="Lo vedono tutti i familiari. Non serve la posizione del telefono.">{id => <input id={id} data-focus value={q} maxLength={60} enterkeyhint="search" onInput={e => setQ(e.target.value)} />}</Field>
-    <button class="btn prim wide" disabled={q.trim().length < 2}>Cerca</button></form>
-    {msg && <p class="hint" role="status">{msg}</p>}
-    {list?.length > 0 && <ul class="places">{list.map(p => <li key={p.id}><button class="main" onClick={() => pick(p)}><span class="tx"><strong>{p.name}</strong><span>{p.area}</span></span><Icon n="next" s={18} /></button></li>)}</ul>}
+  return <Sheet title="Meteo di casa" onClose={c.close}>
+    <Comune hint="Lo vedono tutti i familiari. Non serve la posizione del telefono." onPick={p => { c.write([{ op: 'patch', col: 'family', data: p }], `Meteo di ${p.place}`); c.close() }} />
     {c.s.family.lat != null && <button class="btn danger wide" onClick={() => { c.write([{ op: 'patch', col: 'family', data: { place: null, lat: null, lon: null } }], 'Meteo tolto'); c.close() }}>Togli il meteo</button>}
   </Sheet>
 }
