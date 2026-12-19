@@ -14,7 +14,7 @@ import { Carte, CardSheet, EditCard } from './carte.jsx'
 import { Cruscotto } from './cruscotto.jsx'
 import { Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
 
-const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
+const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
 
 export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, slot = 'app' }) {
@@ -96,7 +96,7 @@ function Oggi({ c }) {
       <button class="t-pay" onClick={() => c.go('scadenze')}><PayArt /><span class="tk"><Icon n="cal" s={20} />Da pagare in 30 giorni</span><strong class={sum >= 1000 ? 'lg' : ''}>{L.euro(sum)}</strong>
         <span>{next ? `${next.due < today ? 'In ritardo' : 'Prossima'}: ${next.title}, ${L.whenLabel(next.due, today).toLowerCase()}` : 'Nessuna scadenza aperta'}</span></button>
       <button class="t-shop" onClick={() => c.go('spesa')}><ShopArt /><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
-      <button class="t-med" onClick={() => c.go('medicine')}><MedArt /><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
+      <button class="t-med" onClick={() => c.go('medicine')}><MedArt /><span class="tk"><Icon n="pill" s={20} />Farmaci</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
     <Cruscotto c={c} /><HomeNote c={c} />
     </div>
@@ -452,7 +452,7 @@ function Medicine({ c }) {
   // Dopo due lettere: le voci della lista medicine, prima quelle che iniziano così
   const hints = c.can.edit && f.length > 1 ? L.usualMedsOf(s.family).filter(x => L.found(x.name, f) && !found.some(m => L.sameItem(m.name, x.name))).sort((a, b) => L.byStart(f)(a, b) || a.name.localeCompare(b.name)).slice(0, 12) : []
   return <>
-    <Head c={c} k="medicine" title="Promemoria medicine" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
+    <Head c={c} k="medicine" title="Promemoria farmaci" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
     {(c.can.edit || s.meds.length > 0) && <div class="quick"><input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per metterla nella spesa, in Farmacia</p><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'cart'} s={16} />{m.name}</button>)}</div></div>}
