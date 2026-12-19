@@ -736,7 +736,7 @@ const admins = c => c.s.members.filter(m => m.role === 'completo').length
 function Famiglia({ c }) {
   const inv = c.s.family.invites || [], nums = c.s.family.numbers || []
   return <>
-    <Head c={c} k="famiglia" title={c.s.family.name} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} />
+    <Head c={c} k="famiglia" title={L.familyTitle(c.s.family.name)} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} />
     <div class="over">
     {(c.can.edit || nums.length > 0) && <Fold class="tint" id="numeri" stay head={<><Icon n="phone" />Chiamate urgenti</>}>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}
       {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</Fold>}

@@ -41,6 +41,6 @@ export function Setup({ store, choose, children, meteo, text = 'Bastano due nomi
   if (passo === 2) return <PassoComune busy={busy} err={err} onPick={save} onBack={() => { setErr(''); setPasso(1) }} />
   return <Gate title="Come vi chiamate?" text={text}><form onSubmit={next} noValidate>
     <Field label="Il tuo nome">{id => <input id={id} maxLength={40} value={name} onInput={e => setN(e.target.value)} />}</Field>
-    <Field label="Nome della famiglia">{id => <input id={id} maxLength={40} placeholder="Casa Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
+    <Field label="Nome della famiglia">{id => <input id={id} maxLength={40} placeholder="Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
     {err && <p class="err" role="alert">{err}</p>}<button class="btn prim wide" disabled={busy}>{meteo ? 'Avanti' : 'Inizia'}</button></form><button class="btn plain wide" onClick={again}>Rivedi la presentazione</button>{children}</Gate>
 }

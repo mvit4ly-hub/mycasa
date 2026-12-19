@@ -362,6 +362,8 @@ export const bought = (shopping, today) => { const from = addDays(today, -365)
   return shopping.map(i => ({ i, d: (i.buys || (i.status === 'dispensa' ? [ymd(new Date(i.at))] : [])).filter(x => x > from) })).filter(x => x.d.length)
     .map(({ i, d }) => ({ id: i.id, name: i.name, cat: i.cat, n: d.length, last: d[0] })).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last) || a.name.localeCompare(b.name)) }
 export const addBuy = (i, today) => [today, ...(i.buys || [])].slice(0, 100)
+// In alto si legge "Famiglia Vacca"; se il nome comincia già con Famiglia o Casa resta com'è
+export const familyTitle = name => /^(famiglia|casa)\s+\S/i.test((name || '').trim()) ? name.trim() : `Famiglia ${(name || '').trim()}`.trim()
 export const splitItems = text => text.split(/\n|;|,(?!\d)/).map(s => s.trim()).filter(Boolean)
 export const sameItem = (a, b) => norm(a) === norm(b)
 

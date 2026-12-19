@@ -48,7 +48,7 @@ function Onboard({ account, uid, out }) {
     <div class="chips" role="group" aria-label="Come vuoi iniziare"><button aria-pressed={mode === 'new'} onClick={() => setMode('new')}>Creo la famiglia</button><button aria-pressed={mode === 'join'} onClick={() => setMode('join')}>Ho un codice</button></div>
     <form onSubmit={e => { e.preventDefault(); mode === 'new' ? name.trim() && fam.trim() && setPasso(2) : run(() => account.join(uid, name.trim(), code.toUpperCase().replace(/[^A-Z0-9]/g, ''))) }}>
       <Field label="Il tuo nome">{id => <input id={id} required maxLength={40} value={name} onInput={e => setN(e.target.value)} />}</Field>
-      {mode === 'new' ? <Field label="Nome della famiglia">{id => <input id={id} required maxLength={40} placeholder="Casa Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
+      {mode === 'new' ? <Field label="Nome della famiglia">{id => <input id={id} required maxLength={40} placeholder="Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
         : <Field label="Codice di invito">{id => <input id={id} class="code" required minLength={10} autocapitalize="characters" autocomplete="off" value={code} onInput={e => setC(e.target.value)} />}</Field>}
       {err && <p class="err" role="alert">{err}</p>}
       <button class="btn prim wide" disabled={busy}>{mode === 'new' ? 'Avanti' : 'Entra in famiglia'}</button>
