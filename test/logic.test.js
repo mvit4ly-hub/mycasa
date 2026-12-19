@@ -251,10 +251,10 @@ test('carte fedeltà: tipo di codice e numero', async () => {
 })
 test('altri negozi: ferramenta e ricambi', () => {
   const g = n => [n, L.guessCat(n)]
-  for (const n of ['Viti da legno', 'Silicone', 'Carta vetrata', 'Guarnizioni']) assert.deepEqual(g(n), [n, 'Altri negozi'])
-  for (const n of ['Olio motore', 'Tergicristalli', 'Batteria auto', 'Filtro olio']) assert.deepEqual(g(n), [n, 'Altri negozi'])
+  for (const n of ['Viti da legno', 'Silicone', 'Carta vetrata', 'Guarnizioni']) assert.deepEqual(g(n), [n, 'Acquisti vari'])
+  for (const n of ['Olio motore', 'Tergicristalli', 'Batteria auto', 'Filtro olio']) assert.deepEqual(g(n), [n, 'Acquisti vari'])
   for (const [n, c] of [['Olio', 'Dispensa'], ['Vitello', 'Carne e pesce'], ['Vino', 'Bevande'], ['Carta igienica', 'Igiene'], ['Dado', 'Dispensa']]) assert.equal(L.guessCat(n), c, n)
-  assert.equal(L.usualOf({ usual: [{ name: 'Viti', cat: 'Ferramenta' }] })[0].cat, 'Altri negozi')
+  assert.equal(L.usualOf({ usual: [{ name: 'Viti', cat: 'Ferramenta' }] })[0].cat, 'Acquisti vari')
   assert.equal(L.shopFold('Ferramenta'), 'altri'); assert.equal(L.shopFold('Altro'), 'negozio'); assert.equal(L.shopFold('Farmacia'), 'farmacia')
 })
 test('schede salute', () => {

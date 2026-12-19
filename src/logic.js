@@ -267,19 +267,19 @@ export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow
 }
 
 // ---- Spesa ----
-export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Salumi e formaggi', 'Carne e pesce', 'Freschi pronti', 'Dispensa', 'Sughi e conserve', 'Colazione e dolci', 'Snack e aperitivo', 'Surgelati', 'Bevande', 'Pulizia casa', 'Casa e cucina', 'Igiene', 'Bambini', 'Animali', 'Farmacia', 'Altri negozi', 'Altro']
-// Quello che non si trova al supermercato ha una tabella sola, senza tipi. I primi due nomi servono per le voci salvate in passato
-export const ELSEWHERE = ['Ferramenta', 'Ricambi auto', 'Altri negozi']
+export const CATS = ['Frutta e verdura', 'Pane e forno', 'Latte e uova', 'Salumi e formaggi', 'Carne e pesce', 'Freschi pronti', 'Dispensa', 'Sughi e conserve', 'Colazione e dolci', 'Snack e aperitivo', 'Surgelati', 'Bevande', 'Pulizia casa', 'Casa e cucina', 'Igiene', 'Bambini', 'Animali', 'Farmacia', 'Acquisti vari', 'Altro']
+// Quello che non si trova al supermercato ha una tabella sola, senza tipi. I primi tre nomi servono per le voci salvate in passato
+export const ELSEWHERE = ['Ferramenta', 'Ricambi auto', 'Altri negozi', 'Acquisti vari']
 export const shopFold = cat => cat === 'Farmacia' ? 'farmacia' : ELSEWHERE.includes(cat) ? 'altri' : 'negozio'
 const SHOP_WORDS = [
   ['Farmacia', /acqua ossigenata|soluzione fisiologica|garz[ae] steril/i],
-  ['Altri negozi', /olio (del |per il )?motore|tergicrist|antigelo|liquido (lavavetri|(dei )?freni|radiatore)|candel[ae] (dell.)?auto|batteria (dell.)?auto|pastiglie (dei )?freni|adblue|pneumatic|gomme (auto|invernali|estive)|filtro (dell.|del )?(olio|aria|abitacolo|gasolio)|catene (da )?neve|ricambi/i],
-  ['Altri negozi', /\bvit[ei]\b|chiod[oi]\b|tassell|bullon|trapan|martell|cacciavit|brugol|silicone|vernic|pittura|pennell|carta ?vetr|nastro isolante|lucchett|prolunga|serratur|cernier|guarnizion|rubinett|stucco|fascett|interruttor|ferrament/i],
+  ['Acquisti vari', /olio (del |per il )?motore|tergicrist|antigelo|liquido (lavavetri|(dei )?freni|radiatore)|candel[ae] (dell.)?auto|batteria (dell.)?auto|pastiglie (dei )?freni|adblue|pneumatic|gomme (auto|invernali|estive)|filtro (dell.|del )?(olio|aria|abitacolo|gasolio)|catene (da )?neve|ricambi/i],
+  ['Acquisti vari', /\bvit[ei]\b|chiod[oi]\b|tassell|bullon|trapan|martell|cacciavit|brugol|silicone|vernic|pittura|pennell|carta ?vetr|nastro isolante|lucchett|prolunga|serratur|cernier|guarnizion|rubinett|stucco|fascett|interruttor|ferrament/i],
 ]
 // Lista predefinita di partenza: ogni famiglia poi la cambia come vuole (si salva in family.usual)
 export const STAPLES = PRODOTTI.map(({ name, cat }) => ({ name, cat }))
 // Figurine: prima per nome del prodotto, altrimenti quella del reparto
-export const CAT_EMOJI = { 'Frutta e verdura': '🥬', 'Pane e forno': '🥖', 'Latte e uova': '🥛', 'Salumi e formaggi': '🧀', 'Carne e pesce': '🥩', 'Freschi pronti': '🥟', Dispensa: '🍝', 'Sughi e conserve': '🥫', 'Colazione e dolci': '🍪', 'Snack e aperitivo': '🥜', Surgelati: '🧊', Bevande: '🥤', 'Pulizia casa': '🧽', 'Casa e cucina': '💡', Igiene: '🧴', Bambini: '🍼', Animali: '🐶', Farmacia: '💊', 'Altri negozi': '🔩', Altro: '🛒' }
+export const CAT_EMOJI = { 'Frutta e verdura': '🥬', 'Pane e forno': '🥖', 'Latte e uova': '🥛', 'Salumi e formaggi': '🧀', 'Carne e pesce': '🥩', 'Freschi pronti': '🥟', Dispensa: '🍝', 'Sughi e conserve': '🥫', 'Colazione e dolci': '🍪', 'Snack e aperitivo': '🥜', Surgelati: '🧊', Bevande: '🥤', 'Pulizia casa': '🧽', 'Casa e cucina': '💡', Igiene: '🧴', Bambini: '🍼', Animali: '🐶', Farmacia: '💊', 'Acquisti vari': '🔩', Altro: '🛒' }
 const EMOJI = [
   [/\bvit[ei]\b|tassell|chiod|bullon/, '🔩'], [/silicone/, '🧴'], [/nastro/, '🩹'],  [/olio (del |per il )?motore/, '🛢️'], [/tergicrist|liquido lavavetri/, '🚗'], [/martell/, '🔨'], [/trapan|cacciavit|brugol/, '🪛'], [/vernic|pittura|pennell/, '🖌️'], [/lucchett|serratur/, '🔒'], [/chiave/, '🔑'],
   [/surgelat/, '🧊'], [/bastoncin/, '🐟'], [/gelat/, '🍦'], [/\bmel[ae]\b/, '🍎'], [/banan/, '🍌'], [/aranc|mandarin|clementin/, '🍊'], [/limon/, '🍋'], [/insalata|lattuga|rucola|spinac/, '🥬'], [/pomodor|passata|pelati/, '🍅'], [/zucchin|cetriol/, '🥒'], [/carot/, '🥕'], [/patat/, '🥔'], [/cipoll/, '🧅'], [/\baglio/, '🧄'],
@@ -297,7 +297,7 @@ const flat = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 export const found = (name, q) => flat(name).includes(flat(q.trim()))
 export const byStart = q => (a, b) => flat(b.name).startsWith(flat(q.trim())) - flat(a.name).startsWith(flat(q.trim()))
 export const missingOf = (list, all = STAPLES) => all.filter(x => !list.some(y => sameItem(x.name, y.name)))
-export const usualOf = family => family?.usual?.map(x => ELSEWHERE.includes(x.cat) ? { ...x, cat: 'Altri negozi' } : x) || STAPLES
+export const usualOf = family => family?.usual?.map(x => ELSEWHERE.includes(x.cat) ? { ...x, cat: 'Acquisti vari' } : x) || STAPLES
 const WORDS = [
   ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio ghiacciol sofficini'],
   ['Animali', 'croccantini crocchette lettiera antiparassit mangime'],
