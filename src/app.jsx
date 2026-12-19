@@ -590,7 +590,7 @@ function Spesa({ c }) {
   const tick = i => patch(i, { status: i.status === 'manca' ? 'carrello' : 'manca', at: Date.now(), ...(i.status === 'manca' ? { took: uid } : {}) })
   const Row = i => <li key={i.id} class={(i.status === 'carrello' ? 'in' : '') + (i.cat === 'Farmacia' ? ' ph' : '')}>
     <button class="tick" role="checkbox" aria-checked={i.status === 'carrello'} aria-label={`${i.name} nel carrello`} onClick={() => tick(i)}><Icon n="check" /></button>
-    <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : <><span>{i.cat === 'Farmacia' ? `Aggiunto da ${c.by(i.by)}` : i.cat}</span>{i.note && <span class="nt">{i.note}</span>}</>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
+    <button class="main" onClick={() => c.can.edit ? c.open('item', i.id) : tick(i)}><span class="tx"><strong>{i.name}</strong>{i.status === 'carrello' ? <span>Preso da {c.by(i.took || i.by)}</span> : <><span>{i.cat === 'Farmacia' || L.ELSEWHERE.includes(i.cat) ? `Aggiunto da ${c.by(i.by)}` : i.cat}</span>{i.note && <span class="nt">{i.note}</span>}</>}</span>{i.qty && <b>{i.qty}</b>}</button></li>
   return <>
     <Head c={c} k="spesa" title="Lista della spesa" sub={!total ? 'Lista vuota' : `${!fresh ? 'Nel carrello' : fresh.by === uid ? 'Stai facendo la spesa:' : `${c.name(fresh.by)} fa la spesa:`} ${cart.length} di ${total}`}>
       {total > 0 && <div class="bar"><i style={{ width: `${cart.length / total * 100}%` }} /></div>}
@@ -602,7 +602,7 @@ function Spesa({ c }) {
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <ListaBtn c={c} k="spesa" figs={['🍎', '🥖', '🥛', '🧀']} />}
     {SHOPS.map(([k, icon, title, vuoto]) => {
-      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = k === 'altri' && c.can.edit
+      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = k === 'altri' && c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
         {todo.length > 0 ? <ul class="shopl">{todo.map(Row)}</ul> : <p class="calm">{got.length ? 'Preso tutto.' : vuoto}</p>}
         {add && <button class="btn wide" onClick={() => c.open('other')}><Icon n="plus" s={18} />Aggiungi qui</button>}
@@ -684,20 +684,21 @@ function CloseSheet({ c, data }) {
     <button class="btn prim wide">Salva e chiudi</button>
     <button type="button" class="btn wide" onClick={() => finish(true)}>Chiudi senza totale</button></form></Sheet>
 }
-// Cose da prendere fuori dal supermercato: si sceglie il tipo di negozio
+// Ferramenta, ricambi e simili si vedono tutti come "Altri negozi": il tipo resta solo dentro, per dare il nome allo scontrino
+const reparto = cat => L.ELSEWHERE.includes(cat) ? 'Altri negozi' : cat, REPARTI = L.CATS.filter(x => reparto(x) === x)
+// Cose da prendere fuori dal supermercato
 function OtherSheet({ c }) {
   const [v, set] = useKeep(c.slot + '.altri', { name: '', qty: '', note: '', cat: '' }), [err, setErr] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }
-  const guess = L.guessCat(v.name), cat = v.cat || (L.ELSEWHERE.includes(guess) ? guess : 'Ferramenta')
+  const guess = L.guessCat(v.name), cat = L.ELSEWHERE.includes(guess) ? guess : 'Altri negozi'
   const save = e => {
     e.preventDefault(); const name = v.name.trim().replace(/^./, x => x.toUpperCase()); if (!name) return setErr('Scrivi che cosa serve.')
     const old = c.s.shopping.find(i => L.sameItem(i.name, name)), id = old?.id || newId()
     if (old && old.status !== 'dispensa') return setErr('È già nella lista della spesa.')
     setFold('altri', true); c.close()
-    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now() } }], `${name}: in lista, ${cat.toLowerCase()}`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now() } }], `${name}: in lista, altri negozi`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
   }
   return <Sheet title="Altri negozi" onClose={c.close}><form onSubmit={save} noValidate>
     <Field label="Cosa serve" error={err}>{f => <input id={f} placeholder="Viti, tergicristalli" value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
-    <fieldset><legend>Dove</legend><Chips label="Dove" value={cat} onChange={cat => up({ cat })} options={L.ELSEWHERE.map(k => [k, k === 'Altri negozi' ? 'Altro negozio' : k])} /></fieldset>
     <div class="two"><Field label="Quantità">{f => <input id={f} placeholder="Facoltativo" value={v.qty} maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field><Field label="Nota">{f => <input id={f} placeholder="Misura, modello" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field></div>
     <button class="btn prim wide">Aggiungi alla lista</button></form></Sheet>
 }
@@ -712,7 +713,7 @@ function NewItem({ c }) {
   }
   return <Sheet title="Nuovo prodotto" onClose={c.close}><form onSubmit={save} noValidate>
     <div class="two"><Field label="Prodotto" error={err}>{f => <input id={f} data-focus value={v.name} placeholder="Pane, mele" maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field><Field label="Quantità">{f => <input id={f} value={v.qty} placeholder="2, 500 g" maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field></div>
-    <Field label="Reparto">{f => <select id={f} value={cat} onChange={e => up({ cat: e.target.value })}>{L.CATS.map(x => <option key={x}>{x}</option>)}</select>}</Field>
+    <Field label="Reparto">{f => <select id={f} value={reparto(cat)} onChange={e => up({ cat: e.target.value })}>{REPARTI.map(x => <option key={x}>{x}</option>)}</select>}</Field>
     <Field label="Nota">{f => <input id={f} value={v.note} placeholder="Marca, formato, alternativa" maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <button class="btn prim wide">Aggiungi alla spesa</button></form></Sheet>
 }
@@ -723,7 +724,7 @@ function ItemSheet({ c, data: id }) {
   const save = e => { e.preventDefault(); if (!v.name.trim()) return; c.write([{ op: 'patch', col: 'shopping', id, data: { name: v.name.trim(), qty: v.qty.trim(), cat: v.cat, note: v.note.trim() } }], 'Prodotto aggiornato'); c.close() }
   return <Sheet title="Modifica prodotto" onClose={c.close}><form onSubmit={save}>
     <div class="two"><Field label="Prodotto">{f => <input id={f} value={v.name} required maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field><Field label="Quantità">{f => <input id={f} value={v.qty} placeholder="2, 500 g" maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field></div>
-    <Field label="Reparto">{f => <select id={f} value={v.cat} onChange={e => up({ cat: e.target.value })}>{L.CATS.map(x => <option key={x}>{x}</option>)}</select>}</Field>
+    <Field label="Reparto">{f => <select id={f} value={reparto(v.cat)} onChange={e => up({ cat: e.target.value })}>{REPARTI.map(x => <option key={x}>{x}</option>)}</select>}</Field>
     <Field label="Nota">{f => <input id={f} value={v.note} placeholder="Marca, formato, alternativa" maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <p class="hint">Aggiunto da {c.by(i.by)}</p>
     <button class="btn prim wide">Salva modifiche</button>
