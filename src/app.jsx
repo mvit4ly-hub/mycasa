@@ -12,8 +12,8 @@ import { Salute, SaluteSheet, EditSalute } from './salute.jsx'
 import { HomeNote, Note, NoteSheet, EditNote } from './note.jsx'
 import { Carte, CardSheet, EditCard } from './carte.jsx'
 import { Cruscotto } from './cruscotto.jsx'
-import { PiuComprati } from './carrello.jsx'
-import { PiuUsati } from './armadietto.jsx'
+import { PiuComprati } from './piucomprati.jsx'
+import { PiuUsati } from './piuusati.jsx'
 import { Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
 
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
