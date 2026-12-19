@@ -71,15 +71,47 @@ function Settimana({ c }) {
 }
 
 // ---------- Le spese ----------
+// Il quartiere dei mesi: ogni palazzo è alto quanto si è speso, tetto compreso. Quello di questo mese è in costruzione, il filo con gli uccellini è il limite
+const TERRA = 158, ALTO = 112, CASE = [['#f08a5d', '#b8512a', '#c4532f'], ['#4fb3a5', '#23756a', '#2c6f7d'], ['#f2b84b', '#b97a12', '#a85a2a'], ['#7d92ea', '#4456b0', '#39458f'], ['#e3809d', '#a8435f', '#8f3552'], ['#8bbf6a', '#4f8234', '#7a5230']]
+function Palazzo({ x, h, n, on, luce, d }) {
+  const [a, b, c] = CASE[n % 6], w = 36, tipo = n % 3, tetto = h < 16 ? Math.min(h, 7) : tipo === 1 ? 5 : 11, corpo = h - tetto, top = TERRA - corpo, piani = Math.max(0, Math.floor((corpo - 15) / 13)), m = x + w / 2
+  return <g class={'pz' + (on ? ' on' : '')} style={{ transformOrigin: `${m}px ${TERRA}px`, animationDelay: d + 's' }}>
+    {tipo === 1 || h < 16 ? <><path d={`M${x - 2} ${top - tetto}h${w + 4}v${tetto}h-${w + 4}z`} fill={c} /></> : tipo === 0 ? <path d={`M${x - 3} ${top}L${m} ${top - tetto}L${x + w + 3} ${top}z`} fill={c} /> : <path d={`M${x} ${top}a${w / 2} ${tetto} 0 0 1 ${w} 0z`} fill={c} />}
+    {corpo > 0 && <><rect x={x} y={top} width={w} height={corpo} fill={a} /><rect x={x + w - 9} y={top} width="9" height={corpo} fill={b} opacity=".35" /><rect x={x} y={top} width={w} height="2.5" fill="#000" opacity=".13" /></>}
+    {[...Array(piani)].map((_, r) => [0, 1, 2].map(k => { const acceso = on || (luce && (r * 5 + k * 3 + n) % 4 !== 0)
+      return <rect key={r + '-' + k + on} class={acceso ? 'pz-f' : ''} style={on ? { animationDelay: d + .35 + ((r * 3 + k) % 7) * .05 + 's' } : undefined} x={x + 5 + k * 10} y={top + 6 + r * 13} width="6" height="7.5" rx="1" fill={acceso ? '#ffe27a' : '#fff'} opacity={acceso ? 1 : .42} /> }))}
+    {corpo >= 13 && <><path d={`M${m - 4.5} ${TERRA}v-7.500a4.500 4.500 0 0 1 9 0v7.500z`} fill={c} /><circle cx={m + 2} cy={TERRA - 4} r=".9" fill="#ffe27a" /></>}
+  </g>
+}
+// La gru sta accanto all'ultimo palazzo, perché il mese non è finito
+const Gru = ({ h }) => { const y = TERRA - Math.max(h, 24) - 20
+  return <g class="gru"><path d={`M311 ${TERRA}V${y}`} stroke="#e39a00" stroke-width="3.4" /><path d={`M311 ${TERRA}V${y}`} stroke="#fff" stroke-width="3.4" stroke-dasharray="3 5" opacity=".45" /><path d={`M318 ${y}H262M311 ${y - 8}L270 ${y}M311 ${y - 8}L317 ${y}M311 ${y}v-8`} stroke="#e39a00" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><rect x="314" y={y} width="6" height="6" fill="#6b7389" />
+    <g class="gru-g" style={{ transformOrigin: `276px ${y}px` }}><path d={`M276 ${y}v8`} stroke="#5b6479" stroke-width="1.2" /><rect x="271" y={y + 8} width="10" height="5" rx="1" fill="#c4532f" /></g></g> }
+const Uccellino = ({ x, y, k, d, via }) => <g class={'uc' + (via ? ' via' : '')} style={{ animationDelay: d + 's' }}><path d={`M${x - 6} ${y - 5}l-5-1.500 4.500-2z`} fill={k} /><ellipse cx={x} cy={y - 5} rx="6" ry="4.600" fill={k} /><circle cx={x + 4.500} cy={y - 9} r="3.200" fill={k} /><path d={`M${x + 7.200} ${y - 9.500}l3.400 1-3.400 1z`} fill="#f5a800" /><circle cx={x + 5.300} cy={y - 9.600} r=".8" fill="#141a33" /><ellipse cx={x - 1} cy={y - 5} rx="3" ry="2" fill="#fff" opacity=".4" /></g>
+function Quartiere({ l, sel, lim, top, night }) {
+  const alt = n => n / top * ALTO, fy = lim && TERRA - alt(lim.limit), via = lim?.left < 0, px = i => 14 + i * 49
+  return <svg class={'quart'} viewBox="0 0 320 184" aria-hidden="true">
+    <defs><clipPath id="q-c"><rect width="320" height="164" rx="18" /></clipPath><linearGradient id="q-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color={night ? '#25306f' : '#a9d4ff'} /><stop offset="1" stop-color={night ? '#5a62a8' : '#eef7ff'} /></linearGradient></defs>
+    <g clip-path="url(#q-c)"><rect width="320" height="164" fill="url(#q-g)" />
+      {night ? <>{[[30, 18], [88, 34], [140, 14], [196, 30], [236, 12], [60, 52], [168, 48]].map(([x, y], i) => <circle key={i} class="q-st" style={{ animationDelay: i * .4 + 's' }} cx={x} cy={y} r="1.300" fill="#fff" />)}<path d="M292 14a11 11 0 1 0 9 16 9.500 9.500 0 0 1-9-16z" fill="#ffe9a3" /></> : <circle class="q-sole" cx="34" cy="28" r="12" fill="#ffd23a" />}
+      <g class="q-nu" fill="#fff" opacity={night ? .22 : .9}><path d="M20 46a7 7 0 0 1 1-14 11 11 0 0 1 21 2 6 6 0 0 1 1 12z" /></g><g class="q-nu b" fill="#fff" opacity={night ? .16 : .75}><path d="M20 30a6 6 0 0 1 1-12 9 9 0 0 1 17 2 5 5 0 0 1 1 10z" /></g>
+      <path d="M0 140C40 122 78 134 120 128S220 118 260 130 310 124 320 126V164H0z" fill={night ? '#39428a' : '#bfe0c4'} /><path d={`M0 ${TERRA - 3}h320v10H0z`} fill={night ? '#2f5a55' : '#7fbf7a'} /></g>
+    {l.map((x, i) => x.total > 0 ? <Palazzo key={x.key} x={px(i)} h={Math.max(6, alt(x.total))} n={+x.key.slice(5) - 1} on={sel === x} luce={night} d={.15 + i * .1} /> : <g key={x.key} class="pz" style={{ transformOrigin: `${px(i) + 18}px ${TERRA}px`, animationDelay: .15 + i * .1 + 's' }}><path d={`M${px(i) + 18} ${TERRA}v-9`} stroke="#8a6a4c" stroke-width="2.400" /><circle cx={px(i) + 18} cy={TERRA - 13} r="7" fill="#57a05a" /></g>)}
+    <Gru h={alt(l[l.length - 1].total)} />
+    {lim && <g class="filo"><path d={`M3 ${TERRA}V${fy - 4}M317.500 ${TERRA}V${fy - 4}`} stroke="#8a5d3a" stroke-width="3" stroke-linecap="round" /><path d={`M3 ${fy}H317`} stroke={via ? '#e0392b' : night ? '#fff' : '#2b3358'} stroke-width="1.600" />
+      <g clip-path="url(#q-c)"><Uccellino x={110} y={fy} k="#3458e0" d={0} via={via} /><Uccellino x={136} y={fy} k="#e2574c" d={.9} via={via} /><Uccellino x={206} y={fy} k="#2f9d63" d={1.700} via={via} /></g></g>}
+    <path d="M0 161.500H320" stroke={night ? '#2c3460' : '#a8946c'} stroke-width="5" stroke-linecap="round" />
+    <g class="q-auto"><path d="M2 158c0-3 2-4 5-4l4-5c1-1 2-1.500 3-1.500h7c1.500 0 2.500.5 3.500 1.500l4 5c3 0 4.500 1.500 4.500 4v2H2z" fill="#ffc933" /><path d="M9.500 154l3-4h3.500v4zM17.500 154v-4h3.500l3.500 4z" fill="#2b3358" opacity=".75" /><circle cx="9" cy="160" r="2.800" fill="#1d2238" /><circle cx="25" cy="160" r="2.800" fill="#1d2238" /></g>
+  </svg>
+}
 function Spese({ c }) {
-  const l = L.lastMonths(c.s, c.today), now = l[l.length - 1], [k, setK] = useState(''), sel = l.find(x => x.key === k) || now, lim = L.limitInfo(c.s, now.key), top = Math.max(...l.map(x => x.total), lim?.limit || 0, 1)
-  const mese = (key, o = 'long') => L.fmtDate(key + '-01', { month: o }).replace('.', ''), a = mese(sel.key), tondo = n => L.euro(n).replace(/,00/, '')
-  const left = lim && lim.limit - sel.total
+  const l = L.lastMonths(c.s, c.today), now = l[l.length - 1], [k, setK] = useState(''), sel = l.find(x => x.key === k) || now, lim = L.limitInfo(c.s, now.key), top = Math.max(...l.map(x => x.total), lim?.limit || 0, 1), h = +c.hm.slice(0, 2)
+  const mese = (key, o = 'long') => L.fmtDate(key + '-01', { month: o }).replace('.', ''), a = mese(sel.key), left = lim && lim.limit - sel.total
   return <section class="tint az cr cr-spese"><h2><Icon n="wallet" />Le spese<button class="vai" aria-label="Apri i costi" onClick={() => c.go('scadenze')}><Icon n="next" s={20} /></button></h2>
     <div class="sp-top"><strong><Conta n={sel.total} show={L.euro} /></strong><span>{/^[ao]/.test(a) ? 'ad' : 'a'} {a}</span></div>
-    {lim && <p class={'sp-lim' + (left < 0 ? ' over' : '')}><Icon n={left < 0 ? 'bell' : 'target'} s={17} />{left < 0 ? `${L.euro(-left)} oltre il limite` : `${sel === now ? 'Restano' : 'Avanzati'} ${L.euro(left)}`}</p>}
-    {!l.some(x => x.total) ? <p class="calm">Quando segnate le spese, qui vedete come vanno i mesi.</p> : <div class="sp-gr">{lim && <i class="sp-linea" style={{ bottom: `calc(24px + (100% - 24px) * ${lim.limit / top * .86})` }}><span>Limite {tondo(lim.limit)}</span></i>}
-      {l.map((x, i) => <button key={x.key} aria-pressed={sel === x} aria-label={`${mese(x.key)}: ${L.euro(x.total)}`} onClick={() => setK(x.key)}><i style={{ height: Math.max(x.total ? 3 : 1, x.total / top * 86) + '%', animationDelay: .2 + i * .08 + 's' }} class={lim && x.total > lim.limit ? 'over' : ''} /><span>{mese(x.key, 'short')}</span></button>)}</div>}
+    {lim && <p class={'sp-lim' + (left < 0 ? ' rosso' : '')}><Icon n={left < 0 ? 'bell' : 'target'} s={17} /><span>{left < 0 ? `${L.euro(-left)} oltre il limite` : `${sel === now ? 'Restano' : 'Avanzati'} ${L.euro(left)}`}<small>, limite {L.euro(lim.limit).replace(/,00/, '')}</small></span></p>}
+    {!l.some(x => x.total) ? <p class="calm">Quando segnate le spese, qui ogni mese diventa un palazzo: più è alto, più avete speso.</p> : <div class="sp-gr"><Quartiere l={l} sel={sel} lim={lim} top={top} night={h < 6 || h >= 19} />
+      <div class="sp-mesi">{l.map(x => <button key={x.key} aria-pressed={sel === x} aria-label={`${mese(x.key)}: ${L.euro(x.total)}`} onClick={() => setK(x.key)}><span>{mese(x.key, 'short')}</span></button>)}</div></div>}
   </section>
 }
 export const Cruscotto = ({ c }) => <><Giornata c={c} /><Settimana c={c} /><Spese c={c} /></>
