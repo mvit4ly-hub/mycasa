@@ -609,7 +609,7 @@ function Spesa({ c }) {
 const LISTE = {
   spesa: { title: 'Lista prodotti', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: L.CATS, guess: L.guessCat, pic: L.emojiOf, catPic: L.CAT_EMOJI, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.', done: 'alla spesa' },
   medicine: { title: 'Lista medicine', uno: 'medicina', tanti: 'medicine', reparto: 'Tabella', key: 'usualMeds', of: L.usualMedsOf, cats: L.MED_CATS, guess: L.guessMedCat, pic: L.medEmoji, catPic: { ...L.MED_EMOJI, 'In uso': '🏠' }, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria.', done: 'nella spesa, in Farmacia' },
-  costi: { title: 'Lista costi', btn: 'Aggiungi costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pic: L.costEmoji, catPic: L.COST_EMOJI, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso.' },
+  costi: { title: 'Lista costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pic: L.costEmoji, catPic: L.COST_EMOJI, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso.' },
 }
 // Lista prodotti e Lista medicine: niente scritte, solo figurine che scorrono e saltellano. La fila è ripetuta due volte per non avere interruzioni
 const FILE = {
@@ -617,7 +617,7 @@ const FILE = {
   medicine: ['💊', '🩹', '🌡️', '🍊', '🧴', '🍯', '💧', '🦷', '🍵', '💉', '🌼', '🩺', '😷', '🍬', '👓', '🌙'],
   costi: ['🏠', '🩺', '🚗', '🎁', '💡', '🍕', '🎒', '🐶', '💇', '✈️', '🛒', '🔧', '🎂', '⛽', '👟', '🍿'],
 }
-const FilaBtn = ({ c, k, data }) => <div class="usual"><button class="fila" aria-label={LISTE[k].btn || LISTE[k].title} onClick={() => c.open('usual', data || k)}><span class="fi-v" aria-hidden="true"><span class="fi-n">{[...FILE[k], ...FILE[k]].map((x, i) => <i key={i} style={{ animationDelay: -(i * 7 % 16) * .23 + 's' }}>{x}</i>)}</span></span><Icon n="next" s={20} /></button></div>
+const FilaBtn = ({ c, k, data }) => <div class="usual"><button class="fila" aria-label={`Lista predefinita: ${LISTE[k].tanti}`} onClick={() => c.open('usual', data || k)}><span class="fi-c"><span class="fi-t">Lista predefinita</span><span class="fi-v" aria-hidden="true"><span class="fi-n">{[...FILE[k], ...FILE[k]].map((x, i) => <i key={i} style={{ animationDelay: -(i * 7 % 16) * .23 + 's' }}>{x}</i>)}</span></span></span><Icon n="next" s={20} /></button></div>
 function UsualSheet({ c, data }) {
   const { k: kind, ...when } = data?.k ? data : { k: data || 'spesa' }
   const K = LISTE[kind], med = kind === 'medicine', costi = kind === 'costi', primo = costi ? 'Si ripetono' : 'In uso', list = K.of(c.s.family).filter(x => c.can.edit || x.cat !== L.BILLS), [sel, setSel] = useKeep(c.slot + '.scelti.' + kind, []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
