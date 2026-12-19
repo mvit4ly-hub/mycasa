@@ -21,7 +21,8 @@ export const Ti = ({ n }) => <span class={'ti i-' + n}><Icon n={n} /></span>
 const TINT = ['#ffd62e', '#ffb3a1', '#9fe0bf', '#a9c1ff', '#d3c2ff', '#ffc36b']
 export const Avatar = ({ m }) => <span class="av" title={m?.name} style={{ '--h': TINT[[...(m?.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % TINT.length] }}>{(m?.name || '?').slice(0, 1).toUpperCase()}</span>
 
-export function Sheet({ title, onClose, children, foot }) {
+// `testa`: al posto del titolo, che resta solo per chi usa la lettura dello schermo
+export function Sheet({ title, testa, onClose, children, foot }) {
   const ref = useRef(), prev = useRef(document.activeElement)
   useEffect(() => {
     const el = ref.current, f = el.querySelector('[data-focus]')
@@ -38,7 +39,7 @@ export function Sheet({ title, onClose, children, foot }) {
   }
   return <div class="veil" onClick={e => e.target === e.currentTarget && onClose()}>
     <div class="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref} onKeyDown={key}>
-      <header><h2>{title}</h2><button class="ico" aria-label="Chiudi" onClick={onClose}><Icon n="x" /></button></header>
+      <header class={testa ? 'senza' : undefined}>{testa || <h2>{title}</h2>}<button class="ico" aria-label="Chiudi" onClick={onClose}><Icon n="x" /></button></header>
       <div class="body">{children}</div>
       {foot && <footer>{foot}</footer>}
     </div>
