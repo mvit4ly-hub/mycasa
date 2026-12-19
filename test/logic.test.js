@@ -301,3 +301,17 @@ test('categoria automatica delle spese', () => {
 test('tipo di impegno dal titolo', () => {
   for (const [n, k] of [['Compleanno di Sara', 'compleanno'], ['Festa di compleanno di Leo', 'impegno'], ['Dentista', 'visita'], ['Visita cardiologo', 'visita'], ['Visita ai nonni', 'impegno'], ['Colloqui', 'scuola'], ['Partita di Luca', 'sport'], ['Weekend al mare', 'viaggio'], ['Cena dai nonni', 'impegno'], ['', 'impegno']]) assert.equal(L.guessEvent(n), k, n)
 })
+
+test('prima pagina: la giornata, la settimana e i mesi', () => {
+  const t = '2026-12-19', s = { ...L.blank(), family: { limit: 100 }, members: [{ id: 'u', name: 'Anna' }, { id: 'v', name: 'Bea' }],
+    deadlines: [{ id: 'd', type: 'gas', title: 'Gas', due: '2026-12-18', amount: 10, acks: {} }, { id: 'f', type: 'luce', title: 'Luce', due: '2026-12-24', amount: 5, remind: 1 }],
+    meds: [{ id: 'm', name: 'Pillola', who: 'Bea', times: ['08:00', '20:00'], days: [], from: '2026-12-01', to: '' }], medlog: [],
+    events: [{ id: 'e', kind: 'impegno', title: 'Cena', date: t, time: '19:30', to: '', repeat: '' }, { id: 'w', kind: 'viaggio', title: 'Viaggio', date: '2026-12-21', to: '2026-12-23', time: '', repeat: '' }],
+    chores: [{ id: 'c', name: 'Piante', every: 7, due: t, log: [] }] }
+  const b = L.dayBoard(s, 'u', t, '12:00')
+  assert.deepEqual(b.items.map(x => x.title + (x.time || '')), ['Gas', 'Pillola08:00', 'Cena19:30', 'Pillola20:00', 'Piante']); assert.deepEqual([b.done, b.total, b.items[0].ack, b.items[1].late], [0, 3, true, true])
+  const c = L.dayBoard({ ...s, medlog: [{ id: 'm_2026-12-19_0800', by: 'u' }] }, 'u', t, '21:00'); assert.equal(c.done, 1); assert.equal(c.items.at(-1).done, true); assert.equal(c.items.find(x => x.k === 'evento').past, true)
+  assert.deepEqual(L.weekBoard(s, t).map(x => x.items.length), [2, 0, 1, 1, 1, 1, 0])
+  assert.deepEqual(L.lastMonths(s, '2027-02-10').map(x => x.key), ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02'])
+  assert.equal(L.dayPart('06:00'), 0); assert.equal(L.dayPart('15:00'), .5); assert.equal(L.dayPart('02:00'), 0)
+})

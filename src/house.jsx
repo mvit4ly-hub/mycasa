@@ -14,13 +14,6 @@ const Rows = ({ c, list }) => <ul class="rows">{list.map(x => <EventRow key={x.e
 
 const Soon = ({ c }) => { const on = k => L.agendaOf(c.s.events, L.addDays(c.today, k), L.addDays(c.today, k)).length, n = on(0), t = n ? 0 : on(1); return n + t > 0 ? <span>{n ? `${n} oggi` : `${t} domani`}</span> : null }
 
-export function HomeAgenda({ c }) {
-  const list = L.agendaOf(c.s.events, c.today, L.addDays(c.today, 6))
-  if (!list.length && !c.can.edit) return null
-  return <Fold class="tint vi" id="agenda-oggi" head={<><Icon n="cal" />Agenda<Soon c={c} /></>}>
-    {list.length ? <Rows c={c} list={list} /> : <p class="calm box">Niente in programma nei prossimi 7 giorni.</p>}
-    <div class="mb">{list.length > 0 && <button class="btn" onClick={() => c.go('agenda')}><Icon n="cal" s={18} />Vedi il mese</button>}{c.can.edit && <button class="btn" onClick={() => c.open('editEvent')}><Icon n="plus" s={18} />Aggiungi</button>}</div></Fold>
-}
 // Il mese con i pallini colorati; toccando un giorno si vedono i suoi impegni
 export function Agenda({ c }) {
   const { today } = c, [n, setN] = useState(0), [day, setDay] = useState(''), [y, m] = today.split('-').map(Number)
@@ -90,7 +83,7 @@ export function EditEvent({ c, data }) {
 }
 
 // ---------- Faccende ----------
-const toggleChore = (c, ch) => {
+export const toggleChore = (c, ch) => {
   const l = L.doneToday(ch, c.today)
   if (!l) return c.write(L.doChore(ch, c.s.members, c.uid, c.today), `${ch.name}: fatto`, L.backChore(ch))
   if (!c.can.edit && l.by !== c.uid) return c.say(`Segnata da ${c.by(l.by)}: può toglierla solo chi l’ha fatta o chi ha accesso completo.`)
@@ -101,13 +94,6 @@ const ChoreRow = ({ c, ch }) => {
   const l = L.doneToday(ch, c.today), turn = L.turnOf(ch, c.s.members), late = !l && ch.due && ch.due < c.today, m = c.s.members.find(x => x.id === (l ? l.by : turn))
   return <li class={l ? 'ok' : late ? 'late' : ''}><button class="tick" role="checkbox" aria-checked={!!l} aria-label={`${ch.name} fatta`} onClick={() => toggleChore(c, ch)}><Icon n="check" /></button>
     <button class="main" onClick={() => c.open('chore', ch.id)}><Ti n={L.choreIcon(ch.name)} /><span class="tx"><strong>{ch.name}</strong><span>{l ? `Fatta da ${c.by(l.by)}` : [L.choreWhen(ch, c.today), turn && who(c, turn)].filter(Boolean).join(', ')}</span></span>{m && <Avatar m={m} />}</button></li>
-}
-export function HomeFaccende({ c }) {
-  const list = L.choresToday(c.s.chores, c.today), done = list.filter(x => L.doneToday(x, c.today)).length
-  if (!c.s.chores.length && !c.can.edit) return null
-  return <Fold class="tint vi" id="faccende-oggi" head={<><Icon n="broom" />Faccende di oggi{list.length > 0 && <span>{done} di {list.length}</span>}</>}>
-    {list.length ? <ul class="rows fac">{list.map(x => <ChoreRow key={x.id} c={c} ch={x} />)}</ul> : <p class="calm box">{c.s.chores.length ? 'Per oggi niente da fare.' : 'Spazzatura, lavatrice, piante: l’app ricorda quando e a chi tocca.'}</p>}
-    <div class="mb">{c.s.chores.length ? <button class="btn" onClick={() => c.go('faccende')}><Icon n="list" s={18} />Vedi tutte</button> : <button class="btn" onClick={() => c.open('editChore')}><Icon n="plus" s={18} />Aggiungi faccenda</button>}</div></Fold>
 }
 export function Faccende({ c }) {
   const { today } = c, all = c.s.chores, now = L.choresToday(all, today), rest = all.filter(x => !now.includes(x)).sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || a.name.localeCompare(b.name)), left = now.filter(x => !L.doneToday(x, today)).length, week = L.choreWeek(all, today)

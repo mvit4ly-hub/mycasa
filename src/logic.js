@@ -5,6 +5,7 @@ import { COSTI } from './costi.js'
 import { agendaOf, evTitle, evAge, myEvents, planAgenda, choresFor, limitInfo, dayLabel } from './agenda.js'
 export * from './agenda.js'
 export * from './salute.js'
+export * from './giornata.js'
 
 // Elenchi salvati: aggiungendone uno qui, tutti gli archivi lo leggono
 export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores', 'cards', 'health', 'notes']

@@ -11,7 +11,8 @@ import * as L from './logic.js'
 import { Salute, SaluteSheet, EditSalute } from './salute.jsx'
 import { HomeNote, Note, NoteSheet, EditNote } from './note.jsx'
 import { Carte, CardSheet, EditCard } from './carte.jsx'
-import { HomeAgenda, HomeFaccende, Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
+import { Cruscotto } from './cruscotto.jsx'
+import { Agenda, Faccende, EventSheet, EditEvent, ChoreSheet, EditChore, LimitSheet, Limite } from './house.jsx'
 
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Medicine', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
@@ -74,14 +75,12 @@ function Oggi({ c }) {
   const { s, uid, today } = c
   const open = s.deadlines.filter(d => !d.done).sort((a, b) => a.due.localeCompare(b.due))
   const alerts = open.filter(d => L.needsAck(d, uid, today))
-  const seen = open.filter(d => !L.needsAck(d, uid, today) && L.daysBetween(today, d.due) <= 7)
   const doses = L.dosesFor(s.meds, s.medlog, today)
   const month = open.filter(d => L.daysBetween(today, d.due) <= 30), sum = month.reduce((t, d) => t + (d.amount || 0), 0)
   const miss = s.shopping.filter(i => i.status === 'manca').length
   const day = L.fmtDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
   const hour = +c.hm.slice(0, 2), next = open[0], taken = doses.filter(x => x.log).length
   const w = c.weather
-  const reg = s.things.length > 0 && <Fold class="tint az" id="registro-casa" head={<><Icon n="book" />Spese varie</>}><ul class="alerts">{[...s.things].sort((a, b) => a.name.localeCompare(b.name)).map(t => <ThingRow key={t.id} c={c} t={t} />)}</ul></Fold>
   const lows = s.meds.map(m => [m, L.stockInfo(m, s.medlog, today)]).filter(([, st]) => st?.isLow).sort((a, b) => a[1].days - b[1].days)
   const rainy = w && !w.down ? w.days.find(d => d.date === today)?.rain ?? 0 : 0
   const says = L.dogSays({ doses, alerts, overdue: open.filter(d => d.due < today), lows: lows.map(x => x[0]), things: s.things.filter(t => L.thingInfo(t, s.thinglog, today).soon), miss, rain: rainy, snow: w && !w.down && kindOf(w.code) === 'neve', hour, hm: c.hm, me: c.me.name,
@@ -99,27 +98,12 @@ function Oggi({ c }) {
       <button class="t-shop" onClick={() => c.go('spesa')}><ShopArt /><span class="tk"><Icon n="cart" s={20} />Spesa</span><strong>{miss}</strong><span class="cut">{miss ? names : 'Non manca niente'}</span></button>
       <button class="t-med" onClick={() => c.go('medicine')}><MedArt /><span class="tk"><Icon n="pill" s={20} />Medicine</span>{doses.length ? <><strong>{taken}<small> di {doses.length}</small></strong><span class="seg">{doses.map(x => <i key={x.id} class={x.log ? 'on' : ''} />)}</span></> : <><strong>0</strong><span>Oggi niente</span></>}</button>
     </div>
-    <Speso c={c} />
-    <Fold class="tint az" id="confermare" head={<><Icon n="bell" />Da confermare{alerts.length > 0 && <em>{alerts.length}</em>}</>}>
-      {alerts.length ? <ul class="alerts">{alerts.map(d => <li key={d.id} class={`s-${L.typeOf(d).g}${d.due < today ? ' late' : ''}`}>
-        <button class="main" onClick={() => c.open('deadline', d.id)}><Ti n={L.typeOf(d).icon} /><span class="tx"><strong>{d.title}</strong><span>{L.whenLabel(d.due, today)}{d.amount != null && <>, <b>{L.euro(d.amount)}</b></>}</span></span></button>
-        <button class="read-ok" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: Date.now() } }], 'Lettura confermata', [{ op: 'patch', col: 'deadlines', id: d.id, data: { ['acks.' + uid]: null } }])}><Icon n="check" s={18} />Ho letto</button>
-      </li>)}</ul> : <p class="calm box">Tutto letto. I prossimi avvisi compaiono qui.</p>}
-    </Fold>
-    <HomeAgenda c={c} /><HomeFaccende c={c} /><HomeNote c={c} />
-    {seen.length > 0 && <Fold class="tint az" id="arrivo" head={<><Icon n="cal" />In arrivo<span>{L.euro(seen.reduce((t, d) => t + (d.amount || 0), 0))}</span></>}><ul class="rows">{seen.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
-    {lows.length > 0 && <Fold class="tint ar" id="scorte" head={<><Icon n="box" />Scorte in esaurimento</>}><ul class="alerts lows">{lows.map(([m, st]) => <li key={m.id} class={'s-salute' + (st.days < 1 ? ' late' : '')}>
-      <button class="main" onClick={() => c.go('medicine')}><Ti n="box" /><span class="tx"><strong>{m.name}</strong><span>{st.text}</span></span></button>
-      {inList(c, m) ? <span class="inl"><Icon n="check" s={18} />In lista</span> : c.can.edit && <button class="read-ok" onClick={() => buyMed(c, m)}><Icon n="cart" s={18} />Alla spesa</button>}</li>)}</ul></Fold>}
-    <Fold class="tint ar" id="oggi-medicine" head={<><Icon n="pill" />Medicine di oggi{doses.length > 0 && <span>{taken} di {doses.length}</span>}</>}>
-      {doses.length ? <Doses c={c} doses={doses} /> : <p class="calm box">Nessuna medicina prevista per oggi.</p>}
-    </Fold>
-    {reg}
+    <Cruscotto c={c} /><HomeNote c={c} />
     </div>
   </>
 }
 
-const toggleDose = (c, x) => {
+export const toggleDose = (c, x) => {
   const take = L.takeOps(x.med, { id: x.id, day: c.today, time: x.time }, c.uid)
   if (!x.log) c.write(take, `${x.med.name}: presa`, L.untakeOps(x.med, { id: x.id, ...take[0].data }))
   else if (c.can.edit || x.log.by === c.uid) { const { id, ...data } = x.log; c.write(L.untakeOps(x.med, x.log), 'Segnata come non presa', [{ op: 'set', col: 'medlog', id, data }, ...(data.q && L.hasStock(x.med) ? [{ op: 'inc', col: 'meds', id: x.med.id, field: 'left', by: -data.q }] : [])]) }
@@ -312,10 +296,6 @@ function CarSheet({ c, data: id }) {
 }
 
 // ---------- Registro (bombola del gas…) ----------
-const ThingRow = ({ c, t }) => {
-  const x = L.thingInfo(t, c.s.thinglog, c.today)
-  return <li class={`reg s-${L.kindOfEntry(t) === 'extra' ? 'altro' : L.kindOfEntry(t)}${x.soon ? ' soon' : ''}`}><button class="main" onClick={() => c.open('thing', t.id)}><Ti n={L.kindOfEntry(t) === 'salute' ? L.entryIcon(t.name, 'salute') : t.icon || 'box'} /><span class="tx"><strong>{t.name}</strong><span>{x.when}</span>{x.guess && <span>{x.guess}</span>}{x.count > 0 && <span>{x.count === 1 ? '1 volta' : `${x.count} volte`} nel {c.today.slice(0, 4)}</span>}</span>{x.spent > 0 && <b>{L.euro(x.spent)}</b>}</button></li>
-}
 const EntryRow = ({ c, l }) => <li><button class="main" onClick={() => c.open('entry', { log: l.id })}><Ti n={L.entryIcon(l.name, l.cat)} />
   <span class="tx"><strong>{l.name}</strong><span>{L.fmtDate(l.date, l.date.startsWith(c.today.slice(0, 4)) ? undefined : { day: 'numeric', month: 'long', year: 'numeric' })}, {l.who ? `per ${l.who}` : `da ${c.by(l.by)}`}</span>{l.note && <span>{l.note}</span>}</span>{l.price != null && <b>{L.euro(l.price)}</b>}</button></li>
 // Spese mediche dell'anno divise per persona
@@ -456,14 +436,14 @@ function EditDeadline({ c, data }) {
 }
 
 // ---------- Medicine ----------
-function buyMed(c, m) {
+export function buyMed(c, m) {
   const { s } = c
   const old = s.shopping.find(i => L.sameItem(i.name, m.name))
   if (old?.status === 'manca' || old?.status === 'carrello') return c.say(`${m.name} è già nella lista della spesa.`)
   const id = old?.id || newId()
   c.write([{ op: 'set', col: 'shopping', id, data: { name: m.name, qty: '', cat: 'Farmacia', note: '', status: 'manca', by: c.uid, at: Date.now() } }], `${m.name}: nella spesa, in Farmacia`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
 }
-const inList = (c, m) => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, m.name))
+export const inList = (c, m) => c.s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, m.name))
 const daysText = m => !m.days?.length || m.days.length === 7 ? 'ogni giorno' : [1, 2, 3, 4, 5, 6, 0].filter(d => m.days.includes(d)).map(d => L.DAYS[d].toLowerCase()).join(', ')
 function Medicine({ c }) {
   const { s, today } = c, doses = L.dosesFor(s.meds, s.medlog, today), [q, setQ] = useKeep(c.slot + '.cerca', ''), f = q.trim().toLowerCase()

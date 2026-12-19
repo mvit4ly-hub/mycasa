@@ -14,7 +14,7 @@ const Foglio = ({ c, n }) => <button class="foglio" style={{ '--k': CARTA[n.colo
   {n.list ? <span class="voci">{L.noteItems(n).slice(0, 5).map(i => <span key={i.id} class={n.done?.[i.id] ? 'ok' : ''}><Icon n={n.done?.[i.id] ? 'check' : 'box0'} s={15} /><span>{i.text}</span></span>)}{n.items.length > 5 && <small>e {n.items.length === 6 ? 'un’altra' : `altre ${n.items.length - 5}`}</small>}</span> : <span class="testo">{n.text}</span>}</button>
 export function HomeNote({ c }) {
   const list = L.sortNotes(c.s.notes).filter(n => n.pin)
-  return list.length > 0 && <Fold class="tint vi" id="note-oggi" head={<><Icon n="note" />Note in evidenza<span>{list.length}</span></>}><div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div></Fold>
+  return list.length > 0 && <section class="tint vi cr"><h2><Icon n="note" />Note in evidenza</h2><div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div></section>
 }
 export function Note({ c }) {
   const list = L.sortNotes(c.s.notes)
