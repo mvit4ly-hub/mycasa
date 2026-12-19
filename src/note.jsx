@@ -5,7 +5,7 @@ import { Fold, setFold } from './fold.jsx'
 import { useKeep } from './hot.js'
 import { newId } from './app.jsx'
 import { Vista } from './cruscotto.jsx'
-import { Quaderno } from './scenette.jsx'
+import { Brutte } from './scenette.jsx'
 import * as L from './logic.js'
 
 const CARTA = { giallo: '#fbe66b', verde: '#b9e08f', azzurro: '#9fd3ec', rosa: '#f9b3c9', arancio: '#fbbf7d', viola: '#cbb8ec' }, KEYS = Object.keys(CARTA)
@@ -19,9 +19,6 @@ const Quando = ({ c, n }) => { if (!n.rem) return null
 // Il foglietto mostra la nota per intero; toccandolo si apre
 const Foglio = ({ c, n }) => <button class="foglio" style={{ '--k': CARTA[n.color] || CARTA.giallo }} onClick={() => c.open('note', n.id)}>{n.pin && <i class="puntina" aria-label="In evidenza" role="img" />}{n.title && <strong>{n.title}</strong>}
   {n.list ? <span class="voci">{L.noteItems(n).map(i => <span key={i.id} class={n.done?.[i.id] ? 'ok' : ''}><Icon n={n.done?.[i.id] ? 'check' : 'box0'} s={15} /><span>{i.text}</span></span>)}</span> : <span class="testo">{n.text}</span>}<Quando c={c} n={n} /></button>
-// Quello che Otto scrive sul quaderno
-const VUOTO = ['Cose da ricordare', 'Misure e regali', 'Idee per casa', 'Numeri utili'].map((t, i) => ({ t, k: CARTA[KEYS[i]] }))
-const righe = (list, today) => list.map(n => ({ t: L.noteName(n), k: CARTA[n.color] || CARTA.giallo, ok: n.list ? n.items.length > 0 && !open(n) : !!n.rem && L.notesFor([n], n.rem.once ? n.rem.from : today).some(x => x.log) }))
 export function HomeNote({ c }) {
   const list = L.sortNotes(c.s.notes).filter(n => n.pin)
   return list.length > 0 && <section class="tint vi cr"><h2><Icon n="note" />Note in evidenza</h2><div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div></section>
@@ -30,7 +27,7 @@ export function Note({ c }) {
   const list = L.sortNotes(c.s.notes)
   if (!list.length && !c.can.edit) return null
   return <Fold class="tint" id="note" head={<><Icon n="note" />Blocco note{list.length > 0 && <span>{list.length}</span>}</>}>
-    <Vista alto="320/172"><Quaderno l={list.length ? righe(list, c.today) : VUOTO} /></Vista>
+    <Vista alto="320/172"><Brutte /></Vista>
     {list.length ? <div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div> : <p class="calm">Cose da ricordare, misure, idee regalo: le legge tutta la famiglia.</p>}
     {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editNote')}><Icon n="plus" s={18} />Aggiungi nota</button></div>}</Fold>
 }
