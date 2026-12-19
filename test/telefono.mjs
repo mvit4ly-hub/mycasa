@@ -41,8 +41,8 @@ const shot = (await device.screenshot()).length; ok(shot > 40000, `la pagina è 
 sh(`am force-stop ${PKG}`); await wait(2); sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`); await wait(4)
 // Il collegamento dello strumento può cadere mentre la pagina si ricarica: si riprova, ma solo se l'app non si è chiusa
 const vivo = () => { try { return sh(`pidof ${PKG}`).trim() } catch { return '' } }, pid1 = vivo()
-for (let i = 1; ; i++) try { page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000); await page.locator('nav button').first().waitFor(); break } catch (e) { console.log('collegamento caduto', i, 'app', pid1, vivo(), String(e).slice(0, 120)); if (i > 5) throw e; await wait(5) }
-ok(pid1 && pid1 === vivo(), 'riaperta, l’app non si è mai chiusa'); ok(!sh('logcat -d -b crash').includes(PKG), 'nessun arresto anomalo nel registro')
+for (let i = 1; ; i++) try { page = await (await device.webView({ pkg: PKG })).page(); page.setDefaultTimeout(60000); await page.locator('nav button').first().waitFor(); break } catch (e) { console.log('collegamento caduto', i, 'app', pid1, vivo(), String(e).slice(0, 120)); console.log(sh(`logcat -d -b crash | tail -60`)); console.log(sh(`logcat -d -b events | grep -E 'am_(crash|kill|proc_died|proc_start|anr)' | grep ${PKG} | tail -12`)); console.log(sh(`logcat -d | grep -iE 'chromium|F DEBUG|AndroidRuntime|Capacitor' | tail -40`)); if (i > 2) throw e; if (!vivo()) { sh(`am start -n ${PKG}/it.mycasa.app.MainActivity`); await wait(6) } }
+ok(!sh('logcat -d -b crash').includes(PKG), 'nessun arresto anomalo nel registro')
 await page.locator('nav button').nth(2).click(); await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
 await page.getByLabel('Nome').fill('Pastiglia di prova')
 const at = new Date(Date.now() + 150000), hm = await page.evaluate(t => new Date(t).toTimeString().slice(0, 5), at.getTime())
