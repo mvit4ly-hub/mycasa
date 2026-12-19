@@ -475,6 +475,7 @@ function Medicine({ c }) {
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
           <div class="mh"><span class="tx"><strong>{m.name}</strong><span>{[m.who, m.dose].filter(Boolean).join(', ')}</span></span>{c.can.edit && <button class="ico" aria-label={`Modifica ${m.name}`} onClick={() => c.open('editMed', m)}><Icon n="edit" /></button>}</div>
           <p>{m.paused ? 'In pausa. ' : ended ? `Terminata il ${L.fmtDate(m.to)}. ` : ''}Alle {m.times.join(' e ')}, {daysText(m)}{m.to && !ended ? `, fino al ${L.fmtDate(m.to)}` : ''}.{m.note ? ` ${m.note}.` : ''}</p>
+          {doses.some(x => x.med.id === m.id) && <div class="prese">{doses.filter(x => x.med.id === m.id).map(x => <button key={x.id} aria-pressed={!!x.log} class={!x.log && x.time < c.hm ? 'tardi' : ''} aria-label={`${m.name} delle ${x.time}: ${x.log ? 'presa' : 'segna come presa'}`} onClick={() => toggleDose(c, x)}><i><Icon n="check" s={17} /></i><span>{x.log ? 'Già presa' : 'Presa'}<small>ore {x.time}</small></span></button>)}</div>}
           <div class="mw"><ol aria-label="Ultimi 7 giorni">{week.map(d => {
             const x = L.dosesFor([m], s.medlog, d), k = x.filter(y => y.log).length
             return <li key={d} aria-label={`${L.fmtDate(d)}: ${x.length ? `${k} su ${x.length}` : 'non prevista'}`}><i style={{ '--p': x.length ? k / x.length : 0 }} class={x.length ? '' : 'no'} /><span>{L.DAYS[L.toDate(d).getDay()][0]}</span></li>

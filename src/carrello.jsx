@@ -7,8 +7,8 @@ import { Corsa, Seduto } from './otto.jsx'
 import { setFold } from './fold.jsx'
 import * as L from './logic.js'
 
-// Posti nel carrello, dal più comprato: il primo sta in cima come una vetta, gli ultimi sul fondo dietro la rete
-const POSTI = [[196, 50], [160, 76], [231, 76], [196, 98], [163, 110], [228, 110], [180, 128], [212, 128]], SPINTA = 1.35, PASSO = .17
+// Posti nel carrello, dal più comprato: il primo sta in cima come una vetta, l'ultimo sul fondo dietro la rete
+const POSTI = [[196, 56], [163, 90], [230, 92], [196, 114]], SPINTA = 1.35, PASSO = .24
 // Otto spinge il carrello dentro il negozio e si siede; poi i prodotti saltano giù dagli scaffali, gli ultimi per primi e in cima il più comprato
 function Carrello({ l, sel, onPick, wear }) {
   const max = l[0]?.n || 1, quando = i => SPINTA + .15 + (l.length - 1 - i) * PASSO, fine = SPINTA + .8 + l.length * PASSO
@@ -21,7 +21,7 @@ function Carrello({ l, sel, onPick, wear }) {
     <g class="k-va"><ellipse cx="192" cy="166" rx="60" ry="4" fill="#000" opacity=".15" />
       <g class="k-molla" style={{ animationDelay: quando(l.length - 1) + .5 + 's', animationDuration: PASSO / 2 + 's', animationIterationCount: l.length * 2 }}>
         <path d="M136 82h120l-13 56H150z" fill="#55618a" opacity=".2" />
-        {[...l].map((x, i) => [x, i]).reverse().map(([x, i]) => { const [px, py] = POSTI[i], r = 22 + 24 * (x.n / max), d = quando(i) + 's'
+        {[...l].map((x, i) => [x, i]).reverse().map(([x, i]) => { const [px, py] = POSTI[i], r = 27 + 23 * (x.n / max), d = quando(i) + 's'
           return <g key={x.id} class={'k-p' + (sel ? sel === x ? ' su' : ' giu' : '')} onClick={() => onPick(x.id)}><g class="k-x" style={{ '--x': (i % 2 ? 285 : 32) - px + 'px', animationDelay: d }}><g class="k-y" style={{ '--y': 52 + i % 3 * 26 - py + 'px', animationDelay: d, transformOrigin: `${px}px ${py}px` }}>
             <g class="k-d" style={{ animationDelay: fine + i * .9 + 's', transformOrigin: `${px}px ${py + r / 3}px` }}><text x={px} y={py + r * .36} font-size={r}>{L.emojiOf(x.name, x.cat)}</text></g></g></g></g> })}
         <g fill="none" stroke="url(#k-m)" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.800" opacity=".95">{[1, 2, 3, 4, 5].map(i => <path key={i} d={`M${136 + i * 20} 84L${150 + i * 15.500} 138`} />)}<path d="M140 97h113M143 110h107M146 124h101" /></g><path d="M134 84h124l-13 55H149z" stroke-width="4" /></g>
@@ -34,13 +34,13 @@ function Carrello({ l, sel, onPick, wear }) {
 }
 const volte = n => n === 1 ? '1 volta' : `${n} volte`
 export function PiuComprati({ c }) {
-  const l = L.bought(c.s.shopping, c.today).slice(0, 8), [id, setId] = useState(''), sel = l.find(x => x.id === id), pick = k => setId(id === k ? '' : k)
+  const l = L.bought(c.s.shopping, c.today).slice(0, 4), [id, setId] = useState(''), sel = l.find(x => x.id === id), pick = k => setId(id === k ? '' : k)
   const ora = sel || l[0], qui = ora && c.s.shopping.find(i => i.id === ora.id), gia = qui && qui.status !== 'dispensa'
   const rimetti = () => { setFold(L.shopFold(ora.cat), true); c.write(L.shopOps(c.s.shopping, [ora], c.uid, newId), `${ora.name}: di nuovo in lista`, [{ op: 'patch', col: 'shopping', id: ora.id, data: { status: qui.status, at: qui.at, by: qui.by, qty: qui.qty || '' } }]) }
   return <section class="tint piu"><h2><Icon n="cart" />I più comprati{ora && <span>in un anno</span>}</h2>
     {l.length > 0 && <p class="piu-t"><strong>{ora.name}</strong><span>{volte(ora.n)}{sel ? `, l’ultima ${sel.last === c.today ? 'oggi' : `il ${L.fmtDate(sel.last, { day: 'numeric', month: 'short' })}`}` : ''}</span></p>}
     <Vista alto="320/172"><Carrello l={l} sel={sel} onPick={pick} wear="" /></Vista>
-    {l.length > 0 ? <><div class="piu-l">{l.map(x => <button key={x.id} aria-pressed={sel === x} aria-label={`${x.name}, ${volte(x.n)}`} onClick={() => pick(x.id)}><i aria-hidden="true">{L.emojiOf(x.name, x.cat)}</i><span>{x.name}</span><b>{x.n}</b></button>)}</div>
+    {l.length > 0 ? <><div class="piu-l due-due">{l.map(x => <button key={x.id} aria-pressed={sel === x} aria-label={`${x.name}, ${volte(x.n)}`} onClick={() => pick(x.id)}><i aria-hidden="true">{L.emojiOf(x.name, x.cat)}</i><span>{x.name}</span><b>{x.n}</b></button>)}</div>
       {c.can.edit && sel && <div class="mb"><button class="btn" disabled={gia} onClick={rimetti}><Icon n={gia ? 'check' : 'plus'} s={18} />{gia ? `${sel.name}: già in lista` : `Rimetti in lista: ${sel.name}`}</button></div>}</>
       : <p class="calm">Il carrello si riempie da solo: ogni volta che chiudete la spesa, l’app conta quello che avete preso.</p>}
   </section>
