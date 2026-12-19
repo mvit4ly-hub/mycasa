@@ -372,7 +372,7 @@ const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0))
 export const MED_DAYS = 30
 // Per la sveglia Android che insiste: dosi non confermate, dalle ultime 24 ore ai prossimi 60 giorni
 export function planDoses(state, uid, now = new Date()) {
-  const { meds, medlog } = alertsFor(state, uid)
+  const { meds, medlog, notes } = alertsFor(state, uid)
   const today = ymd(now), out = []
   for (let i = -1; i < 60; i++) {
     const day = addDays(today, i)
@@ -381,11 +381,13 @@ export function planDoses(state, uid, now = new Date()) {
       if (x.log || now - at > 864e5 || (to?.length && !to.includes(uid))) continue
       out.push({ id: x.id, med: x.med.id, day, time: x.time, at, title: `${x.med.name}${x.med.dose ? `, ${x.med.dose}` : ''}`, body: `Per ${x.med.who || 'te'}, ore ${x.time}. Suona finché non confermi.` })
     }
+    for (const x of notesFor(notes, day)) { const at = toDate(day, x.time).getTime(); if (x.log || now - at > 864e5 || !noteMine(x.n, uid)) continue
+      out.push({ id: x.id, med: 'nota:' + x.n.id, day, time: x.time, at, title: noteName(x.n), body: `Ore ${x.time}. Suona finché non tocchi Fatto.`, button: 'Fatto' }) }
   }
   return out.slice(0, 1500)
 }
 export function planNotifications(state, uid, now = new Date()) {
-  const { deadlines, meds, medlog, things = [], thinglog = [] } = alertsFor(state, uid)
+  const { deadlines, meds, medlog, notes, things = [], thinglog = [] } = alertsFor(state, uid)
   const today = ymd(now), out = []
   for (const t of things) {
     const { next } = thingInfo(t, thinglog, today)
@@ -418,6 +420,7 @@ export function planNotifications(state, uid, now = new Date()) {
       ml.push({ key: x.id, at: toDate(day, x.time), title: `${x.med.name}${x.med.dose ? `, ${x.med.dose}` : ''}`,
         body: `Per ${x.med.who || 'te'}, ore ${x.time}`, kind: 'med', ref: x.id, med: x.med.id, day, time: x.time })
     }
+    for (const x of notesFor(notes, day)) if (!x.log && noteMine(x.n, uid)) ml.push({ key: x.id, at: toDate(day, x.time), title: noteName(x.n), body: `Ore ${x.time}`, kind: 'med', ref: x.id, med: 'nota:' + x.n.id, day, time: x.time })
   }
   // Android accetta al massimo 500 sveglie per app
   return [...dl.filter(n => n.at > now), ...planAgenda(alertsFor(state, uid), uid, now), ...ml.filter(n => n.at > now).slice(0, 280)].map(n => ({ ...n, id: hash(n.key) }))
@@ -484,6 +487,30 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
 export const sortNotes = (l = []) => [...l].sort((a, b) => !!b.pin - !!a.pin || b.at - a.at)
 // Nell'anteprima vengono prima le voci ancora da fare
 export const noteItems = n => [...n.items].sort((a, b) => !!n.done?.[a.id] - !!n.done?.[b.id])
+// ---- Promemoria delle note ----
+// `rem`: gli stessi campi degli orari di una medicina (from, to, days, times, notify); `once`: un giorno solo. `dopo`: nel primo giorno valgono solo gli orari successivi.
+// `fatto`: le volte già confermate, da chiunque in famiglia: { '2026-12-19_0800': { by, at } }
+export const noteName = n => n.title || (n.list ? n.items[0]?.text : n.text?.split('\n')[0]) || 'Nota'
+export const notesFor = (notes = [], day) => notes.filter(n => n.rem && medActive(n.rem, day))
+  .flatMap(n => n.rem.times.map(time => { const key = `${day}_${time.replace(':', '')}`; return { n, day, time, key, id: `${n.id}_${key}`, log: n.fatto?.[key] || null } }))
+  .filter(x => !(x.n.rem.dopo && day === x.n.rem.from && x.time <= x.n.rem.dopo))
+  .sort((a, b) => a.time.localeCompare(b.time) || noteName(a.n).localeCompare(noteName(b.n)))
+// Quelle di oggi, più quelle di un giorno solo rimaste indietro nell'ultima settimana
+export const notesDue = (notes = [], today) => [...[7, 6, 5, 4, 3, 2, 1].flatMap(i => notesFor(notes.filter(n => n.rem?.once), addDays(today, -i)).filter(x => !x.log)), ...notesFor(notes, today)]
+export const noteMine = (n, uid) => !n.rem?.notify?.length || n.rem.notify.includes(uid)
+// Le conferme più vecchie di dieci giorni si buttano, così la nota non cresce per sempre
+export const noteDoneOps = (n, { day, time }, uid, on = true, at = Date.now()) => {
+  const key = `${day}_${time.replace(':', '')}`, old = addDays(day, -10), data = { ['fatto.' + key]: on ? { by: uid, at } : null }
+  for (const k of Object.keys(n.fatto || {})) if (n.fatto[k] && k.slice(0, 10) < old) data['fatto.' + k] = null
+  return [{ op: 'patch', col: 'notes', id: n.id, data }]
+}
+export const noteWhen = (n, today) => { const r = n.rem; if (!r) return ''
+  return `${r.once ? dayLabel(r.from, today) : r.days?.length ? [1, 2, 3, 4, 5, 6, 0].filter(d => r.days.includes(d)).map(d => DAYS[d]).join(', ') : 'Ogni giorno'}, ${r.times.join(' e ')}` }
+// Conferma arrivata dalla notifica: vale per una medicina o per una nota, e una volta sola
+export const confirmOps = (s, x, uid, at) => {
+  if (x.med?.startsWith('nota:')) { const n = s.notes?.find(n => 'nota:' + n.id === x.med); return n && !n.fatto?.[`${x.day}_${x.time.replace(':', '')}`] ? noteDoneOps(n, x, uid, true, at) : null }
+  const m = s.meds.find(m => m.id === x.med); return m && !s.medlog.some(l => l.id === x.id) ? takeOps(m, x, uid, at) : null
+}
 export const noteText = n => [n.title, n.list ? n.items.map(i => `${n.done?.[i.id] ? '✓' : '-'} ${i.text}`).join('\n') : n.text].filter(Boolean).join('\n')
 // Ogni riga è una voce; le righe rimaste uguali tengono la loro spunta
 export function linesToItems(text, old = [], newId) {

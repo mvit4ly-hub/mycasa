@@ -18,7 +18,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Sveglia delle medicine: una notifica per dose, che risuona ogni 5 minuti finché non viene confermata.
+ * Sveglia delle medicine e delle note: una notifica per volta, che risuona ogni 5 minuti finché non viene confermata.
  * C'è sempre una sola sveglia di sistema, la prossima: funziona ad app chiusa, senza rete e dopo un riavvio.
  */
 public final class MedAlarms {
@@ -98,7 +98,7 @@ public final class MedAlarms {
         return false;
     }
 
-    /** "Presa" toccato nella notifica: smette subito; l'app salva la conferma appena ha i dati. */
+    /** "Presa" o "Fatto" toccato nella notifica: smette subito; l'app salva la conferma appena ha i dati. */
     static synchronized void take(Context c, String id) {
         JSONArray in = array(c, "doses"), out = new JSONArray(), taken = array(c, "taken");
         for (int i = 0; i < in.length(); i++) {
@@ -201,7 +201,7 @@ public final class MedAlarms {
     private static void channel(Context c, NotificationManager nm) {
         if (Build.VERSION.SDK_INT < 26) return;
         nm.deleteNotificationChannel("sveglia-medicine"); // quello senza suoneria
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Medicine, finché non confermi", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "Promemoria, finché non confermi", NotificationManager.IMPORTANCE_HIGH);
         // Suona col volume della sveglia: si sente anche se il telefono è in silenzioso
         ch.setSound(sound(c), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
         ch.enableVibration(true);
@@ -242,7 +242,7 @@ public final class MedAlarms {
             .setWhen(d.optLong("at"))
             .setShowWhen(true)
             .setContentIntent(PendingIntent.getActivity(c, n, open.setAction("apri"), flags))
-            .addAction(0, "Presa", PendingIntent.getActivity(c, n, presa, flags))
+            .addAction(0, d.optString("button", "Presa"), PendingIntent.getActivity(c, n, presa, flags))
             .addAction(0, "Tra 1 ora", PendingIntent.getBroadcast(c, n, dopo, flags))
             .build();
         // Tolta e rimessa: così torna in primo piano e suona di nuovo, senza accumularsi

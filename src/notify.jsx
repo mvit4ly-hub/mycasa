@@ -4,7 +4,7 @@ import { useState, useEffect } from 'preact/hooks'
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import { LocalNotifications as LN } from '@capacitor/local-notifications'
 import { App as Native } from '@capacitor/app'
-import { planNotifications, planDoses, takeOps } from './logic.js'
+import { planNotifications, planDoses, confirmOps } from './logic.js'
 
 export const native = Capacitor.isNativePlatform()
 // Sveglia che risuona ogni 5 minuti: c'è dall'APK del 17 dicembre 2026 in poi
@@ -60,8 +60,8 @@ export function start(store, uid, back) {
     const { items } = await Sveglie.taken()
     if (!items.length) return
     for (const x of items) {
-      const m = state.meds.find(m => m.id === x.med)
-      if (m && !state.medlog.some(l => l.id === x.id)) store.write(takeOps(m, x, uid, x.takenAt)).catch(console.error)
+      const ops = confirmOps(state, x, uid, x.takenAt)
+      if (ops) store.write(ops).catch(console.error)
     }
     await Sveglie.saved({ ids: items.map(x => x.id) })
   }
@@ -71,8 +71,8 @@ export function start(store, uid, back) {
   const flush = () => {
     if (!state) return
     for (const x of taps.splice(0)) {
-      const m = state.meds.find(m => m.id === x.med)
-      if (m && !state.medlog.some(l => l.id === x.ref)) store.write(takeOps(m, { id: x.ref, day: x.day, time: x.time }, uid)).catch(console.error)
+      const ops = confirmOps(state, { ...x, id: x.ref }, uid)
+      if (ops) store.write(ops).catch(console.error)
     }
   }
   let asked = false
@@ -119,7 +119,7 @@ function useCheck() {
   return st
 }
 const problem = st => !st ? null
-  : !st.granted || (!st.old && !st.notifications) ? ['off', 'I promemoria sono spenti', 'Senza il permesso di Android le medicine e le scadenze non suonano.', 'Attiva']
+  : !st.granted || (!st.old && !st.notifications) ? ['off', 'I promemoria sono spenti', 'Senza il permesso di Android medicine, note e scadenze non suonano.', 'Attiva']
   : st.old ? ['old', 'Aggiorna l’app', 'Con il nuovo APK le medicine hanno una vera suoneria, ogni 5 minuti finché non confermi. I dati restano.', 'Scarica']
   : !st.exact ? ['exact', 'Sveglie non puntuali', 'Permetti a MyCasa di usare le sveglie.', 'Permetti']
   : !st.battery ? ['battery', 'Il telefono può bloccare le sveglie', 'Togli MyCasa dal risparmio batteria, così suona anche ad app chiusa.', 'Permetti'] : null
@@ -137,7 +137,7 @@ export function Settings({ say }) {
   if (!st) return null
   const p = problem(st), next = st.next ? new Date(st.next).toLocaleString('it-IT', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) : 'nessuna'
   return <>{p && <Notice say={say} />}
-    {st.granted && !st.old && <div class="upd"><p><strong>Sveglie delle medicine</strong>Prossima: {next}.</p>
+    {st.granted && !st.old && <div class="upd"><p><strong>Sveglie di medicine e note</strong>Prossima: {next}.</p>
       <button class="btn" onClick={() => { dispatchEvent(new Event('mycasa-test')); say('Chiudi l’app: tra un minuto deve suonare') }}>Prova: suona tra 1 minuto</button>
       <button class="btn" onClick={() => Sveglie.fix({ what: 'sound' }).catch(console.error)}>Cambia suoneria</button><p class="hint">Usa il volume della sveglia: si sente anche con il telefono in silenzioso.</p></div>}</>
 }

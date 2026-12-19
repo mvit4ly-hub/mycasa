@@ -4,6 +4,7 @@ import { Icon, Ti } from './ui.jsx'
 import { Wx } from './weather.jsx'
 import { toggleDose, buyMed, inList } from './app.jsx'
 import { toggleChore } from './house.jsx'
+import { segnaNota } from './note.jsx'
 import * as L from './logic.js'
 
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -41,12 +42,13 @@ function Arco({ hm, items, done, total }) {
     <g class="a-ora" style={{ '--g': -MAX + p * MAX * 2 + 'deg', transformOrigin: `${CX}px ${CY}px` }}>{night ? <g class="a-luna"><circle cx={CX} cy={CY - R} r="13" fill="#37418f" stroke="#fff" stroke-width="2.5" /><path d={`M${CX + 2.5} ${CY - R - 7.500}a7.500 7.500 0 1 0 5 11.500a6.500 6.500 0 0 1-5-11.500z`} fill="#ffe9a3" /></g>
       : <><g class="a-raggi">{[...Array(8)].map((_, i) => <path key={i} d={`M${CX} ${CY - R - 15}v-4`} transform={`rotate(${i * 45} ${CX} ${CY - R})`} />)}</g><circle cx={CX} cy={CY - R} r="11.5" fill="#ffcf21" stroke="#fff" stroke-width="2.5" /></>}</g>
   </svg>
-    <div class="a-mid" role="status">{full ? <><strong class="festa">Tutto fatto!</strong><span>{`Medicine e faccende: ${total} su ${total}`}</span></> : total ? <><strong><Conta n={done} show={x => Math.round(x)} /><small> di {total}</small></strong><span>{done === 1 ? 'cosa fatta oggi' : 'cose fatte oggi'}</span></> : <><strong class="festa">Giornata libera</strong><span>{items.length ? 'Nessuna medicina o faccenda' : 'Niente in programma'}</span></>}</div>
+    <div class="a-mid" role="status">{full ? <><strong class="festa">Tutto fatto!</strong><span>{`Cose di oggi: ${total} su ${total}`}</span></> : total ? <><strong><Conta n={done} show={x => Math.round(x)} /><small> di {total}</small></strong><span>{done === 1 ? 'cosa fatta oggi' : 'cose fatte oggi'}</span></> : <><strong class="festa">Giornata libera</strong><span>{items.length ? 'Niente da segnare come fatto' : 'Niente in programma'}</span></>}</div>
     {full && <div class="corian" aria-hidden="true">{[...Array(14)].map((_, i) => <i key={i} style={{ left: 8 + i * 6.4 + '%', animationDelay: (i * 37 % 11) / 14 + 's', '--k': ['#ffd62e', '#e24f36', '#2f9d63', '#3458e0', '#b06be8'][i % 5], '--r': (i * 83 % 360) + 'deg' }} />)}</div>}
   </div>
 }
-const apri = (c, x) => x.k === 'scad' ? c.open('deadline', x.id) : x.k === 'evento' ? c.open('event', { id: x.id, date: x.date || x.x.date }) : x.k === 'faccenda' ? c.open('chore', x.id) : x.k === 'cosa' ? c.open('thing', x.id) : c.go('medicine')
+const apri = (c, x) => x.k === 'scad' ? c.open('deadline', x.id) : x.k === 'evento' ? c.open('event', { id: x.id, date: x.date || x.x.date }) : x.k === 'faccenda' ? c.open('chore', x.id) : x.k === 'cosa' ? c.open('thing', x.id) : x.k === 'nota' ? c.open('note', x.x.n.id) : c.go('medicine')
 function Azione({ c, x }) {
+  if (x.k === 'nota') return <button class="tick" role="checkbox" aria-checked={!!x.done} aria-label={`${x.title}: fatto`} onClick={() => segnaNota(c, x.x)}><Icon n="check" /></button>
   if (x.k === 'dose' || x.k === 'faccenda') return <button class="tick" role="checkbox" aria-checked={!!x.done} aria-label={x.k === 'dose' ? `${x.title} delle ${x.time} presa` : `${x.title} fatta`} onClick={() => x.k === 'dose' ? toggleDose(c, x.x) : toggleChore(c, x.x)}><Icon n="check" /></button>
   if (x.ack) return <button class="read-ok" onClick={() => c.write([{ op: 'patch', col: 'deadlines', id: x.id, data: { ['acks.' + c.uid]: Date.now() } }], 'Lettura confermata', [{ op: 'patch', col: 'deadlines', id: x.id, data: { ['acks.' + c.uid]: null } }])}><Icon n="check" s={18} />Ho letto</button>
   if (x.k === 'scorta') return inList(c, x.x) ? <span class="inl"><Icon n="check" s={18} />In lista</span> : c.can.edit && <button class="read-ok" onClick={() => buyMed(c, x.x)}><Icon n="cart" s={18} />Alla spesa</button>

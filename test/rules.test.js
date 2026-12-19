@@ -135,5 +135,5 @@ test('schede salute', async () => {
 })
 
 test('blocco note', async () => {
-  await ok(setDoc(F('marta', 'notes', 'n'), { title: 'Valigia', items: [{ id: 'a', text: 'Guanti' }], done: {} })); await ok(getDoc(F('luca', 'notes', 'n'))); await ok(updateDoc(F('luca', 'notes', 'n'), { 'done.a': 'luca' })); await no(updateDoc(F('luca', 'notes', 'n'), { title: 'X' })); await no(setDoc(F('luca', 'notes', 'z'), { title: 'X' })); await no(getDoc(F('x', 'notes', 'n')))
+  await ok(setDoc(F('marta', 'notes', 'n'), { title: 'Valigia', items: [{ id: 'a', text: 'Guanti' }], done: {} })); await ok(getDoc(F('luca', 'notes', 'n'))); await ok(updateDoc(F('luca', 'notes', 'n'), { 'done.a': 'luca' })); await ok(updateDoc(F('luca', 'notes', 'n'), { 'fatto.2026-12-19_0800': { by: 'luca', at: 1 } })); await no(updateDoc(F('luca', 'notes', 'n'), { rem: null, 'fatto.x': null })); await no(updateDoc(F('luca', 'notes', 'n'), { title: 'X' })); await no(setDoc(F('luca', 'notes', 'z'), { title: 'X' })); await no(getDoc(F('x', 'notes', 'n')))
 })

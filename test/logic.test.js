@@ -328,3 +328,17 @@ test('medicine più usate', () => {
 })
 
 test('titolo della famiglia', () => { for (const [a, b] of [['Vacca', 'Famiglia Vacca'], ['Casa Rossi', 'Casa Rossi'], ['famiglia Bo', 'famiglia Bo'], ['Casa', 'Famiglia Casa'], ['Casagrande', 'Famiglia Casagrande']]) assert.equal(L.familyTitle(a), b) })
+
+test('promemoria delle note', () => {
+  const t = '2026-12-19', now = new Date('2026-12-19T12:00'), n = (id, rem, x) => ({ id, title: id, text: '', list: false, items: [], rem: { days: [], notify: [], to: '', ...rem }, ...x })
+  const a = n('Una', { once: true, from: t, to: t, times: ['08:00', '18:00'] }, { fatto: { '2026-12-19_0800': { by: 'u', at: 1 } } }), b = n('Lun', { from: '2026-12-01', days: [1], times: ['09:00'] }), v = n('Vecchia', { once: true, from: '2026-12-17', to: '2026-12-17', times: ['10:00'] }), z = n('Altri', { once: true, from: t, to: t, times: ['19:00'], notify: ['v'] })
+  const s = { ...L.blank(), members: [{ id: 'u', name: 'Anna' }, { id: 'v', name: 'Bea' }], notes: [a, b, v, z] }
+  const p = L.planDoses(s, 'u', now); assert.deepEqual(p.slice(0, 2).map(x => [x.title, x.day, x.time, x.med, x.button]), [['Una', t, '18:00', 'nota:Una', 'Fatto'], ['Lun', '2026-12-21', '09:00', 'nota:Lun', 'Fatto']]); assert.ok(L.planDoses(s, 'v', now).some(x => x.title === 'Altri'))
+  assert.deepEqual(L.notesDue(s.notes, t).map(x => x.n.id + x.time), ['Vecchia10:00', 'Una08:00', 'Una18:00', 'Altri19:00'])
+  const o = L.confirmOps(s, p[0], 'u', 5); assert.deepEqual(o, [{ op: 'patch', col: 'notes', id: 'Una', data: { 'fatto.2026-12-19_1800': { by: 'u', at: 5 } } }])
+  assert.equal(L.confirmOps(s, { med: 'nota:Una', day: t, time: '08:00' }, 'u'), null); assert.equal(L.confirmOps(s, { med: 'nota:boh', day: t, time: '08:00' }, 'u'), null)
+  assert.deepEqual(L.noteDoneOps({ id: 'q', fatto: { '2026-11-01_0800': {} } }, { day: t, time: '08:00' }, 'u', true, 1)[0].data['fatto.2026-11-01_0800'], null)
+  const d = L.dayBoard(s, 'u', t, '12:00'); assert.deepEqual([d.done, d.total], [1, 4]); assert.equal(d.items[0].title, 'Vecchia')
+  assert.deepEqual(L.notesFor([n('R', { from: t, times: ['08:00', '20:00'], dopo: '12:00' })], t).map(x => x.time), ['20:00']); assert.equal(L.notesFor([n('R', { from: t, times: ['08:00'], dopo: '12:00' })], '2026-12-20').length, 1)
+  assert.equal(L.noteWhen(b, t), 'Lun, 09:00'); assert.equal(L.weekBoard(s, t)[2].items.length, 1)
+})

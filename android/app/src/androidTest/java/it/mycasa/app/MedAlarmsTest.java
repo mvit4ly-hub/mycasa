@@ -154,4 +154,15 @@ public class MedAlarmsTest {
         assertNull(shown("e1"));
         assertNotNull(shown("e2"));
     }
+
+    /** Le note usano la stessa sveglia, ma il pulsante dice "Fatto". */
+    @Test
+    public void notaConFatto() throws Exception {
+        MedAlarms.sync(c, new JSONArray().put(dose("nota", "nota:x", 1500).put("button", "Fatto")));
+        for (int i = 0; i < 40 && shown("nota") == null; i++) Thread.sleep(500);
+        assertNotNull(shown("nota"));
+        assertEquals("Fatto", shown("nota").getNotification().actions[0].title.toString());
+        MedAlarms.take(c, "nota");
+        assertEquals("nota:x", MedAlarms.taken(c).getJSONObject(0).getString("med"));
+    }
 }
