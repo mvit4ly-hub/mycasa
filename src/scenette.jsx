@@ -71,7 +71,7 @@ export function Palombaro({ l, sel, onPick, tinte }) {
 // ---------- Blocco note: le brutte copie ----------
 // Otto scrive un appunto, non gli piace, strappa il foglio, lo appallottola e lo lancia. Una volta su tre sbaglia il cestino.
 // Gli appunti sono i suoi: le note della famiglia non finiscono mai nel cestino
-const BRUTTE = [['Lista spesa:', 'ossi, ossi,', 'altri ossi'], ['Domani:', 'dormire, poi', 'dormire'], ['Caro gatto,', 'la poltrona', 'è mia'], ['Da comprare:', 'una palla,', 'anzi dieci'], ['Idea:', 'abbaiare al', 'postino'], ['Per cena:', 'la pasta', 'di tutti']]
+const BRUTTE = [['Lista spesa:', 'ossi, ossi,', 'altri ossi'], ['Domani:', 'dormire, poi', 'dormire'], ['Caro gatto,', 'la poltrona', 'è mia'], ['Voglio', 'una palla,', 'anzi dieci'], ['Idea:', 'abbaiare al', 'postino'], ['Per cena:', 'la pasta', 'di tutti']]
 const Palla = () => <><path d="M-10-3L-6-10 1-9 7-11 11-4 10 4 5 10-3 9-9 8-11 2z" fill="#fffdf4" stroke="#a9acc4" stroke-width="1" stroke-linejoin="round" /><path d="M-6-10l3 8-8 4M-3-2l8-3 2-6M5-5l5 9M-3-2l1 11M5-5L1 4l4 6M1 4l-10 4" fill="none" stroke="#b9bcd2" stroke-width="1" stroke-linejoin="round" /><path d="M1 4l9 0-5 6-8-1z" fill="#8f94b5" opacity=".25" /></>
 const FOGLIO = 'M116 50l4-2 4 2 5-3 5 3 4-2 6 2 4-3 5 3 5-2 5 2 4-3 6 3 5-2 5 2 5-3 5 3 5-2V128H116z'
 const PILA = [[270, 152], [290, 153], [280, 143], [293, 138], [268, 139]]
