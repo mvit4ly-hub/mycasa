@@ -595,10 +595,10 @@ function Spesa({ c }) {
     {c.can.edit && <FilaBtn c={c} k="spesa" />}
     <PiuComprati c={c} />
     {SHOPS.map(([k, icon, title, vuoto]) => {
-      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = k === 'altri' && c.can.edit
+      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.CATS.indexOf(a.cat) - L.CATS.indexOf(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = (k === 'altri' || k === 'farmacia') && c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
         {todo.length > 0 ? <ul class="shopl">{todo.map(Row)}</ul> : <p class="calm">{got.length ? 'Preso tutto.' : vuoto}</p>}
-        {add && <button class="btn wide" onClick={() => c.open('other')}><Icon n="plus" s={18} />Aggiungi qui</button>}
+        {add && <button class="btn wide" onClick={() => c.open('other', k)}><Icon n="plus" s={18} />Aggiungi qui</button>}
         {got.length > 0 && <div class="got"><h3><Icon n="cart" s={19} />Nel carrello<span>{got.length}</span></h3><ul class="shopl">{got.map(Row)}</ul><button class="btn prim wide" aria-label={`Inserisci totale scontrino: ${title.toLowerCase()}`} onClick={() => c.open('close', k)}>Inserisci totale scontrino</button></div>}
       </Fold> })}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, tocca “Inserisci totale scontrino”.</p>}
@@ -686,19 +686,21 @@ function CloseSheet({ c, data }) {
 // Le voci salvate con un tipo di negozio si vedono come "Acquisti vari"
 const reparto = cat => L.ELSEWHERE.includes(cat) ? 'Acquisti vari' : cat
 // Cose da prendere fuori dal supermercato
-function OtherSheet({ c }) {
-  const [v, set] = useKeep(c.slot + '.altri', { name: '', qty: '', note: '', cat: '' }), [err, setErr] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }
-  const cat = 'Acquisti vari'
+// "Aggiungi qui" di Acquisti vari e di Farmacia: stessa scheda, cambia solo dove finisce la cosa
+function OtherSheet({ c, data }) {
+  const fa = data === 'farmacia', k = fa ? 'farmacia' : 'altri'
+  const [v, set] = useKeep(c.slot + '.' + k, { name: '', qty: '', note: '', cat: '' }), [err, setErr] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }
+  const cat = fa ? 'Farmacia' : 'Acquisti vari'
   const save = e => {
     e.preventDefault(); const name = v.name.trim().replace(/^./, x => x.toUpperCase()); if (!name) return setErr('Scrivi che cosa serve.')
     const old = c.s.shopping.find(i => L.sameItem(i.name, name)), id = old?.id || newId()
     if (old && old.status !== 'dispensa') return setErr('È già nella lista della spesa.')
-    setFold('altri', true); c.close()
-    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }], `${name}: in lista, acquisti vari`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+    setFold(k, true); c.close()
+    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }], fa ? `${name}: nella spesa, in Farmacia` : `${name}: in lista, acquisti vari`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
   }
-  return <Sheet title="Acquisti vari" onClose={c.close}><form onSubmit={save} noValidate>
-    <Field label="Cosa serve" error={err}>{f => <input id={f} placeholder="Viti, tergicristalli" value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
-    <div class="two"><Field label="Quantità">{f => <input id={f} placeholder="Facoltativo" value={v.qty} maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field><Field label="Nota">{f => <input id={f} placeholder="Misura, modello" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field></div>
+  return <Sheet title={fa ? 'Da prendere in farmacia' : 'Acquisti vari'} onClose={c.close}><form onSubmit={save} noValidate>
+    <Field label="Cosa serve" error={err}>{f => <input id={f} placeholder={fa ? 'Tachipirina, cerotti' : 'Viti, tergicristalli'} value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
+    <div class="two"><Field label="Quantità">{f => <input id={f} placeholder="Facoltativo" value={v.qty} maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field><Field label="Nota">{f => <input id={f} placeholder={fa ? 'Dosaggio, confezione' : 'Misura, modello'} value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field></div>
     <button class="btn prim wide">Aggiungi alla lista</button></form></Sheet>
 }
 function NewItem({ c }) {
