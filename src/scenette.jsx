@@ -68,42 +68,40 @@ export function Palombaro({ l, sel, onPick, tinte }) {
   </Scenetta>
 }
 
-// ---------- Blocco note: le brutte copie ----------
-// Otto scrive un appunto, non gli piace, strappa il foglio, lo appallottola e lo lancia. Una volta su tre sbaglia il cestino.
-// Gli appunti sono i suoi: le note della famiglia non finiscono mai nel cestino
-const BRUTTE = [['Lista spesa:', 'ossi, ossi,', 'altri ossi'], ['Domani:', 'dormire, poi', 'dormire'], ['Caro gatto,', 'la poltrona', 'è mia'], ['Prendimi', 'una palla,', 'anzi 10'], ['Idea:', 'abbaiare al', 'postino'], ['Per cena:', 'la pasta', 'di tutti']]
-const Palla = () => <><path d="M-10-3L-6-10 1-9 7-11 11-4 10 4 5 10-3 9-9 8-11 2z" fill="#fffdf4" stroke="#a9acc4" stroke-width="1" stroke-linejoin="round" /><path d="M-6-10l3 8-8 4M-3-2l8-3 2-6M5-5l5 9M-3-2l1 11M5-5L1 4l4 6M1 4l-10 4" fill="none" stroke="#b9bcd2" stroke-width="1" stroke-linejoin="round" /><path d="M1 4l9 0-5 6-8-1z" fill="#8f94b5" opacity=".25" /></>
-const FOGLIO = 'M116 50l4-2 4 2 5-3 5 3 4-2 6 2 4-3 5 3 5-2 5 2 4-3 6 3 5-2 5 2 5-3 5 3 5-2V128H116z'
-const PILA = [[270, 152], [290, 153], [280, 143], [293, 138], [268, 139]]
-const Braccio = ({ n, giu, x, y, children }) => {
-  const o = { transformOrigin: '0 0' }, av = k => <g transform="translate(22 0)"><g class={'bz-g' + n + giu} style={o}>{k}</g></g>
-  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={'bz-a' + n + giu} style={o}>
+// ---------- Blocco note: i biglietti sul frigo ----------
+// Otto prende tre biglietti dal blocchetto e li attacca al frigo: insieme fanno una frase, che cambia a ogni giro.
+// Un colpo di vento dalla finestra ne stacca uno, che gli cade in testa: lo riprende e lo riattacca con la puntina.
+// Le braccia girano solo su spalla e gomito, la lunghezza non cambia mai. I tempi sono in style.css (bc-), generati per lo stesso giro di 14 secondi
+const FRASI = [['Pappa', 'Parco', 'Nanna'], ['Ossi', 'Palla', 'Coccole'], ['Bagno?', 'No!', 'Pappa'], ['Palle:', 'anzi', '10!'], ['Gatto', 'fuori', 'subito']]
+const COLORI = ['#ffe27a', '#ffb8c9', '#a8ecc9']
+const Biglietto = ({ n, testo }) => <g class={'bc-n' + n}><g transform="rotate(0)">
+  <path d="M-13-12h26v24h-26z" fill="#000" opacity=".12" transform="translate(1.500 1.500)" /><path d="M-13-12h26v24h-26z" fill={COLORI[n - 1]} /><path d="M-13-12h26v5h-26z" fill="#fff" opacity=".35" />
+  <text class="bc-t" y="4">{testo}</text>{n === 1 && <g class="bc-pin"><circle cy="-10" r="3.200" fill="#e2383f" /><circle cx="-1" cy="-11" r="1" fill="#fff" opacity=".7" /></g>}</g></g>
+const Braccio = ({ n, x, y, children }) => {
+  const o = { transformOrigin: '0 0' }, av = k => <g transform="translate(22 0)"><g class={'bc-g' + n} style={o}>{k}</g></g>
+  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={'bc-a' + n} style={o}>
     <path d="M0 0H22" stroke="#b87434" stroke-width="14" />{av(<><path d="M0 0H20" stroke="#b87434" stroke-width="14" /><path d="M0 0H20" stroke="#e2a055" stroke-width="11.500" /></>)}<path d="M0 0H22" stroke="#e2a055" stroke-width="11.500" />
     {av(<g transform="translate(22 0)">{children}<ellipse rx="8" ry="7.200" fill="url(#o-muz)" stroke="#cfae7d" stroke-width=".8" /><path d="M3-3.500q3 .5 3.500 1.500M3.500 1q2.500 0 3.500 1" fill="none" stroke="#cfae7d" stroke-width="1.200" /></g>)}</g></g>
 }
-export function Brutte() {
-  const [n, set] = useState(0), righe = BRUTTE[n % BRUTTE.length], fuori = n % 3 === 2, giu = fuori ? ' f' : '', dentro = Math.min(PILA.length, (n - Math.floor(n / 3)) % 7)
-  return <Scenetta k="brut">
-    <Pelo /><defs><linearGradient id="bz-m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cfe3f7" /><stop offset="1" stop-color="#eef4fb" /></linearGradient><linearGradient id="bz-t" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d39a5f" /><stop offset="1" stop-color="#9a6232" /></linearGradient><linearGradient id="bz-l" x1="0" x2="1"><stop offset="0" stop-color="#e39a00" /><stop offset=".5" stop-color="#ffe27a" /><stop offset="1" stop-color="#ffcf3a" /></linearGradient><radialGradient id="bz-f" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff6cf" stop-opacity=".95" /><stop offset="1" stop-color="#fff6cf" stop-opacity="0" /></radialGradient>
-      {[0, 1, 2].map(i => <clipPath key={i} id={'bz-c' + i}><rect class={'bz-r r' + i} x="-300" y={56 + i * 20} width="300" height="20" /></clipPath>)}</defs>
-    <rect width="320" height="172" fill="url(#bz-m)" /><path d="M0 144h320v28H0z" fill="#c9a27c" /><path d="M0 144h320" stroke="#fff" stroke-width="5" />
-    <g class="bz-lampada" style={{ transformOrigin: '160px 0px' }}><path d="M106 144L150 22h20l44 122z" fill="url(#bz-f)" opacity=".7" /><path d="M160 0v12" stroke="#3b3f55" stroke-width="2" /><path d="M146 24q2-13 14-13t14 13z" fill="#e2574c" /><ellipse cx="160" cy="24" rx="14" ry="3" fill="#fff3b0" /></g>
-    <g transform="translate(248 24)"><rect width="46" height="34" rx="3" fill="#9a6232" /><rect x="4" y="4" width="38" height="26" fill="#fff8e6" /><path d="M14 19a3.500 3.500 0 1 1-2-5 3.500 3.500 0 1 1 5-1h12a3.500 3.500 0 1 1 5 1 3.500 3.500 0 1 1-2 5 3.500 3.500 0 1 1-4 1H17a3.500 3.500 0 1 1-3-1z" fill="#8fb0ff" /></g>
-    <g class="bz-cesto" style={{ transformOrigin: '281px 164px' }}><ellipse cx="281" cy="118" rx="27" ry="5" fill="#5d6488" /></g>
-    {/* Il blocco sul cavalletto: sotto al foglio c'è già quello nuovo */}
-    <path d="M128 136l-8 12M186 136l8 12" stroke="#7a4a22" stroke-width="5" stroke-linecap="round" /><rect x="110" y="40" width="94" height="94" rx="4" fill="#b87a42" /><path d="M116 46h82v82h-82z" fill="#f4efe0" /><path d="M116 46h82v79h-82z" fill="#fffdf4" />{[72, 92, 112].map(y => <path key={y} d={`M116 ${y}h82`} stroke="#bcd3f5" />)}
-    <g class={'bz-corpo' + giu} style={{ transformOrigin: '58px 150px' }}><g transform="translate(6 36)"><Fronte wear="" /></g></g>
-    <g class="bz-foglio" style={{ transformOrigin: '157px 88px' }} onAnimationIteration={e => e.animationName === 'bz-foglio' && set(n + 1)}><path d={FOGLIO} fill="#fffdf4" stroke="#c9ccdc" stroke-width=".8" />{[72, 92, 112].map(y => <path key={y} d={`M116 ${y}h82`} stroke="#bcd3f5" />)}
-      {righe.map((x, i) => <g key={i} clip-path={`url(#bz-c${i})`}><text class="bz-t" x="122" y={70 + i * 20}>{x}</text></g>)}<path class="bz-no" d="M126 64L190 84 126 104" pathLength="100" fill="none" stroke="#e2383f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
-    <path d="M110 40h94v8h-94z" fill="#5540b0" /><path d="M118 44h78" stroke="#fff" stroke-width="1.500" stroke-dasharray="5 6" opacity=".7" />
-    <g class={'bz-px' + (fuori ? ' f' : '')}><g class={'bz-py' + (fuori ? ' f' : '')}><g class="bz-pr"><Palla /></g></g></g>
-    {/* Le braccia stanno nel corpo e girano solo su spalla e gomito: la lunghezza non cambia mai. Ai bordi del foglio arriva la matita lunga. */}
-    <g class={'bz-corpo' + giu} style={{ transformOrigin: '58px 150px' }}>
-      <Braccio n="2" giu={giu} x={38} y={110} /><Braccio n="1" giu={giu} x={74} y={108}><g class={'bz-mt' + giu} style={{ transformOrigin: '0 0' }}><g class="bz-mat"><path d="M-12-3.200H58v6.400H-12z" fill="url(#bz-l)" /><path d="M-12 0H58" stroke="#c98500" stroke-width=".8" opacity=".6" /><path d="M58-3.200L68 0 58 3.200z" fill="#ffe0b5" /><path d="M64.500-1.100L68 0l-3.500 1.100z" fill="#e2383f" /><path d="M-15-3.200h4v6.400h-4z" fill="#b9c1d3" /><path d="M-15-3.200h-2.500a3.200 3.200 0 0 0 0 6.400h2.500z" fill="#f58fa0" /></g></g></Braccio>
-    </g>
-    <g class="bz-strappo" stroke="#5540b0" stroke-width="2.200" stroke-linecap="round"><path d="M206 52l8-5M208 62h10M204 42l5-8M110 38l-5-7" /></g>
-    <path d="M0 140h238v7H0z" fill="#e5b27a" /><path d="M0 147h234v25H0z" fill="url(#bz-t)" /><path d="M0 141h238" stroke="#fff" stroke-width="1.500" opacity=".5" /><g transform="translate(214 135)"><path d="M-8-10h15l-2 15H-6z" fill="#3aa58a" /><path d="M-4-10l-2-14M0-10v-17M4-10l3-13" stroke="#ffcf3a" stroke-width="3" stroke-linecap="round" /><path d="M-8-10h15" stroke="#1f7a56" stroke-width="2" /></g>
-    <g class="bz-cesto" style={{ transformOrigin: '281px 164px' }}>{PILA.slice(0, dentro).map(([x, y]) => <g key={x} transform={`translate(${x} ${y}) scale(.95) rotate(${x * 7})`}><Palla /></g>)}<path d="M254 118l6 46h42l6-46q-27 10-54 0z" fill="#8087ad" fill-opacity=".38" stroke="#5d6488" stroke-width="2" stroke-linejoin="round" /><path d="M262 121l5 43M272 123l3 41M281 123v41M290 123l-3 41M300 121l-5 43M256 134q25 8 50 0M258 149q23 7 46 0" fill="none" stroke="#5d6488" stroke-width="1.200" opacity=".75" /><path d="M254 118q27 11 54 0" fill="none" stroke="#424869" stroke-width="3" stroke-linecap="round" /></g>
-    {!fuori && <g class="bz-ok" fill="#ffcf3a" stroke="#e39a00">{[[252, 100], [281, 90], [309, 101]].map(([x, y]) => <path key={x} d={`M${x} ${y - 6}l1.800 4 4.200.5-3.100 3 .8 4.300-3.700-2.100-3.700 2.100.8-4.300-3.100-3 4.200-.5z`} />)}</g>}
+export function Frigo() {
+  const [n, set] = useState(0), frase = FRASI[n % FRASI.length]
+  return <Scenetta k="bach">
+    <Pelo /><defs><linearGradient id="bc-m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9d6" /><stop offset="1" stop-color="#fff4ea" /></linearGradient><linearGradient id="bc-f" x1="0" x2="1"><stop offset="0" stop-color="#f4fbff" /><stop offset=".8" stop-color="#e2eef6" /><stop offset="1" stop-color="#c9d9e6" /></linearGradient><linearGradient id="bc-c" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fd0ff" /><stop offset="1" stop-color="#dff1ff" /></linearGradient></defs>
+    <rect width="320" height="172" fill="url(#bc-m)" /><path d="M0 102h320" stroke="#f3cfae" stroke-width="2" /><path d="M0 144h320v28H0z" fill="#c9a27c" /><path d="M0 144h320" stroke="#fff" stroke-width="4" />{[30, 90, 210, 270].map(x => <path key={x} d={`M${x} 147v25`} stroke="#b38a63" stroke-width="1.500" />)}
+    {/* La finestra: da qui arriva il vento */}
+    <g transform="translate(246 24)"><rect width="58" height="66" rx="3" fill="#fff" /><rect x="4" y="4" width="50" height="58" fill="url(#bc-c)" /><path d="M29 4v58M4 33h50" stroke="#fff" stroke-width="3" /><circle cx="15" cy="16" r="6" fill="#ffe27a" />
+      <path class="bc-tenda" d="M2 2h24c-2 20 2 44-6 66H2z" fill="#ff8f6b" style={{ transformOrigin: '2px 2px' }} /><path d="M-4 0h66" stroke="#9a6232" stroke-width="3" stroke-linecap="round" /></g>
+    <g class="bc-vento" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"><path d="M240 54q-14-6-28 0M236 70q-18-6-36 2M242 40q-10-4-20 0" /></g>
+    {/* Il frigo */}
+    <g><rect x="132" y="16" width="94" height="128" rx="9" fill="url(#bc-f)" stroke="#9fb4c8" stroke-width="2" /><path d="M133 60h92" stroke="#9fb4c8" stroke-width="2" /><path d="M140 28v20M140 70v26" stroke="#9fb4c8" stroke-width="4" stroke-linecap="round" />
+      <g transform="translate(196 34) rotate(-12)"><path d="M-9-3a3 3 0 1 1 3-3h12a3 3 0 1 1 3 3 3 3 0 1 1-3 3H-6a3 3 0 1 1-3-3z" fill="#8fb0ff" /></g><path d="M170 44c-4-3-8 0-6 4l6 5 6-5c2-4-2-7-6-4z" fill="#ff7a8a" />
+      <path d="M140 144v4M218 144v4" stroke="#7d8ea3" stroke-width="4" stroke-linecap="round" /></g>
+    {/* Il blocchetto per terra */}
+    <g transform="translate(150 139)"><path d="M-14-4h28v9h-28z" fill="#e8c34d" /><path d="M-14-6h28v4h-28z" fill="#ffe27a" /><path d="M-14-1h28M-14 2h28" stroke="#c9a12a" stroke-width=".7" /></g>
+    <g class="bc-corpo" style={{ transformOrigin: '98px 150px' }} onAnimationIteration={e => e.animationName === 'bc-corpo' && set(n + 1)}>
+      <g transform="translate(46 36)"><Fronte wear="" /></g></g>
+    {[3, 2, 1].map(k => <Biglietto key={k} n={k} testo={frase[k - 1]} />)}
+    <g class="bc-corpo" style={{ transformOrigin: '98px 150px' }}><Braccio n="2" x={78} y={110} /><Braccio n="1" x={114} y={108} /></g>
+    <g class="bc-stelle" fill="#ffcf3a" stroke="#e39a00">{[[150, 40], [196, 30], [214, 72]].map(([x, y]) => <path key={x} d={`M${x} ${y - 6}l1.800 4 4.200.5-3.100 3 .8 4.300-3.700-2.100-3.700 2.100.8-4.300-3.100-3 4.200-.5z`} />)}</g>
   </Scenetta>
 }
