@@ -12,6 +12,26 @@
 </head>
 <body>
 <div id="root"></div>
+<!-- Schermata di caricamento: si vede finché l'app non disegna la prima pagina, poi sparisce da sola -->
+<div id="carico" role="status" aria-live="polite">
+<style>
+#carico{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;background:#1b3cb4;color:#fff;font:600 17px/1.4 system-ui,sans-serif;text-align:center;padding:24px}
+#root:not(:empty)~#carico{display:none}
+#carico svg{width:76px;height:76px;animation:zampa 1.1s ease-in-out infinite}
+#carico b{font-size:30px;letter-spacing:.2px}
+#carico i{display:block;width:150px;height:6px;border-radius:3px;background:rgb(255 255 255/.22);overflow:hidden}
+#carico i::after{content:'';display:block;width:40%;height:100%;border-radius:3px;background:#ffd62e;animation:barra 1.2s ease-in-out infinite}
+#carico p{margin:0;max-width:260px;font-weight:500;font-size:15px;opacity:.85}
+#carico button{display:none;font:inherit;border:0;border-radius:22px;padding:11px 24px;background:#ffd62e;color:#141a33;min-height:44px}
+#carico.lento button{display:block}
+@keyframes zampa{50%{transform:translateY(-6px) rotate(-8deg)}}
+@keyframes barra{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#carico *{animation:none!important}}
+</style>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.500" fill="#ffd62e"/><path d="M12 12.500c-3 0-5.500 2.600-5.500 5 0 1.700 1.300 2.500 2.800 2.500 1.200 0 1.700-.5 2.700-.5s1.500.5 2.700.5c1.500 0 2.800-.8 2.800-2.500 0-2.400-2.500-5-5.500-5z" fill="#1b3cb4"/><g fill="#1b3cb4"><ellipse cx="6" cy="10.500" rx="1.700" ry="2.200"/><ellipse cx="9.300" cy="6.800" rx="1.700" ry="2.300"/><ellipse cx="14.700" cy="6.800" rx="1.700" ry="2.300"/><ellipse cx="18" cy="10.500" rx="1.700" ry="2.200"/></g></svg>
+<b>MyCasa</b><i></i><p>Caricamento…</p><button type="button" onclick="location.reload()">Riprova</button>
+<script>setTimeout(function(){var c=document.getElementById('carico');if(!c||document.getElementById('root').firstChild)return;c.className='lento';c.querySelector('p').textContent='Ci sta mettendo un po’. Controlla che il telefono sia collegato a Internet.'},12000)</script>
+</div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
