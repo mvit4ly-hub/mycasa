@@ -68,40 +68,37 @@ export function Palombaro({ l, sel, onPick, tinte }) {
   </Scenetta>
 }
 
-// ---------- Blocco note: i biglietti sul frigo ----------
-// Otto prende tre biglietti dal blocchetto e li attacca al frigo: insieme fanno una frase, che cambia a ogni giro.
-// Un colpo di vento dalla finestra ne stacca uno, che gli cade in testa: lo riprende e lo riattacca con la puntina.
-// Le braccia girano solo su spalla e gomito, la lunghezza non cambia mai. I tempi sono in style.css (bc-), generati per lo stesso giro di 14 secondi
-const FRASI = [['Pappa', 'Parco', 'Nanna'], ['Ossi', 'Palla', 'Coccole'], ['Bagno?', 'No!', 'Pappa'], ['Palle:', 'anzi', '10!'], ['Gatto', 'fuori', 'subito']]
-const COLORI = ['#ffe27a', '#ffb8c9', '#a8ecc9']
-const Biglietto = ({ n, testo }) => <g class={'bc-n' + n}><g transform="rotate(0)">
-  <path d="M-13-12h26v24h-26z" fill="#000" opacity=".12" transform="translate(1.500 1.500)" /><path d="M-13-12h26v24h-26z" fill={COLORI[n - 1]} /><path d="M-13-12h26v5h-26z" fill="#fff" opacity=".35" />
-  <text class="bc-t" y="4">{testo}</text>{n === 1 && <g class="bc-pin"><circle cy="-10" r="3.200" fill="#e2383f" /><circle cx="-1" cy="-11" r="1" fill="#fff" opacity=".7" /></g>}</g></g>
+// ---------- Blocco note: l'aeroplanino di carta ----------
+// Otto prende un foglietto, lo mostra, lo piega in un aeroplanino e lo lancia: fa il giro della morte ed entra nella cassetta della posta.
+// Un giro su tre l'aeroplanino torna indietro e gli atterra in testa: Otto si scrolla, lo riprende e lo rilancia.
+// Le braccia girano solo su spalla e gomito, la lunghezza non cambia mai. I tempi sono in style.css (ae-), per lo stesso giro di 14 secondi
+const MESSAGGI = [['Ciao', 'a tutti!'], ['Pappa', 'alle 8'], ['Parco', 'dopo?'], ['Prendimi', 'una palla'], ['Vi voglio', 'bene']]
 const Braccio = ({ n, x, y, children }) => {
-  const o = { transformOrigin: '0 0' }, av = k => <g transform="translate(22 0)"><g class={'bc-g' + n} style={o}>{k}</g></g>
-  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={'bc-a' + n} style={o}>
+  const o = { transformOrigin: '0 0' }, av = k => <g transform="translate(22 0)"><g class={'ae-g' + n} style={o}>{k}</g></g>
+  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={'ae-a' + n} style={o}>
     <path d="M0 0H22" stroke="#b87434" stroke-width="14" />{av(<><path d="M0 0H20" stroke="#b87434" stroke-width="14" /><path d="M0 0H20" stroke="#e2a055" stroke-width="11.500" /></>)}<path d="M0 0H22" stroke="#e2a055" stroke-width="11.500" />
     {av(<g transform="translate(22 0)">{children}<ellipse rx="8" ry="7.200" fill="url(#o-muz)" stroke="#cfae7d" stroke-width=".8" /><path d="M3-3.500q3 .5 3.500 1.500M3.500 1q2.500 0 3.500 1" fill="none" stroke="#cfae7d" stroke-width="1.200" /></g>)}</g></g>
 }
-export function Frigo() {
-  const [n, set] = useState(0), frase = FRASI[n % FRASI.length]
-  return <Scenetta k="bach">
-    <Pelo /><defs><linearGradient id="bc-m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9d6" /><stop offset="1" stop-color="#fff4ea" /></linearGradient><linearGradient id="bc-f" x1="0" x2="1"><stop offset="0" stop-color="#f4fbff" /><stop offset=".8" stop-color="#e2eef6" /><stop offset="1" stop-color="#c9d9e6" /></linearGradient><linearGradient id="bc-c" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9fd0ff" /><stop offset="1" stop-color="#dff1ff" /></linearGradient></defs>
-    <rect width="320" height="172" fill="url(#bc-m)" /><path d="M0 102h320" stroke="#f3cfae" stroke-width="2" /><path d="M0 144h320v28H0z" fill="#c9a27c" /><path d="M0 144h320" stroke="#fff" stroke-width="4" />{[30, 90, 210, 270].map(x => <path key={x} d={`M${x} 147v25`} stroke="#b38a63" stroke-width="1.500" />)}
-    {/* La finestra: da qui arriva il vento */}
-    <g transform="translate(246 24)"><rect width="58" height="66" rx="3" fill="#fff" /><rect x="4" y="4" width="50" height="58" fill="url(#bc-c)" /><path d="M29 4v58M4 33h50" stroke="#fff" stroke-width="3" /><circle cx="15" cy="16" r="6" fill="#ffe27a" />
-      <path class="bc-tenda" d="M2 2h24c-2 20 2 44-6 66H2z" fill="#ff8f6b" style={{ transformOrigin: '2px 2px' }} /><path d="M-4 0h66" stroke="#9a6232" stroke-width="3" stroke-linecap="round" /></g>
-    <g class="bc-vento" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"><path d="M240 54q-14-6-28 0M236 70q-18-6-36 2M242 40q-10-4-20 0" /></g>
-    {/* Il frigo */}
-    <g><rect x="132" y="16" width="94" height="128" rx="9" fill="url(#bc-f)" stroke="#9fb4c8" stroke-width="2" /><path d="M133 60h92" stroke="#9fb4c8" stroke-width="2" /><path d="M140 28v20M140 70v26" stroke="#9fb4c8" stroke-width="4" stroke-linecap="round" />
-      <g transform="translate(196 34) rotate(-12)"><path d="M-9-3a3 3 0 1 1 3-3h12a3 3 0 1 1 3 3 3 3 0 1 1-3 3H-6a3 3 0 1 1-3-3z" fill="#8fb0ff" /></g><path d="M170 44c-4-3-8 0-6 4l6 5 6-5c2-4-2-7-6-4z" fill="#ff7a8a" />
-      <path d="M140 144v4M218 144v4" stroke="#7d8ea3" stroke-width="4" stroke-linecap="round" /></g>
+export function Aereo() {
+  const [n, set] = useState(0), m = MESSAGGI[n % MESSAGGI.length]
+  return <Scenetta k="aereo"><g class={n % 3 === 2 ? 'f' : ''}>
+    <Pelo /><defs><linearGradient id="ae-m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cfeee6" /><stop offset="1" stop-color="#e9f8f3" /></linearGradient></defs>
+    <rect width="320" height="172" fill="url(#ae-m)" /><path d="M0 144h320v28H0z" fill="#d7a875" /><path d="M0 144h320" stroke="#fff" stroke-width="4" />{[40, 120, 200, 280].map(x => <path key={x} d={`M${x} 147v25`} stroke="#bf8f5e" stroke-width="1.500" />)}
+    {/* Quadretto e pianta */}
+    <g transform="translate(150 22)"><rect width="44" height="34" rx="2" fill="#fff" stroke="#c9a27c" stroke-width="3" /><path d="M6 28l10-12 8 8 6-6 8 10z" fill="#7cc38f" /><circle cx="31" cy="11" r="4" fill="#ffd34d" /></g>
+    <g transform="translate(206 104)"><path d="M-10 40h20l-3-16H-7z" fill="#e07a56" /><path d="M0 24c-2-10-10-14-14-20 8 2 12 8 14 14 1-9 4-16 10-20-1 8-4 14-8 20 4-4 9-5 13-4-4 4-9 6-15 10z" fill="#3f9f6c" /></g>
+    {/* La cassetta della posta */}
+    <g transform="translate(266 56)"><path d="M0 14a14 14 0 0 1 28 0v26H0z" fill="#e2383f" /><path d="M2 14a12 12 0 0 1 24 0" fill="none" stroke="#ff8f8f" stroke-width="2" /><path d="M8 26h12" stroke="#7a1520" stroke-width="3" stroke-linecap="round" /><text x="14" y="37" class="ae-p">POSTA</text>
+      <g class="ae-flag" style={{ transformOrigin: '30px 36px' }}><path d="M29 36V16" stroke="#59627d" stroke-width="2.400" stroke-linecap="round" /><path d="M30 16h10l-3 4 3 4H30z" fill="#ffd62e" /></g><path d="M12 40h4v16h-4z" fill="#8a6a4c" /></g>
     {/* Il blocchetto per terra */}
-    <g transform="translate(150 139)"><path d="M-14-4h28v9h-28z" fill="#e8c34d" /><path d="M-14-6h28v4h-28z" fill="#ffe27a" /><path d="M-14-1h28M-14 2h28" stroke="#c9a12a" stroke-width=".7" /></g>
-    <g class="bc-corpo" style={{ transformOrigin: '98px 150px' }} onAnimationIteration={e => e.animationName === 'bc-corpo' && set(n + 1)}>
-      <g transform="translate(46 36)"><Fronte wear="" /></g></g>
-    {[3, 2, 1].map(k => <Biglietto key={k} n={k} testo={frase[k - 1]} />)}
-    <g class="bc-corpo" style={{ transformOrigin: '98px 150px' }}><Braccio n="2" x={78} y={110} /><Braccio n="1" x={114} y={108} /></g>
-    <g class="bc-stelle" fill="#ffcf3a" stroke="#e39a00">{[[150, 40], [196, 30], [214, 72]].map(([x, y]) => <path key={x} d={`M${x} ${y - 6}l1.800 4 4.200.5-3.100 3 .8 4.300-3.700-2.100-3.700 2.100.8-4.300-3.100-3 4.200-.5z`} />)}</g>
-  </Scenetta>
+    <g transform="translate(128 139)"><path d="M-12-4h24v9h-24z" fill="#cfd8e6" /><path d="M-12-6h24v4h-24z" fill="#fff" /></g>
+    <g class="ae-corpo" style={{ transformOrigin: '82px 150px' }} onAnimationIteration={e => e.animationName.startsWith('ae-corpo') && set(n + 1)}><g transform="translate(30 36)"><Fronte wear="" /></g></g>
+    <g class="ae-obj">
+      <g class="ae-s1"><path d="M-15-11h30v22h-30z" fill="#fff" stroke="#c3cfe2" /><path d="M-15-7h30" stroke="#ffb3a1" stroke-width=".8" /><text class="ae-t" y="-1">{m[0]}</text><text class="ae-t" y="8">{m[1]}</text></g>
+      <g class="ae-s2"><path d="M-15-11h30L0 11z" fill="#fff" stroke="#c3cfe2" /></g>
+      <g class="ae-s3"><path d="M14 0L-12-9-6 0-12 9z" fill="#fff" stroke="#9fb0cc" stroke-linejoin="round" /><path d="M14 0L-6 0-9 5z" fill="#dfe7f3" /></g>
+    </g>
+    <g class="ae-corpo" style={{ transformOrigin: '82px 150px' }}><Braccio n="2" x={62} y={110} /><Braccio n="1" x={98} y={108} /></g>
+    <g class="ae-stelle" fill="#ffcf3a" stroke="#e39a00">{[[250, 40], [300, 44], [280, 26]].map(([x, y]) => <path key={x} d={`M${x} ${y - 6}l1.800 4 4.200.5-3.100 3 .8 4.300-3.700-2.100-3.700 2.100.8-4.300-3.100-3 4.200-.5z`} />)}</g>
+  </g></Scenetta>
 }

@@ -5,7 +5,7 @@ import { Fold, setFold } from './fold.jsx'
 import { useKeep } from './hot.js'
 import { newId } from './app.jsx'
 import { Vista } from './cruscotto.jsx'
-import { Frigo } from './scenette.jsx'
+import { Aereo } from './scenette.jsx'
 import * as L from './logic.js'
 
 const CARTA = { giallo: '#fbe66b', verde: '#b9e08f', azzurro: '#9fd3ec', rosa: '#f9b3c9', arancio: '#fbbf7d', viola: '#cbb8ec' }, KEYS = Object.keys(CARTA)
@@ -27,7 +27,7 @@ export function Note({ c }) {
   const list = L.sortNotes(c.s.notes)
   if (!list.length && !c.can.edit) return null
   return <Fold class="tint" id="note" head={<><Icon n="note" />Blocco note{list.length > 0 && <span>{list.length}</span>}</>}>
-    <Vista alto="320/172"><Frigo /></Vista>
+    <Vista alto="320/172"><Aereo /></Vista>
     {list.length ? <div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div> : <p class="calm">Cose da ricordare, misure, idee regalo: le legge tutta la famiglia.</p>}
     {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editNote')}><Icon n="plus" s={18} />Aggiungi nota</button></div>}</Fold>
 }
