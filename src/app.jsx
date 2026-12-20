@@ -217,7 +217,7 @@ function Mese({ c, back, onBack }) {
   return <>
     {!now && x.open.length > 0 && <Fold class="tint hot" id="sospeso" head={<><Icon n="bell" />Ancora da pagare<span>{L.euro(sum(x.open, 'amount'))}</span></>}><ul class="rows">{x.open.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul></Fold>}
     <Fold class="tint" id="pagate" head={<><Icon n="check" />Scadenze pagate<Tot n={sum(x.paid, 'amount')} /></>}>{x.paid.length ? <ul class="rows">{x.paid.map(d => <DeadlineRow key={d.id} d={d} c={c} />)}</ul> : <p class="calm">Niente di pagato {a(key)}.</p>}</Fold>
-    <Fold class="tint" id="registro" head={<><Icon n="book" />Costi<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
+    <Fold class="tint" id="registro" head={<><Icon n="book" />Costi mensili<Tot n={x.reg.reduce((n, r) => n + sum(r.list, 'price'), 0)} /></>}>
       {x.reg.length > 0 && <ul class="rows">{x.entries.filter(l => l.cat !== 'salute').map(l => <EntryRow key={l.id} c={c} l={l} />)}</ul>}
       {!x.reg.length && <p class="calm">Nessuna spesa segnata {a(key)}.</p>}</Fold>
     <Autos c={c} month={key} at={a(key)} day={day} />
