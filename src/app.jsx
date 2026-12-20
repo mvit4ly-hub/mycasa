@@ -192,7 +192,6 @@ function Scadenze({ c }) {
     <div class="over">
     <div class="quick lunga"><input type="search" placeholder="Cerca costi e scadenze" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn prim" aria-label="Aggiungi costo" onClick={() => c.open('entry', { ...when, ...(nuovo || {}) })}><Icon n="plus" s={20} />Aggiungi</button></div>
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per segnare il costo</p><div class="chips scroll">{hints.map(x => <button key={x.name} onClick={() => segnaCosto(c, x, when)}><Icon n="plus" s={16} />{x.name}</button>)}</div></div>}
-    <FilaBtn c={c} k="costi" data={{ k: 'costi', ...when }} />
     {!f && back === 0 && (c.can.edit || !open.length) && <section class="tint"><h2><Icon n="cal" />{open.length ? 'Scadenze aperte' : 'Nessuna scadenza aperta'}{open.length > 0 && <span>{open.length}</span>}</h2>
         {!open.length && <p class="calm">{c.can.edit ? 'Bollette, bollo, revisione: l’app avvisa tutti in anticipo.' : 'Quando qualcuno ne aggiunge una, la vedi qui.'}</p>}
         {piuScadenza}</section>}
