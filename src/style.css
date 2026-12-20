@@ -224,7 +224,7 @@ nav{padding-inline:4px}nav button{height:64px}nav [aria-current]{font-weight:700
 .over .pharm .tx strong{font-weight:500}.tab-spesa .in.ph .tick[aria-checked=true]::before{background:#e2374b;border-color:#e2374b}
 
 /* Avviso quando le sveglie non possono suonare */
-.notice{margin:0 18px 14px;padding:14px 16px;border-radius:22px;background:#ffd62e;color:#141a33;display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.35}.notice p{flex:1}.notice strong{display:block;font-size:17px;margin-bottom:2px}.over .notice .btn{flex:none;background:#141a33;color:#fff;border:0}.acts .notice{margin:0}
+.notice{margin:0 18px 14px;padding:14px 16px;border-radius:22px;background:#ffd62e;color:#141a33;display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.35}.notice p{flex:1}.notice strong{display:block;font-size:17px;margin-bottom:2px}.over .notice .btn{flex:none;background:#141a33;color:#fff;border:0}.acts .notice{margin:0}.over>*+.notice{margin-top:16px}
 
 /* Meteo nella testata */
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-top:-6px}.wx{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 10px;border-radius:22px;background:rgb(12 22 66/.34);color:#fff}.wx b{font:700 21px Familjen,sans-serif}.wx.add{font-weight:600;font-size:15px;gap:4px}
