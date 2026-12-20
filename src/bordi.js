@@ -6,6 +6,7 @@ export const giaDentro = (schermo, pagina, bordi) => bordi > 0 && schermo - pagi
 
 export function controllaBordi(html = document.documentElement) {
   if (!Capacitor.isNativePlatform()) return
+  html.setAttribute('data-app', '') // accende la fascia grigia dietro l'orologio e le icone del telefono
   // Fuori dal body, così legge sempre le misure vere
   const riga = document.createElement('i'), alte = {}
   riga.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding:var(--safe-area-inset-top,env(safe-area-inset-top,0px)) 0 var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))'
