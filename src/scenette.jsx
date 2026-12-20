@@ -75,6 +75,12 @@ const BRUTTE = [['Lista spesa:', 'ossi, ossi,', 'altri ossi'], ['Domani:', 'dorm
 const Palla = () => <><path d="M-10-3L-6-10 1-9 7-11 11-4 10 4 5 10-3 9-9 8-11 2z" fill="#fffdf4" stroke="#a9acc4" stroke-width="1" stroke-linejoin="round" /><path d="M-6-10l3 8-8 4M-3-2l8-3 2-6M5-5l5 9M-3-2l1 11M5-5L1 4l4 6M1 4l-10 4" fill="none" stroke="#b9bcd2" stroke-width="1" stroke-linejoin="round" /><path d="M1 4l9 0-5 6-8-1z" fill="#8f94b5" opacity=".25" /></>
 const FOGLIO = 'M116 50l4-2 4 2 5-3 5 3 4-2 6 2 4-3 5 3 5-2 5 2 4-3 6 3 5-2 5 2 5-3 5 3 5-2V128H116z'
 const PILA = [[270, 152], [290, 153], [280, 143], [293, 138], [268, 139]]
+const Braccio = ({ n, giu, x, y, children }) => {
+  const o = { transformOrigin: '0 0' }, av = k => <g transform="translate(22 0)"><g class={'bz-g' + n + giu} style={o}>{k}</g></g>
+  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={'bz-a' + n + giu} style={o}>
+    <path d="M0 0H22" stroke="#b87434" stroke-width="14" />{av(<><path d="M0 0H20" stroke="#b87434" stroke-width="14" /><path d="M0 0H20" stroke="#e2a055" stroke-width="11.500" /></>)}<path d="M0 0H22" stroke="#e2a055" stroke-width="11.500" />
+    {av(<g transform="translate(22 0)">{children}<ellipse rx="8" ry="7.200" fill="url(#o-muz)" stroke="#cfae7d" stroke-width=".8" /><path d="M3-3.500q3 .5 3.500 1.500M3.500 1q2.500 0 3.500 1" fill="none" stroke="#cfae7d" stroke-width="1.200" /></g>)}</g></g>
+}
 export function Brutte() {
   const [n, set] = useState(0), righe = BRUTTE[n % BRUTTE.length], fuori = n % 3 === 2, giu = fuori ? ' f' : '', dentro = Math.min(PILA.length, (n - Math.floor(n / 3)) % 7)
   return <Scenetta k="brut">
@@ -91,9 +97,10 @@ export function Brutte() {
       {righe.map((x, i) => <g key={i} clip-path={`url(#bz-c${i})`}><text class="bz-t" x="122" y={70 + i * 20}>{x}</text></g>)}<path class="bz-no" d="M126 64L190 84 126 104" pathLength="100" fill="none" stroke="#e2383f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
     <path d="M110 40h94v8h-94z" fill="#5540b0" /><path d="M118 44h78" stroke="#fff" stroke-width="1.500" stroke-dasharray="5 6" opacity=".7" />
     <g class={'bz-px' + (fuori ? ' f' : '')}><g class={'bz-py' + (fuori ? ' f' : '')}><g class="bz-pr"><Palla /></g></g></g>
-    <g fill="none" stroke-linecap="round"><path class={'bz-b1' + giu} stroke="#b87434" stroke-width="14" /><path class={'bz-b1' + giu} stroke="#e2a055" stroke-width="11.500" /><path class={'bz-b2' + giu} stroke="#b87434" stroke-width="14" /><path class={'bz-b2' + giu} stroke="#e2a055" stroke-width="11.500" /></g>
-    <g class={'bz-z1' + giu}><g class="bz-mat"><path d="M0 0l-6.300 5.800 5.200 3z" fill="#ffe0b5" /><path d="M0 0l-2.500 2.300 2.100 1.200z" fill="#e2383f" /><path d="M-6.300 5.800l5.200 3-14 24.200-5.200-3z" fill="url(#bz-l)" /><path d="M-20.300 30l5.200 3-2 3.500-5.200-3z" fill="#f58fa0" /></g><ellipse cx="-7" cy="13" rx="8" ry="7" fill="url(#o-muz)" stroke="#cfae7d" stroke-width=".8" /><path d="M-5 9q3 1 4 3M-5 13q3 0 4 2" fill="none" stroke="#cfae7d" stroke-width="1.200" stroke-linecap="round" /></g>
-    <g class={'bz-z2' + giu}><ellipse cx="0" cy="0" rx="7.500" ry="7" fill="url(#o-muz)" stroke="#cfae7d" stroke-width=".8" /><path d="M2-3q3 1 4 3M2 1q3 0 3 2" fill="none" stroke="#cfae7d" stroke-width="1.200" stroke-linecap="round" /></g>
+    {/* Le braccia stanno nel corpo e girano solo su spalla e gomito: la lunghezza non cambia mai. Ai bordi del foglio arriva la matita lunga. */}
+    <g class={'bz-corpo' + giu} style={{ transformOrigin: '58px 150px' }}>
+      <Braccio n="2" giu={giu} x={38} y={110} /><Braccio n="1" giu={giu} x={74} y={108}><g class={'bz-mt' + giu} style={{ transformOrigin: '0 0' }}><g class="bz-mat"><path d="M-12-3.200H58v6.400H-12z" fill="url(#bz-l)" /><path d="M-12 0H58" stroke="#c98500" stroke-width=".8" opacity=".6" /><path d="M58-3.200L68 0 58 3.200z" fill="#ffe0b5" /><path d="M64.500-1.100L68 0l-3.500 1.100z" fill="#e2383f" /><path d="M-15-3.200h4v6.400h-4z" fill="#b9c1d3" /><path d="M-15-3.200h-2.500a3.200 3.200 0 0 0 0 6.400h2.500z" fill="#f58fa0" /></g></g></Braccio>
+    </g>
     <g class="bz-strappo" stroke="#5540b0" stroke-width="2.200" stroke-linecap="round"><path d="M206 52l8-5M208 62h10M204 42l5-8M110 38l-5-7" /></g>
     <path d="M0 140h238v7H0z" fill="#e5b27a" /><path d="M0 147h234v25H0z" fill="url(#bz-t)" /><path d="M0 141h238" stroke="#fff" stroke-width="1.500" opacity=".5" /><g transform="translate(214 135)"><path d="M-8-10h15l-2 15H-6z" fill="#3aa58a" /><path d="M-4-10l-2-14M0-10v-17M4-10l3-13" stroke="#ffcf3a" stroke-width="3" stroke-linecap="round" /><path d="M-8-10h15" stroke="#1f7a56" stroke-width="2" /></g>
     <g class="bz-cesto" style={{ transformOrigin: '281px 164px' }}>{PILA.slice(0, dentro).map(([x, y]) => <g key={x} transform={`translate(${x} ${y}) scale(.95) rotate(${x * 7})`}><Palla /></g>)}<path d="M254 118l6 46h42l6-46q-27 10-54 0z" fill="#8087ad" fill-opacity=".38" stroke="#5d6488" stroke-width="2" stroke-linejoin="round" /><path d="M262 121l5 43M272 123l3 41M281 123v41M290 123l-3 41M300 121l-5 43M256 134q25 8 50 0M258 149q23 7 46 0" fill="none" stroke="#5d6488" stroke-width="1.200" opacity=".75" /><path d="M254 118q27 11 54 0" fill="none" stroke="#424869" stroke-width="3" stroke-linecap="round" /></g>
