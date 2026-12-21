@@ -615,7 +615,7 @@ function Spesa({ c }) {
 }
 // Liste pronte: si toccano le voci che servono e si aggiungono tutte insieme. Sono della famiglia e si possono cambiare.
 const LISTE = {
-  spesa: { title: 'Lista prodotti supermercato', nome: 'Lista prodotti supermercato', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: L.CATS, guess: L.guessCat, pic: L.emojiOf, catPic: L.CAT_EMOJI, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.', done: 'alla spesa' },
+  spesa: { title: 'Lista prodotti supermercato', nome: 'Lista prodotti supermercato', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: [], guess: L.guessReparto, pic: L.emojiOf, catPic: L.CAT_EMOJI, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.', done: 'alla spesa' },
   medicine: { title: 'Farmaci utilizzati', nome: 'Farmaci utilizzati', uno: 'medicina', tanti: 'medicine', reparto: 'Tabella', key: 'usualMeds', of: L.usualMedsOf, cats: L.MED_CATS, guess: L.guessMedCat, pic: L.medEmoji, catPic: { ...L.MED_EMOJI, 'In uso': '🏠' }, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria.', done: 'nella spesa, in Farmacia' },
   costi: { title: 'Lista costi', nome: 'Lista costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pic: L.costEmoji, catPic: L.COST_EMOJI, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso.' },
 }
@@ -650,7 +650,7 @@ function UsualSheet({ c, data }) {
   }
   if (form) return <Sheet title={`Modifica ${K.uno}`} onClose={() => setForm(null)}><form onSubmit={save} noValidate>
     <Field label="Nome" error={form.err}>{id => <input id={id} value={form.name} maxLength={60} onInput={e => setForm({ ...form, name: e.target.value, err: '' })} />}</Field>
-    <Field label={K.reparto}>{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{cats.map(x => <option key={x}>{x}</option>)}{!costi && <option value={NUOVO}>+ Nuovo reparto…</option>}</select>}</Field>
+    <Field label={K.reparto}>{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{(kind === 'spesa' ? L.repartiOf(list) : cats).map(x => <option key={x}>{x}</option>)}{!costi && <option value={NUOVO}>+ Nuovo reparto…</option>}</select>}</Field>
     {form.cat === NUOVO && <Field label="Nome del reparto nuovo" error={form.errR}>{id => <input id={id} data-focus value={form.nuovo || ''} maxLength={30} placeholder="Per esempio: Cose per il cane" onInput={e => setForm({ ...form, nuovo: e.target.value, errR: '' })} />}</Field>}
     <button class="btn prim wide">Salva</button>
     <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was}: fuori dalla ${K.title.toLowerCase()}`); setForm(null) }}>Togli dalla {K.title.toLowerCase()}</button></form></Sheet>
@@ -718,7 +718,7 @@ function OtherSheet({ c, data }) {
     <button class="btn prim wide">Aggiungi alla lista</button></form></Sheet>
 }
 function NewItem({ c, data }) {
-  const [v, set] = useKeep(c.slot + '.nuovo', { name: data?.name || '', qty: data?.qty || '', note: '', cat: '' }), [err, setErr] = useState(''), [errR, setErrR] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }, cat0 = v.cat || L.guessCat(v.name)
+  const [v, set] = useKeep(c.slot + '.nuovo', { name: data?.name || '', qty: data?.qty || '', note: '', cat: '' }), [err, setErr] = useState(''), [errR, setErrR] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }, cat0 = v.cat || L.guessReparto(v.name)
   const cat = cat0
   const save = e => {
     e.preventDefault(); const name = v.name.trim().replace(/^./, x => x.toUpperCase()); if (!name) return setErr('Scrivi che cosa serve.')
@@ -734,7 +734,7 @@ function NewItem({ c, data }) {
   }
   return <Sheet title="Nuovo prodotto" onClose={c.close}><form onSubmit={save} noValidate>
     <div class="two"><Field label="Prodotto" error={err}>{f => <input id={f} data-focus value={v.name} placeholder="Pane, mele" maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field><Field label="Quantità">{f => <input id={f} value={v.qty} placeholder="2, 500 g" maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field></div>
-    <Field label="Reparto">{f => <select id={f} value={reparto(cat)} onChange={e => up({ cat: e.target.value })}>{L.catsOf(L.usualOf(c.s.family), L.CATS).map(x => <option key={x}>{x}</option>)}<option value={NUOVO}>+ Nuovo reparto…</option></select>}</Field>
+    <Field label="Reparto">{f => <select id={f} value={reparto(cat)} onChange={e => up({ cat: e.target.value })}>{L.repartiOf(L.usualOf(c.s.family)).map(x => <option key={x}>{x}</option>)}<option value={NUOVO}>+ Nuovo reparto…</option></select>}</Field>
     {cat === NUOVO && <Field label="Nome del reparto nuovo" error={errR}>{f => <input id={f} data-focus value={v.nuovo || ''} maxLength={30} placeholder="Per esempio: Cose per il cane" onInput={e => { up({ nuovo: e.target.value }); setErrR('') }} />}</Field>}
     <Field label="Nota">{f => <input id={f} value={v.note} placeholder="Marca, formato, alternativa" maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <button class="btn prim wide">Aggiungi alla spesa</button></form></Sheet>
@@ -746,7 +746,7 @@ function ItemSheet({ c, data: id }) {
   const save = e => { e.preventDefault(); if (!v.name.trim()) return; c.write([{ op: 'patch', col: 'shopping', id, data: { name: v.name.trim(), qty: v.qty.trim(), cat: v.cat, note: v.note.trim() } }], 'Prodotto aggiornato'); c.close() }
   return <Sheet title="Modifica prodotto" onClose={c.close}><form onSubmit={save}>
     <div class="two"><Field label="Prodotto">{f => <input id={f} value={v.name} required maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field><Field label="Quantità">{f => <input id={f} value={v.qty} placeholder="2, 500 g" maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field></div>
-    <Field label="Reparto">{f => <select id={f} value={reparto(v.cat)} onChange={e => up({ cat: e.target.value })}>{L.catsOf([...L.usualOf(c.s.family), v], L.CATS).map(x => <option key={x}>{x}</option>)}</select>}</Field>
+    <Field label="Reparto">{f => <select id={f} value={reparto(v.cat)} onChange={e => up({ cat: e.target.value })}>{L.repartiOf([...L.usualOf(c.s.family), { cat: reparto(v.cat) }]).map(x => <option key={x}>{x}</option>)}</select>}</Field>
     <Field label="Nota">{f => <input id={f} value={v.note} placeholder="Marca, formato, alternativa" maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <p class="hint">Aggiunto da {c.by(i.by)}</p>
     <button class="btn prim wide">Salva modifiche</button>

@@ -305,6 +305,10 @@ export const usualOf = family => (family?.usual || []).filter(x => x.mine || !BY
 // I reparti: quelli fissi più quelli creati dalla famiglia (un reparto esiste finché ha almeno un prodotto)
 export const catsOf = (list, base) => [...base, ...new Set(list.map(x => x.cat).filter(k => k && !base.includes(k)))]
 export const catIdx = k => { const i = CATS.indexOf(k); return i < 0 ? 99 : i }
+// Reparti della lista prodotti supermercato: solo quelli creati dalla famiglia. Farmacia e Acquisti vari restano perché decidono la sezione della spesa
+export const SENZA = 'Senza reparto'
+export const guessReparto = n => { const g = guessCat(n); return g === 'Farmacia' ? g : ELSEWHERE.includes(g) || g === 'Acquisti vari' ? 'Acquisti vari' : SENZA }
+export const repartiOf = list => [...new Set([SENZA, ...catsOf(list, []), 'Farmacia', 'Acquisti vari'])]
 const WORDS = [
   ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio ghiacciol sofficini'],
   ['Animali', 'croccantini crocchette lettiera antiparassit mangime'],
