@@ -1,4 +1,4 @@
-// I disegni animati con Otto. Spesa: la mongolfiera. Farmaci: Otto giocoliere. Blocco note: l'aeroplanino di carta. Non si fermano mai, tranne quando non si vedono.
+// I disegni animati con Otto. Spesa: la mongolfiera. Farmaci: il dottor Otto. Blocco note: Otto al computer. Non si fermano mai, tranne quando non si vedono.
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Pelo, Fronte } from './otto.jsx'
 import * as L from './logic.js'
@@ -38,65 +38,75 @@ export function Mongolfiera({ l, sel, onPick }) {
   </Scenetta>
 }
 
-// ---------- Farmaci: Otto giocoliere ----------
-// Le medicine più prese sono pastiglie che Otto fa volteggiare: più una è stata presa, più è grande.
-// Le pastiglie fanno tutte lo stesso giro (alta da destra a sinistra, bassa da sinistra a destra), sfasate: le zampe lanciano a turno.
-// Le braccia girano solo su spalla e gomito; i tempi sono in style.css (gi-) e si adattano a quante sono le pastiglie
-const GIRO = 2.6
-function Pastiglia({ i, H, quota, conta, tinta: [a, b], cls, onPick }) {
-  const s = .7 + .5 * quota
-  return <g class={'f-p' + cls} onClick={onPick}><g class="gi-b" style={{ animationDelay: -i * H + 's' }}><g class="g-s"><g transform={`scale(${s})`}>
-    <g class="gi-spin" style={{ animationDelay: -i * .37 + 's' }}><rect x="-17" y="-8" width="34" height="16" rx="8" fill="#fff" /><path d="M0-8h9a8 8 0 0 1 0 16H0z" fill={b} /><rect x="-17" y="-8" width="34" height="16" rx="8" fill="none" stroke={b} stroke-width="1.800" /><path d="M-11-4h9" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".7" /></g>
-    {conta > 0 && <g transform="translate(0 -17)"><circle r="8.500" fill="#fff" stroke={b} stroke-width="1.800" /><text y="4.200" font-size="12">{conta}</text></g>}</g></g></g></g>
+// Un braccio di Otto: gira solo sulla spalla e sul gomito, la lunghezza non cambia mai. Col camice le maniche sono bianche
+const Braccio = ({ p, n, x, y, camice, style1, style2 }) => {
+  const o = { transformOrigin: '0 0' }, [k, m] = camice ? ['#b9c4d8', '#fff'] : ['#b87434', '#e2a055'], av = c => <g transform="translate(22 0)"><g class={p + '-g' + n} style={{ ...o, ...style2 }}>{c}</g></g>
+  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={p + '-a' + n} style={{ ...o, ...style1 }}>
+    <path d="M0 0H22" stroke={k} stroke-width="14" />{av(<><path d="M0 0H20" stroke={k} stroke-width="14" /><path d="M0 0H20" stroke={m} stroke-width="11.500" /></>)}<path d="M0 0H22" stroke={m} stroke-width="11.500" />
+    {av(<g transform="translate(22 0)"><ellipse rx="8" ry="7.200" fill="url(#o-muz)" stroke="#cfae7d" stroke-width=".8" /><path d="M3-3.500q3 .5 3.500 1.500M3.500 1q2.500 0 3.500 1" fill="none" stroke="#cfae7d" stroke-width="1.200" /></g>)}</g></g>
 }
-export function Giocoliere({ l, sel, onPick, tinte }) {
-  const v = l.length ? l : [0, 1, 2].map(t => ({ id: 'v' + t, n: 0, t })), max = l[0]?.n || 1, n = v.length, H = GIRO / n
-  const dsx = ((-.8 * GIRO) % H + H) % H
-  return <Scenetta k="gioco"><g style={{ '--h': H + 's', '--d': -dsx + 's' }}>
-    <Pelo /><defs><radialGradient id="gi-l" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff6c4" stop-opacity=".7" /><stop offset="1" stop-color="#fff6c4" stop-opacity="0" /></radialGradient></defs>
-    <rect width="320" height="172" fill="#6e1a2a" />{[...Array(12)].map((_, k) => <path key={k} d={`M160 -30L${-60 + k * 37} 172h37z`} fill={k % 2 ? '#8e2335' : '#a3303f'} />)}
-    <path d="M0 0h46c-6 50-2 110 10 172H0zM320 0h-46c6 50 2 110-10 172h56z" fill="#8e1b2a" /><path d="M46 0c-6 50-2 110 10 172M274 0c6 50 2 110-10 172" fill="none" stroke="#ffcf3a" stroke-width="3" />
-    <path d="M0 4q80 20 160 0t160 0" fill="none" stroke="#5b2a1a" stroke-width="1.500" />{[...Array(11)].map((_, k) => { const x = 8 + k * 30, y = 4 + 10 * Math.sin(Math.PI * ((x % 160) / 160)); return <path key={k} d={`M${x - 7} ${y}h14l-7 11z`} fill={['#ffcf3a', '#3f7de0', '#2fae7b'][k % 3]} /> })}
-    <path class="gi-luce" d="M138-10h44l58 168H80z" fill="url(#gi-l)" />
-    <path d="M0 150h320v22H0z" fill="#5b2f22" /><path d="M0 150h320" stroke="#8a5238" stroke-width="2.500" /><ellipse cx="160" cy="160" rx="70" ry="7" fill="#fff6c4" opacity=".3" />
-    <g><path d="M124 150h72v18h-72z" fill="#2c49c4" /><path d="M124 150l9 9 9-9 9 9 9-9 9 9 9-9 9 9 9-9" fill="none" stroke="#fff" stroke-width="2" /><ellipse cx="160" cy="150" rx="36" ry="6" fill="#ffcf3a" /><ellipse cx="160" cy="149" rx="32" ry="4" fill="#ffe27a" /></g>
-    <g class="gi-corpo"><g transform="translate(110 38)"><Fronte wear="" /></g>
-      <Braccio p="gi" n="2" x={142} y={114} /><Braccio p="gi" n="1" x={178} y={112} /></g>
-    {v.map((m, i) => <Pastiglia key={m.id} i={i} H={H} quota={m.n / max} conta={m.n} tinta={tinte[m.t % 6]} cls={stato(sel, m)} onPick={() => m.n && onPick(m.id)} />)}
+// Il piede di un braccio che punta verso (tx, ty), appena piegato
+const punta = (sx, sy, tx, ty) => { const g = Math.atan2(ty - sy, tx - sx) * 180 / Math.PI; return [{ transform: `rotate(${g - 9}deg)` }, { transform: 'rotate(18deg)' }] }
+// Gira solo quando la scena si vede
+function useGiro(ms, fn) {
+  const r = useRef(); useEffect(() => { const t = setInterval(() => { if (!r.current?.closest('[data-ferma]')) fn() }, ms); return () => clearInterval(t) }, []); return r
+}
+
+// ---------- Farmaci: il dottor Otto ----------
+// Le medicine più prese sono flaconi sullo scaffale: più una è stata presa, più il flacone è grande.
+// Il dottor Otto li controlla uno alla volta indicandoli; se ne scegli una, indica sempre quella
+export function Dottore({ l, sel, onPick, tinte }) {
+  const v = l.length ? l : [0, 1, 2].map(t => ({ id: 'v' + t, n: 0, t })), max = l[0]?.n || 1, n = v.length
+  const [cur, setCur] = useState(0), r = useGiro(1800, () => setCur(c => c + 1)), i = sel ? v.indexOf(sel) : cur % n
+  const fl = v.map((m, k) => { const q = m.n / max, h = 26 + 22 * q, w = 18 + 9 * q; return { m, x: 168 + (k + .5) * (136 / n), h, w } })
+  const [s1, s2] = punta(92, 108, fl[i].x, 96 - fl[i].h * .6)
+  return <Scenetta k="dt"><g ref={r}>
+    <Pelo /><rect width="320" height="172" fill="#e6f4f4" /><path d="M0 112h320" stroke="#cfe5e6" stroke-width="2" /><path d="M0 146h320v26H0z" fill="#b9d4e0" /><path d="M0 146h320" stroke="#fff" stroke-width="3" />
+    <g transform="translate(14 20)"><rect width="38" height="50" rx="3" fill="#fff" stroke="#c3cfe2" stroke-width="2" />{[['E', 13, 14], ['F P', 9, 26], ['T O Z', 6.500, 36], ['L P E D', 5, 45]].map(([t, z, y]) => <text key={y} x="19" y={y} class="dt-e" font-size={z}>{t}</text>)}</g>
+    <g transform="translate(130 18)"><rect width="22" height="22" rx="4" fill="#2fae7b" /><path d="M8 4h6v5h5v6h-5v5H8v-5H3V9h5z" fill="#fff" /></g>
+    <path d="M160 96h152v6H160z" fill="#c9905a" /><path d="M162 102h4v8h-4zM304 102h4v8h-4z" fill="#a87442" /><path d="M160 140h152v6H160z" fill="#c9905a" />
+    <g transform="translate(176 120)"><rect width="30" height="20" rx="3" fill="#fff" stroke="#c3cfe2" /><path d="M10 10h10M15 5v10" stroke="#e2383f" stroke-width="3" /></g><g transform="translate(250 116)"><rect width="22" height="24" rx="4" fill="#bfe4ff" opacity=".8" /><path d="M2 6h18" stroke="#fff" stroke-width="2" /></g>
+    {fl.map(({ m, x, h, w }, k) => { const [a, b] = tinte[m.t % 6]; return <g key={m.id} class={'f-p' + stato(sel, m)} onClick={() => m.n && onPick(m.id)}><g class={'dt-f' + (k === i ? ' su-ora' : '')} style={{ transformOrigin: `${x}px 96px` }}><g class="g-s" style={{ transformOrigin: `${x}px 96px` }}>
+      <rect x={x - w / 2} y={96 - h} width={w} height={h} rx="5" fill={a} stroke={b} stroke-width="1.800" /><rect x={x - w / 2 - 2} y={90 - h} width={w + 4} height="8" rx="2.500" fill={b} /><rect x={x - w / 2 + 3} y={96 - h * .72} width={w - 6} height={h * .4} rx="2" fill="#fff" />
+      <path d={`M${x - w / 2 + 4} ${92 - h}v${h - 4}`} stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".55" />
+      {m.n > 0 && <text x={x} y={96 - h * .72 + h * .2 + 4} font-size="12" class="dt-n">{m.n}</text>}</g></g></g> })}
+    <g transform="translate(24 36)"><Fronte wear="" medico /></g>
+    <g transform="translate(64 114) rotate(-6)"><rect x="-11" y="-14" width="22" height="28" rx="2" fill="#c9905a" /><rect x="-9" y="-11" width="18" height="23" fill="#fff" /><path d="M-5-15h10v4H-5z" fill="#8f9ab8" /><path d="M-6-5h12M-6 0h12M-6 5h8" stroke="#9fb0cc" stroke-width="1.300" /></g>
+    <Braccio p="dt" n="2" x={56} y={110} camice style1={{ transform: 'rotate(83deg)' }} style2={{ transform: 'rotate(-118deg)' }} />
+    <Braccio p="dt" n="1" x={92} y={108} camice style1={s1} style2={s2} />
   </g></Scenetta>
 }
 
-// ---------- Blocco note: l'aeroplanino di carta ----------
-// Otto prende un foglietto, lo mostra, lo piega in un aeroplanino e lo lancia: fa il giro della morte ed entra nella cassetta della posta.
-// Un giro su tre l'aeroplanino torna indietro e gli atterra in testa: Otto si scrolla, lo riprende e lo rilancia.
-// Le braccia girano solo su spalla e gomito, la lunghezza non cambia mai. I tempi sono in style.css (ae-), per lo stesso giro di 14 secondi
-const MESSAGGI = [['Ciao', 'a tutti!'], ['Pappa', 'alle 8'], ['Parco', 'dopo?'], ['Prendimi', 'una palla'], ['Vi voglio', 'bene']]
-const Braccio = ({ p = 'ae', n, x, y, children }) => {
-  const o = { transformOrigin: '0 0' }, av = k => <g transform="translate(22 0)"><g class={p + '-g' + n} style={o}>{k}</g></g>
-  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={p + '-a' + n} style={o}>
-    <path d="M0 0H22" stroke="#b87434" stroke-width="14" />{av(<><path d="M0 0H20" stroke="#b87434" stroke-width="14" /><path d="M0 0H20" stroke="#e2a055" stroke-width="11.500" /></>)}<path d="M0 0H22" stroke="#e2a055" stroke-width="11.500" />
-    {av(<g transform="translate(22 0)">{children}<ellipse rx="8" ry="7.200" fill="url(#o-muz)" stroke="#cfae7d" stroke-width=".8" /><path d="M3-3.500q3 .5 3.500 1.500M3.500 1q2.500 0 3.500 1" fill="none" stroke="#cfae7d" stroke-width="1.200" /></g>)}</g></g>
-}
-export function Aereo() {
-  const [n, set] = useState(0), m = MESSAGGI[n % MESSAGGI.length]
-  return <Scenetta k="aereo"><g class={n % 3 === 2 ? 'f' : ''}>
-    <Pelo /><defs><linearGradient id="ae-m" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cfeee6" /><stop offset="1" stop-color="#e9f8f3" /></linearGradient></defs>
-    <rect width="320" height="172" fill="url(#ae-m)" /><path d="M0 144h320v28H0z" fill="#d7a875" /><path d="M0 144h320" stroke="#fff" stroke-width="4" />{[40, 120, 200, 280].map(x => <path key={x} d={`M${x} 147v25`} stroke="#bf8f5e" stroke-width="1.500" />)}
-    {/* Quadretto e pianta */}
-    <g transform="translate(150 22)"><rect width="44" height="34" rx="2" fill="#fff" stroke="#c9a27c" stroke-width="3" /><path d="M6 28l10-12 8 8 6-6 8 10z" fill="#7cc38f" /><circle cx="31" cy="11" r="4" fill="#ffd34d" /></g>
-    <g transform="translate(206 104)"><path d="M-10 40h20l-3-16H-7z" fill="#e07a56" /><path d="M0 24c-2-10-10-14-14-20 8 2 12 8 14 14 1-9 4-16 10-20-1 8-4 14-8 20 4-4 9-5 13-4-4 4-9 6-15 10z" fill="#3f9f6c" /></g>
-    {/* La cassetta della posta */}
-    <g transform="translate(266 56)"><path d="M0 14a14 14 0 0 1 28 0v26H0z" fill="#e2383f" /><path d="M2 14a12 12 0 0 1 24 0" fill="none" stroke="#ff8f8f" stroke-width="2" /><path d="M8 26h12" stroke="#7a1520" stroke-width="3" stroke-linecap="round" /><text x="14" y="37" class="ae-p">POSTA</text>
-      <g class="ae-flag" style={{ transformOrigin: '30px 36px' }}><path d="M29 36V16" stroke="#59627d" stroke-width="2.400" stroke-linecap="round" /><path d="M30 16h10l-3 4 3 4H30z" fill="#ffd62e" /></g><path d="M12 40h4v16h-4z" fill="#8a6a4c" /></g>
-    {/* Il blocchetto per terra */}
-    <g transform="translate(128 139)"><path d="M-12-4h24v9h-24z" fill="#cfd8e6" /><path d="M-12-6h24v4h-24z" fill="#fff" /></g>
-    <g class="ae-corpo" style={{ transformOrigin: '82px 150px' }} onAnimationIteration={e => e.animationName.startsWith('ae-corpo') && set(n + 1)}><g transform="translate(30 36)"><Fronte wear="" /></g></g>
-    <g class="ae-obj">
-      <g class="ae-s1"><path d="M-15-11h30v22h-30z" fill="#fff" stroke="#c3cfe2" /><path d="M-15-7h30" stroke="#ffb3a1" stroke-width=".8" /><text class="ae-t" y="-1">{m[0]}</text><text class="ae-t" y="8">{m[1]}</text></g>
-      <g class="ae-s2"><path d="M-15-11h30L0 11z" fill="#fff" stroke="#c3cfe2" /></g>
-      <g class="ae-s3"><path d="M14 0L-12-9-6 0-12 9z" fill="#fff" stroke="#9fb0cc" stroke-linejoin="round" /><path d="M14 0L-6 0-9 5z" fill="#dfe7f3" /></g>
-    </g>
-    <g class="ae-corpo" style={{ transformOrigin: '82px 150px' }}><Braccio n="2" x={62} y={110} /><Braccio n="1" x={98} y={108} /></g>
-    <g class="ae-stelle" fill="#ffcf3a" stroke="#e39a00">{[[250, 40], [300, 44], [280, 26]].map(([x, y]) => <path key={x} d={`M${x} ${y - 6}l1.800 4 4.200.5-3.100 3 .8 4.300-3.700-2.100-3.700 2.100.8-4.300-3.100-3 4.200-.5z`} />)}</g>
+// ---------- Blocco note: Otto al computer ----------
+// Otto batte sulla tastiera e sullo schermo compaiono, lettera per lettera, le cose che vuole. Poi salva, festeggia e ne scrive un'altra, a caso.
+const DESIDERI = [['Lista spesa:', 'ossi, ossi,', 'altri ossi'], ['Domani:', 'dormire, poi', 'dormire'], ['Caro gatto,', 'la poltrona', 'è mia'], ['Prendimi', 'una palla,', 'anzi 10'], ['Idea:', 'abbaiare al', 'postino'], ['Per cena:', 'la pasta', 'di tutti'], ['Voglio:', 'un divano', 'tutto mio'], ['Sogno:', 'passeggiata', 'lunghissima']]
+const nuovo = k => { let j; do j = Math.floor(Math.random() * DESIDERI.length); while (j === k && DESIDERI.length > 1); return j }
+export function Computer() {
+  const st = useRef({ k: 3, c: 0, w: 0, f: 'scrive' }), [, ridisegna] = useState(0)
+  const r = useGiro(85, () => {
+    const s = st.current, t = DESIDERI[s.k].join('\n')
+    if (s.w > 0) s.w--
+    else if (s.f === 'scrive') { if (s.c < t.length) { s.c++; if (t[s.c - 1] === '\n') s.w = 6 } else { s.f = 'guarda'; s.w = 10 } }
+    else if (s.f === 'guarda') { s.f = 'festa'; s.w = 22 }
+    else { s.k = nuovo(s.k); s.c = 0; s.f = 'scrive'; s.w = 4 }
+    ridisegna(x => x + 1)
+  })
+  const s = st.current, righe = DESIDERI[s.k].join('\n').slice(0, s.c).split('\n'), ult = righe.length - 1
+  return <Scenetta k="pc"><g ref={r} class={s.f === 'scrive' && s.w === 0 ? 'scrive' : s.f === 'festa' ? 'festa' : ''}>
+    <Pelo /><defs><radialGradient id="pc-l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfe2ff" stop-opacity=".45" /><stop offset="1" stop-color="#cfe2ff" stop-opacity="0" /></radialGradient></defs>
+    <rect width="320" height="172" fill="#2b3670" /><g transform="translate(10 14)"><rect width="44" height="48" rx="3" fill="#1b2456" stroke="#8a97c9" stroke-width="2.500" /><path d="M22 0v48M0 24h44" stroke="#8a97c9" stroke-width="2" /><circle cx="32" cy="12" r="6" fill="#ffe9a8" /><circle cx="35" cy="10" r="5" fill="#1b2456" />{[[8, 8], [14, 36], [34, 34]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1" fill="#fff" />)}</g>
+    <circle cx="232" cy="66" r="96" fill="url(#pc-l)" />
+    <path d="M54 72a8 8 0 0 1 8-8h60a8 8 0 0 1 8 8v60H54z" fill="#e2574c" /><path d="M60 70h64" stroke="#ff8f84" stroke-width="2" stroke-linecap="round" />
+    <g transform="translate(40 36)"><Fronte wear="" /></g>
+    <path d="M0 128h320v6H0z" fill="#c38a55" /><path d="M0 134h320v38H0z" fill="#8e5a33" /><path d="M0 128h320" stroke="#e0b083" stroke-width="1.500" />
+    <path d="M64 120h60l4 8H60z" fill="#d9dfeb" stroke="#9aa5bd" stroke-width="1" />{[0, 1].map(y => [...Array(8)].map((_, x) => <rect key={y + '-' + x} x={67 + x * 7 + y * 2} y={121.500 + y * 3} width="5" height="2" rx=".6" fill="#9aa5bd" />))}
+    <ellipse cx="140" cy="126" rx="6" ry="3.500" fill="#d9dfeb" stroke="#9aa5bd" />
+    <path d="M222 112h20l6 16h-32z" fill="#59627d" /><rect x="162" y="22" width="140" height="92" rx="7" fill="#1c2547" />
+    <rect x="167" y="27" width="130" height="80" rx="3" fill="#f2f6ff" /><path d="M167 30a3 3 0 0 1 3-3h124a3 3 0 0 1 3 3v8H167z" fill="#3458e0" /><text x="174" y="35.500" class="pc-ti">desideri.txt</text>{['#ff6b6b', '#ffd34d', '#4cd07d'].map((c, k) => <circle key={c} cx={276 + k * 7} cy="32.500" r="2" fill={c} />)}
+    {righe.map((t, k) => <text key={k} x="176" y={56 + k * 16} class="pc-tx">{t}</text>)}
+    {s.f !== 'festa' && <rect class="pc-cur" x={176 + righe[ult].length * 7.200} y={45 + ult * 16} width="2" height="13" fill="#3458e0" />}
+    {s.f === 'festa' && <g class="pc-ok"><rect x="232" y="28.500" width="38" height="8" rx="4" fill="#2fae7b" /><text x="251" y="34.700" class="pc-sv">Salvato ✓</text></g>}
+    <g transform="translate(300 118)"><path d="M-8 10h16l-2-12h-12z" fill="#ffcf3a" /><path d="M-3-2l-3-10M2-2l2-11" stroke="#e2383f" stroke-width="2" stroke-linecap="round" /></g>
+    <Braccio p="pc" n="2" x={72} y={110} /><Braccio p="pc" n="1" x={108} y={108} />
   </g></Scenetta>
 }
