@@ -299,17 +299,17 @@ const flat = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 export const found = (name, q) => flat(name).includes(flat(q.trim()))
 export const byStart = q => (a, b) => flat(b.name).startsWith(flat(q.trim())) - flat(a.name).startsWith(flat(q.trim()))
 export const missingOf = (list, all = STAPLES) => all.filter(x => !list.some(y => sameItem(x.name, y.name)))
-// La lista prodotti supermercato: solo quello che la famiglia ha memorizzato (mine), all'inizio è vuota.
+// La lista prodotti inseriti: solo quello che la famiglia ha memorizzato (mine), all'inizio è vuota.
 // Le copie dei prodotti di partenza salvate prima di questa scelta non contano; quelli con un nome tutto loro sì
 export const usualOf = family => (family?.usual || []).filter(x => x.mine || !BY_NAME.has(x.name.toLowerCase().trim())).map(x => ELSEWHERE.includes(x.cat) ? { ...x, cat: 'Acquisti vari' } : x)
 // I reparti: quelli fissi più quelli creati dalla famiglia (un reparto esiste finché ha almeno un prodotto)
 export const catsOf = (list, base) => [...base, ...new Set(list.map(x => x.cat).filter(k => k && !base.includes(k)))]
 export const catIdx = k => { const i = CATS.indexOf(k); return i < 0 ? 99 : i }
-// Reparti della lista prodotti supermercato: solo quelli creati dalla famiglia. Farmacia e Acquisti vari restano perché decidono la sezione della spesa
+// Reparti della lista prodotti inseriti: solo quelli creati dalla famiglia. Farmacia e Acquisti vari restano perché decidono la sezione della spesa
 export const SENZA = 'Senza reparto'
 export const guessReparto = n => { const g = guessCat(n); return g === 'Farmacia' ? g : ELSEWHERE.includes(g) || g === 'Acquisti vari' ? 'Acquisti vari' : SENZA }
 export const repartiOf = list => [...new Set([SENZA, ...catsOf(list, []), 'Farmacia', 'Acquisti vari'])]
-// Reparti dei farmaci utilizzati: anche qui solo quelli creati dalla famiglia
+// Reparti dei farmaci inseriti: anche qui solo quelli creati dalla famiglia
 export const repartiMedOf = list => [...new Set([SENZA, ...catsOf(list, [])])]
 const WORDS = [
   ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio ghiacciol sofficini'],
@@ -558,7 +558,7 @@ export const MED_CATS = ['Dolore e febbre', 'Raffreddore e tosse', 'Stomaco e in
 export const MED_EMOJI = { 'Dolore e febbre': '🤒', 'Raffreddore e tosse': '🤧', 'Stomaco e intestino': '🍵', 'Allergie e occhi': '🌼', 'Naso e orecchie': '👂', 'Bocca e denti': '🦷', 'Ferite e pelle': '🩹', 'Muscoli e articolazioni': '💪', 'Gambe e circolazione': '🦵', 'Sonno e relax': '🌙', 'Vitamine e integratori': '🍊', 'Donna e intimo': '🌸', Bambini: '👶', 'Anziani e assistenza': '🛏️', Strumenti: '🌡️', 'Con ricetta': '📋', 'Altre medicine': '💊' }
 export const MED_START = MEDICINE.map(({ name, cat }) => ({ name, cat })), MED_NAME = new Map(MEDICINE.map(x => [x.name.toLowerCase(), x])), medKnown = n => MED_NAME.get(norm(n || ''))
 export const startMeds = MED_START
-// I farmaci utilizzati: solo quelli che la famiglia ha inserito (all'inizio la lista è vuota)
+// I farmaci inseriti: solo quelli che la famiglia ha inserito (all'inizio la lista è vuota)
 export const usualMedsOf = family => (family?.usualMeds || []).filter(x => x.mine || !MED_NAME.has(x.name.toLowerCase().trim()))
 const MED_WORDS = [
   ['Bambini', /bimb|bambin|neonat|ciucc|coliche/i], ['Con ricetta', /ricetta|antibiotic|insulin|colesterol|tiroid|diabet|prostata|asma\b|anticoagul|diuretic|pillola|compresse? pression/i], ['Anziani e assistenza', /pannolon|travers|incontinen/i],
