@@ -83,18 +83,19 @@ const nuovo = k => { let j; do j = Math.floor(Math.random() * DESIDERI.length); 
 // Otto è di spalle: la tastiera è davanti a lui sulla scrivania, con la barra spaziatrice dalla sua parte (in basso).
 // Le zampe battono sui tasti ai lati della testa, ognuno si accende quando viene premuto
 const TASTO = (r, c) => ({ id: r + '-' + c, x: 100 + c * 12 + r * 2, y: 99.500 + r * 3.600 }), SPAZIO = { id: 'sp', x: 184, y: 110.400 }, INVIO = { id: 'in', x: 224, y: 101.500 }
-const CASA = { s: TASTO(1, 1), d: TASTO(1, 8) }, SPALLA = { s: [130, 124], d: [190, 124] }
+const CASA = { s: TASTO(1, 1), d: TASTO(1, 8) }, SPALLA = { s: [134, 124], d: [186, 124] }
 // su: quanto la zampa sta sollevata sopra il tasto (1 = lo preme, 6 = è in aria)
 const posa = (lato, p, su) => { const [sx, sy] = SPALLA[lato], [a, g] = ik(sx, sy, p.x, p.y - 2 - su, lato === 's' ? -1 : 1), tr = 'transform .1s cubic-bezier(.3,.7,.4,1)'; return [{ transform: `rotate(${a}deg)`, transition: tr }, { transform: `rotate(${g}deg)`, transition: tr }] }
 const OttoDiSpalle = () => <g>
-  <g class="sp-coda" style={{ transformOrigin: '170px 166px' }}><path d="M170 166c14-2 26-12 30-28 1-5 7-4 7 1-2 18-16 32-36 34z" fill="url(#o-body)" /><path d="M200 140c1-5 7-5 7 0-1 5-3 9-6 12-1-4-1-8-1-12z" fill="#fff3dd" /></g>
-  <path d="M112 172c-4-26 6-48 22-56h52c16 8 26 30 22 56z" fill="url(#o-body)" /><path d="M150 120c-2 18 0 36 4 52h12c4-16 6-34 4-52z" fill="#a5642b" opacity=".18" />
-  <path d="M122 150q6-10 14-12M198 150q-6-10-14-12" fill="none" stroke="#fbd9a6" stroke-width="2" stroke-linecap="round" opacity=".7" />
-  <path d="M132 114c8 6 48 6 56 0l2 8c-10 7-50 7-60 0z" fill="#2a4bd0" /><path d="M134 115c9 5 43 5 52 0" fill="none" stroke="#7f9bff" stroke-width="1.400" stroke-linecap="round" />
+  <g class="sp-coda" style={{ transformOrigin: '192px 154px' }}><path d="M190 156c12-4 20-14 22-28 1-5 7-4 7 1-1 16-12 28-28 32z" fill="url(#o-body)" /><path d="M212 130c1-5 7-5 7 0-1 5-3 9-6 12-1-4-1-8-1-12z" fill="#fff3dd" /></g>
+  <path d="M124 172c-3-24 4-44 18-55h36c14 11 21 31 18 55z" fill="url(#o-body)" /><path d="M153 120c-2 18 0 36 3 52h8c3-16 5-34 3-52z" fill="#a5642b" opacity=".18" />
+  {/* La sedia: lo schienale copre la schiena di Otto */}
+  <path d="M157 160h6v12h-6z" fill="#1f6f63" /><rect x="128" y="136" width="64" height="28" rx="12" fill="#2fae9b" /><path d="M136 141q24-5 48 0" fill="none" stroke="#7ee0cf" stroke-width="2.400" stroke-linecap="round" /><rect x="128" y="136" width="64" height="28" rx="12" fill="none" stroke="#1f7f71" stroke-width="1.500" />
+  <path d="M136 114c7 6 41 6 48 0l2 8c-9 7-43 7-52 0z" fill="#2a4bd0" /><path d="M138 115c8 5 36 5 44 0" fill="none" stroke="#7f9bff" stroke-width="1.400" stroke-linecap="round" />
   <g class="sp-testa" style={{ transformOrigin: '160px 116px' }}>
-    <ellipse cx="160" cy="96" rx="27" ry="25" fill="url(#o-head)" /><path d="M146 76q14-7 28 0" fill="none" stroke="#fbd9a6" stroke-width="2.200" stroke-linecap="round" opacity=".8" /><path d="M150 112q10 4 20 0" fill="none" stroke="#a5642b" stroke-width="1.400" stroke-linecap="round" opacity=".5" />
-    <g class="sp-or" style={{ transformOrigin: '137px 82px' }}><path d="M138 78c-12-2-19 10-18 26 1 10 6 15 10 13 6-3 8-14 9-24 1-7 1-12-1-15z" fill="url(#o-ear)" /></g>
-    <g class="sp-or d" style={{ transformOrigin: '183px 82px' }}><path d="M182 78c12-2 19 10 18 26-1 10-6 15-10 13-6-3-8-14-9-24-1-7-1-12 1-15z" fill="url(#o-ear)" /></g>
+    <ellipse cx="160" cy="96" rx="25" ry="24" fill="url(#o-head)" /><path d="M146 76q14-7 28 0" fill="none" stroke="#fbd9a6" stroke-width="2.200" stroke-linecap="round" opacity=".8" /><path d="M150 112q10 4 20 0" fill="none" stroke="#a5642b" stroke-width="1.400" stroke-linecap="round" opacity=".5" />
+    <g class="sp-or" style={{ transformOrigin: '139px 82px' }}><path d="M140 78c-12-2-19 10-18 26 1 10 6 15 10 13 6-3 8-14 9-24 1-7 1-12-1-15z" fill="url(#o-ear)" /></g>
+    <g class="sp-or d" style={{ transformOrigin: '181px 82px' }}><path d="M180 78c12-2 19 10 18 26-1 10-6 15-10 13-6-3-8-14-9-24-1-7-1-12 1-15z" fill="url(#o-ear)" /></g>
   </g>
 </g>
 export function Computer() {
@@ -135,7 +136,7 @@ export function Computer() {
     <rect x="128" y="108.900" width="64" height="3" rx="1" fill={acceso === 'sp' ? '#4f7dff' : '#fff'} stroke="#aab4c8" stroke-width=".4" /><rect x="220" y="97.500" width="7" height="8" rx=".9" fill={acceso === 'in' ? '#4f7dff' : '#fff'} stroke="#aab4c8" stroke-width=".4" />
     <ellipse cx="252" cy="104" rx="7" ry="4" fill="#d9dfeb" stroke="#9aa5bd" />
     <g transform="translate(286 96)"><path d="M-9 12h18l-2-14h-14z" fill="#ffcf3a" /><path d="M-3-2l-3-11M2-2l2-12" stroke="#e2383f" stroke-width="2" stroke-linecap="round" /></g>
-    <Braccio p="pc" n="2" x={130} y={124} style1={l1} style2={l2} /><Braccio p="pc" n="1" x={190} y={124} style1={r1} style2={r2} />
+    <Braccio p="pc" n="2" x={134} y={124} style1={l1} style2={l2} /><Braccio p="pc" n="1" x={186} y={124} style1={r1} style2={r2} />
     <OttoDiSpalle />
   </g></Scenetta>
 }
