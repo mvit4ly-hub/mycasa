@@ -545,9 +545,10 @@ export const costEmoji = (n, cat) => COST_NAME.get(norm(n))?.pic || COST_EMOJI[c
 // Voci da farmacia per nome comune, senza marche né dosi. Come la lista prodotti, ogni famiglia la cambia (family.usualMeds)
 export const MED_CATS = ['Dolore e febbre', 'Raffreddore e tosse', 'Stomaco e intestino', 'Allergie e occhi', 'Naso e orecchie', 'Bocca e denti', 'Ferite e pelle', 'Muscoli e articolazioni', 'Gambe e circolazione', 'Sonno e relax', 'Vitamine e integratori', 'Donna e intimo', 'Bambini', 'Anziani e assistenza', 'Strumenti', 'Con ricetta', 'Altre medicine']
 export const MED_EMOJI = { 'Dolore e febbre': '🤒', 'Raffreddore e tosse': '🤧', 'Stomaco e intestino': '🍵', 'Allergie e occhi': '🌼', 'Naso e orecchie': '👂', 'Bocca e denti': '🦷', 'Ferite e pelle': '🩹', 'Muscoli e articolazioni': '💪', 'Gambe e circolazione': '🦵', 'Sonno e relax': '🌙', 'Vitamine e integratori': '🍊', 'Donna e intimo': '🌸', Bambini: '👶', 'Anziani e assistenza': '🛏️', Strumenti: '🌡️', 'Con ricetta': '📋', 'Altre medicine': '💊' }
-const MED_START = MEDICINE.map(({ name, cat }) => ({ name, cat })), MED_NAME = new Map(MEDICINE.map(x => [x.name.toLowerCase(), x])), medKnown = n => MED_NAME.get(norm(n || ''))
+export const MED_START = MEDICINE.map(({ name, cat }) => ({ name, cat })), MED_NAME = new Map(MEDICINE.map(x => [x.name.toLowerCase(), x])), medKnown = n => MED_NAME.get(norm(n || ''))
 export const startMeds = MED_START
-export const usualMedsOf = family => family?.usualMeds || MED_START
+// I farmaci utilizzati: solo quelli che la famiglia ha inserito (all'inizio la lista è vuota)
+export const usualMedsOf = family => family?.usualMeds || []
 const MED_WORDS = [
   ['Bambini', /bimb|bambin|neonat|ciucc|coliche/i], ['Con ricetta', /ricetta|antibiotic|insulin|colesterol|tiroid|diabet|prostata|asma\b|anticoagul|diuretic|pillola|compresse? pression/i], ['Anziani e assistenza', /pannolon|travers|incontinen/i],
   ['Bocca e denti', /dent[ei]|dentier|gengiv|afte|herpes|collutor/i], ['Naso e orecchie', /orecch|cerume/i], ['Sonno e relax', /melatonin|valerian|dormire|sonno|rilass/i], ['Muscoli e articolazioni', /ginocchier|caviglier|polsier|tutore|solette|muscol/i], ['Gambe e circolazione', /gambe|circolazion|varic|calze/i], ['Donna e intimo', /gravidanz|intim|vaginal|cistite|menopaus|preservativ/i],
