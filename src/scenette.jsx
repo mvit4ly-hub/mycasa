@@ -81,32 +81,49 @@ export function Dottore({ l, sel, onPick, tinte }) {
 // Otto batte sulla tastiera e sullo schermo compaiono, lettera per lettera, le cose che vuole. Poi salva, festeggia e ne scrive un'altra, a caso.
 const DESIDERI = [['Lista spesa:', 'ossi, ossi,', 'altri ossi'], ['Domani:', 'dormire, poi', 'dormire'], ['Caro gatto,', 'la poltrona', 'è mia'], ['Prendimi', 'una palla,', 'anzi 10'], ['Idea:', 'abbaiare al', 'postino'], ['Per cena:', 'la pasta', 'di tutti'], ['Voglio:', 'un divano', 'tutto mio'], ['Sogno:', 'passeggiata', 'lunghissima']]
 const nuovo = k => { let j; do j = Math.floor(Math.random() * DESIDERI.length); while (j === k && DESIDERI.length > 1); return j }
+// La tastiera: 3 file da 10 tasti, la barra spaziatrice e l'invio. Ogni lettera la batte una zampa sul suo tasto, che si accende
+const TASTO = (r, c) => ({ id: r + '-' + c, x: 60 + c * 8.200 + r * 1.200, y: 130 + r * 3.400 }), SPAZIO = { id: 'sp', x: 99, y: 140 }, INVIO = { id: 'in', x: 143, y: 132 }
+const ik = (sx, sy, x, y, sg) => { const dx = x - sx, dy = y - sy, d = Math.max(6, Math.min(Math.hypot(dx, dy), 43.700)), b = Math.atan2(dy, dx), c = Math.acos(d / 44); return [(b + sg * c) * 57.296, -2 * sg * c * 57.296] }
+const posa = (sx, sy, p, su, sg) => { const [a, g] = ik(sx, sy, p.x, p.y - (su ? 7 : 2), sg); return [{ transform: `rotate(${a}deg)`, transition: 'transform .08s ease-out' }, { transform: `rotate(${g}deg)`, transition: 'transform .08s ease-out' }] }
 export function Computer() {
-  const st = useRef({ k: 3, c: 0, w: 0, f: 'scrive' }), [, ridisegna] = useState(0)
-  const r = useGiro(85, () => {
+  const st = useRef({ k: 3, c: 0, w: 0, f: 'scrive', lato: 'd', giu: null, sx: TASTO(1, 2), dx: TASTO(1, 7) }), [, ridisegna] = useState(0)
+  const r = useGiro(105, () => {
     const s = st.current, t = DESIDERI[s.k].join('\n')
+    s.giu = null
     if (s.w > 0) s.w--
-    else if (s.f === 'scrive') { if (s.c < t.length) { s.c++; if (t[s.c - 1] === '\n') s.w = 6 } else { s.f = 'guarda'; s.w = 10 } }
+    else if (s.f === 'scrive') {
+      if (s.c < t.length) {
+        const ch = t[s.c++]
+        s.lato = ch === '\n' ? 'd' : Math.random() < .78 ? (s.lato === 'd' ? 's' : 'd') : s.lato
+        const k = ch === '\n' ? INVIO : ch === ' ' ? SPAZIO : TASTO(Math.floor(Math.random() * 3), (s.lato === 's' ? 0 : 5) + Math.floor(Math.random() * 5))
+        s[s.lato === 's' ? 'sx' : 'dx'] = k; s.giu = s.lato
+        if (ch === '\n') s.w = 5
+      } else { s.f = 'guarda'; s.w = 10 }
+    }
     else if (s.f === 'guarda') { s.f = 'festa'; s.w = 22 }
-    else { s.k = nuovo(s.k); s.c = 0; s.f = 'scrive'; s.w = 4 }
+    else { s.k = nuovo(s.k); s.c = 0; s.f = 'scrive'; s.w = 4; s.sx = TASTO(1, 2); s.dx = TASTO(1, 7) }
     ridisegna(x => x + 1)
   })
-  const s = st.current, righe = DESIDERI[s.k].join('\n').slice(0, s.c).split('\n'), ult = righe.length - 1
-  return <Scenetta k="pc"><g ref={r} class={s.f === 'scrive' && s.w === 0 ? 'scrive' : s.f === 'festa' ? 'festa' : ''}>
+  const s = st.current, righe = DESIDERI[s.k].join('\n').slice(0, s.c).split('\n'), ult = righe.length - 1, batte = s.f === 'scrive'
+  const acceso = s.giu && (s.giu === 's' ? s.sx : s.dx).id
+  const [l1, l2] = posa(72, 110, s.sx, batte && s.giu !== 's', 1), [r1, r2] = posa(108, 108, s.dx, batte && s.giu !== 'd', -1)
+  return <Scenetta k="pc"><g ref={r} class={s.f === 'festa' ? 'festa' : ''}>
     <Pelo /><defs><radialGradient id="pc-l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfe2ff" stop-opacity=".45" /><stop offset="1" stop-color="#cfe2ff" stop-opacity="0" /></radialGradient></defs>
     <rect width="320" height="172" fill="#2b3670" /><g transform="translate(10 14)"><rect width="44" height="48" rx="3" fill="#1b2456" stroke="#8a97c9" stroke-width="2.500" /><path d="M22 0v48M0 24h44" stroke="#8a97c9" stroke-width="2" /><circle cx="32" cy="12" r="6" fill="#ffe9a8" /><circle cx="35" cy="10" r="5" fill="#1b2456" />{[[8, 8], [14, 36], [34, 34]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1" fill="#fff" />)}</g>
     <circle cx="232" cy="66" r="96" fill="url(#pc-l)" />
     <path d="M54 72a8 8 0 0 1 8-8h60a8 8 0 0 1 8 8v60H54z" fill="#e2574c" /><path d="M60 70h64" stroke="#ff8f84" stroke-width="2" stroke-linecap="round" />
     <g transform="translate(40 36)"><Fronte wear="" /></g>
-    <path d="M0 128h320v6H0z" fill="#c38a55" /><path d="M0 134h320v38H0z" fill="#8e5a33" /><path d="M0 128h320" stroke="#e0b083" stroke-width="1.500" />
-    <path d="M64 120h60l4 8H60z" fill="#d9dfeb" stroke="#9aa5bd" stroke-width="1" />{[0, 1].map(y => [...Array(8)].map((_, x) => <rect key={y + '-' + x} x={67 + x * 7 + y * 2} y={121.500 + y * 3} width="5" height="2" rx=".6" fill="#9aa5bd" />))}
-    <ellipse cx="140" cy="126" rx="6" ry="3.500" fill="#d9dfeb" stroke="#9aa5bd" />
-    <path d="M222 112h20l6 16h-32z" fill="#59627d" /><rect x="162" y="22" width="140" height="92" rx="7" fill="#1c2547" />
+    <path d="M0 124h320v20H0z" fill="#c9915c" /><path d="M0 124h320" stroke="#e8bb8e" stroke-width="1.500" /><path d="M0 144h320v28H0z" fill="#8e5a33" /><path d="M0 144h320" stroke="#6e4426" stroke-width="2" />
+    <path d="M56 126.500h93l3 16H53z" fill="#b9c3d6" /><path d="M56 126.500h93l2.500 14H53.500z" fill="#dfe5f0" stroke="#9aa5bd" stroke-width=".8" stroke-linejoin="round" />
+    {[0, 1, 2].map(r => [...Array(10)].map((_, c) => { const k = TASTO(r, c); return <rect key={k.id} x={k.x - 3.300} y={k.y - 1.400} width="6.600" height="2.800" rx=".8" fill={acceso === k.id ? '#4f7dff' : '#fff'} stroke="#aab4c8" stroke-width=".4" /> }))}
+    <rect x="80" y="138.600" width="38" height="2.800" rx="1" fill={acceso === 'sp' ? '#4f7dff' : '#fff'} stroke="#aab4c8" stroke-width=".4" /><rect x="140.500" y="128.600" width="5.400" height="6.200" rx=".8" fill={acceso === 'in' ? '#4f7dff' : '#fff'} stroke="#aab4c8" stroke-width=".4" />
+    <ellipse cx="162" cy="134" rx="6" ry="3.500" fill="#d9dfeb" stroke="#9aa5bd" />
+    <path d="M222 112h20l6 18h-32z" fill="#59627d" /><rect x="162" y="22" width="140" height="92" rx="7" fill="#1c2547" />
     <rect x="167" y="27" width="130" height="80" rx="3" fill="#f2f6ff" /><path d="M167 30a3 3 0 0 1 3-3h124a3 3 0 0 1 3 3v8H167z" fill="#3458e0" /><text x="174" y="35.500" class="pc-ti">desideri.txt</text>{['#ff6b6b', '#ffd34d', '#4cd07d'].map((c, k) => <circle key={c} cx={276 + k * 7} cy="32.500" r="2" fill={c} />)}
     {righe.map((t, k) => <text key={k} x="176" y={56 + k * 16} class="pc-tx">{t}</text>)}
     {s.f !== 'festa' && <rect class="pc-cur" x={176 + righe[ult].length * 7.200} y={45 + ult * 16} width="2" height="13" fill="#3458e0" />}
     {s.f === 'festa' && <g class="pc-ok"><rect x="232" y="28.500" width="38" height="8" rx="4" fill="#2fae7b" /><text x="251" y="34.700" class="pc-sv">Salvato ✓</text></g>}
     <g transform="translate(300 118)"><path d="M-8 10h16l-2-12h-12z" fill="#ffcf3a" /><path d="M-3-2l-3-10M2-2l2-11" stroke="#e2383f" stroke-width="2" stroke-linecap="round" /></g>
-    <Braccio p="pc" n="2" x={72} y={110} /><Braccio p="pc" n="1" x={108} y={108} />
+    <Braccio p="pc" n="2" x={72} y={110} style1={l1} style2={l2} /><Braccio p="pc" n="1" x={108} y={108} style1={r1} style2={r2} />
   </g></Scenetta>
 }
