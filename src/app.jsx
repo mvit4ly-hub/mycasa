@@ -566,6 +566,9 @@ function Spesa({ c }) {
     e.preventDefault()
     // A campo vuoto il pulsante apre la scheda di un prodotto nuovo
     if (!text.trim()) return c.open('newItem')
+    // Una cosa sola che non c'è né nella lista predefinita né nella spesa: si apre la scheda col nome già scritto, e salvandola entra nella lista predefinita
+    const parti = L.splitItems(text)
+    if (parti.length === 1) { const { name, qty } = L.parseItem(parti[0]); if (name && !L.usualOf(s.family).some(u => L.sameItem(u.name, name)) && !s.shopping.some(i => L.sameItem(i.name, name))) { setText(''); return c.open('newItem', { name: name.replace(/^./, x => x.toUpperCase()), qty: qty || '' }) } }
     const ops = [], dup = [], now = Date.now(), seen = []
     for (const raw of L.splitItems(text)) {
       const { name, qty } = L.parseItem(raw), ex = s.shopping.find(i => L.sameItem(i.name, name))
@@ -703,14 +706,17 @@ function OtherSheet({ c, data }) {
     <div class="two"><Field label="Quantità">{f => <input id={f} placeholder="Facoltativo" value={v.qty} maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field><Field label="Nota">{f => <input id={f} placeholder={fa ? 'Dosaggio' : 'Misura, modello'} value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field></div>
     <button class="btn prim wide">Aggiungi alla lista</button></form></Sheet>
 }
-function NewItem({ c }) {
-  const [v, set] = useKeep(c.slot + '.nuovo', { name: '', qty: '', note: '', cat: '' }), [err, setErr] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }, cat = v.cat || L.guessCat(v.name)
+function NewItem({ c, data }) {
+  const [v, set] = useKeep(c.slot + '.nuovo', { name: data?.name || '', qty: data?.qty || '', note: '', cat: '' }), [err, setErr] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }, cat = v.cat || L.guessCat(v.name)
   const save = e => {
     e.preventDefault(); const name = v.name.trim().replace(/^./, x => x.toUpperCase()); if (!name) return setErr('Scrivi che cosa serve.')
     const old = c.s.shopping.find(i => L.sameItem(i.name, name)), id = old?.id || newId()
     if (old && old.status !== 'dispensa') return setErr('È già nella lista della spesa.')
     setFold(L.shopFold(cat), true); c.close()
-    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }], `${name}: nella spesa`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }])
+    // Quello che non c'era resta nella lista predefinita, nel suo reparto, insieme al resto
+    const lista = L.usualOf(c.s.family), nuova = !lista.some(u => L.sameItem(u.name, name))
+    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usual: [...lista, { name, cat }] } }] : [])],
+      `${name}: nella spesa${nuova ? ' e nella lista predefinita' : ''}`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usual: c.s.family.usual || null } }] : [])])
   }
   return <Sheet title="Nuovo prodotto" onClose={c.close}><form onSubmit={save} noValidate>
     <div class="two"><Field label="Prodotto" error={err}>{f => <input id={f} data-focus value={v.name} placeholder="Pane, mele" maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field><Field label="Quantità">{f => <input id={f} value={v.qty} placeholder="2, 500 g" maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field></div>
