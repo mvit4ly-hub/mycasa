@@ -1,4 +1,4 @@
-// I disegni animati con Otto. Spesa: la mongolfiera. Farmaci: il palombaro. Blocco note: le brutte copie. Non si fermano mai, tranne quando non si vedono.
+// I disegni animati con Otto. Spesa: la mongolfiera. Farmaci: Otto giocoliere. Blocco note: l'aeroplanino di carta. Non si fermano mai, tranne quando non si vedono.
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Pelo, Fronte } from './otto.jsx'
 import * as L from './logic.js'
@@ -38,34 +38,32 @@ export function Mongolfiera({ l, sel, onPick }) {
   </Scenetta>
 }
 
-// ---------- Farmaci: il palombaro ----------
-// Le pastiglie sono pesci che nuotano avanti e indietro, ognuna alla sua profondità
-const CORSIE = [[34, 46, 272, 11], [76, 52, 262, 9], [112, 284, 40, 12.5], [56, 274, 58, 10]]
-function Pesce({ i, quota, conta, tinta: [a, b], cls, onPick }) {
-  const [y, x1, x2, t] = CORSIE[i], s = .72 + .5 * quota, d = { animationDuration: t + 's', animationDelay: -(i * .31 + .12) * t + 's' }, verso = x2 > x1 ? 1 : -1
-  return <g class={'f-p' + cls} onClick={onPick}><g class="p-x" style={{ ...d, '--a': x1 + 'px', '--b': x2 + 'px', '--m': [70, 250, 60, 255][i] + 'px' }}><g class="p-y" style={{ '--y': y + 'px', animationDuration: 2.4 + i * .5 + 's' }}><g class="g-s"><g transform={`scale(${s})`}>
-    <g class="p-g" style={{ ...d, '--v': verso }}><g class="p-coda" style={{ animationDuration: .5 + i * .07 + 's' }}><path d="M-17 0c-8-11-16-12-18-9 3 6 3 12 0 18 2 3 10 2 18-9z" fill={a} stroke={b} stroke-width="1.500" stroke-linejoin="round" /></g>
-      <path d="M-5-9q5-10 13-8-2 5-1 8z" fill={a} stroke={b} stroke-width="1.300" /><rect x="-21" y="-11" width="44" height="22" rx="11" fill="#fff" /><path d="M2-11h10a11 11 0 0 1 0 22H2z" fill={b} /><rect x="-21" y="-11" width="44" height="22" rx="11" fill="none" stroke={b} stroke-width="1.800" /><path d="M-11-6.500h22" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".6" /><circle cx="15" cy="-2.500" r="3.200" fill="#fff" /><circle cx="16" cy="-2.500" r="1.600" fill="#141a33" /><path d="M16 4.500q3 .5 4.500-1.500" fill="none" stroke="#fff" stroke-width="1.400" stroke-linecap="round" /><path class="p-pinna" d="M2 4q-3 8-10 9 1-6 3-9z" fill={a} stroke={b} stroke-width="1.200" style={{ transformOrigin: '2px 4px' }} /></g>
-    {conta > 0 && <><circle r="8.500" fill="#fff" stroke={b} stroke-width="1.800" /><text y="4.200" font-size="12">{conta}</text></>}</g></g></g></g></g>
+// ---------- Farmaci: Otto giocoliere ----------
+// Le medicine più prese sono pastiglie che Otto fa volteggiare: più una è stata presa, più è grande.
+// Le pastiglie fanno tutte lo stesso giro (alta da destra a sinistra, bassa da sinistra a destra), sfasate: le zampe lanciano a turno.
+// Le braccia girano solo su spalla e gomito; i tempi sono in style.css (gi-) e si adattano a quante sono le pastiglie
+const GIRO = 2.6
+function Pastiglia({ i, H, quota, conta, tinta: [a, b], cls, onPick }) {
+  const s = .7 + .5 * quota
+  return <g class={'f-p' + cls} onClick={onPick}><g class="gi-b" style={{ animationDelay: -i * H + 's' }}><g class="g-s"><g transform={`scale(${s})`}>
+    <g class="gi-spin" style={{ animationDelay: -i * .37 + 's' }}><rect x="-17" y="-8" width="34" height="16" rx="8" fill="#fff" /><path d="M0-8h9a8 8 0 0 1 0 16H0z" fill={b} /><rect x="-17" y="-8" width="34" height="16" rx="8" fill="none" stroke={b} stroke-width="1.800" /><path d="M-11-4h9" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".7" /></g>
+    {conta > 0 && <g transform="translate(0 -17)"><circle r="8.500" fill="#fff" stroke={b} stroke-width="1.800" /><text y="4.200" font-size="12">{conta}</text></g>}</g></g></g></g>
 }
-export function Palombaro({ l, sel, onPick, tinte }) {
-  const v = l.length ? l : [0, 1, 2].map(t => ({ id: 'v' + t, n: 0, t })), max = l[0]?.n || 1
-  return <Scenetta k="mare">
-    <Pelo /><defs><linearGradient id="p-a" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5fd0ea" /><stop offset=".55" stop-color="#2a95cf" /><stop offset="1" stop-color="#1d5fa8" /></linearGradient><linearGradient id="p-r" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient></defs>
-    <rect width="320" height="172" fill="url(#p-a)" />{[[40, 5], [130, 7], [220, 6], [290, 8]].map(([x, d]) => <path key={x} class="p-raggio" style={{ animationDuration: d + 's' }} d={`M${x} 0h24l-40 150h-44z`} fill="url(#p-r)" />)}
-    <g class="p-mare">{[0, 80, 160, 240, 320, 400].map(x => <path key={x} d={`M${x - 80} 0h80v5q-20 9-40 0t-40 0z`} fill="#c9f3ff" opacity=".75" />)}</g>
-    <path d="M0 150C30 132 60 138 78 152H0zM250 152c16-22 48-24 70-8v12h-70z" fill="#1a4f8e" opacity=".55" />
-    <path d="M0 152C60 142 110 156 170 150S280 144 320 152V172H0z" fill="#f2d79b" /><path d="M0 152C60 142 110 156 170 150S280 144 320 152" fill="none" stroke="#fff3cf" stroke-width="2.500" />
-    {[[22, '#2f9d63', 46, 0], [36, '#57c07a', 34, .6], [284, '#2f9d63', 40, .3], [300, '#57c07a', 54, .9], [270, '#1f7a56', 26, 1.2]].map(([x, k, h, d]) => <g key={x} class="p-alga" style={{ transformOrigin: `${x}px 158px`, animationDelay: -d + 's' }}><path d={`M${x} 158q-9-${h * .28} 0-${h * .5}t0-${h * .5}`} fill="none" stroke={k} stroke-width="6" stroke-linecap="round" /></g>)}
-    <g transform="translate(62 158)"><path d="M0-10l2.900 6 6.600.9-4.800 4.600 1.200 6.500L0 5l-5.900 3 1.200-6.500-4.800-4.600 6.600-.9z" fill="#ff8a5c" stroke="#d9573c" stroke-width="1" /></g><path d="M236 164a9 9 0 0 1 18 0zM245 155v9M240 157l3 7M250 157l-3 7" fill="#ffc2d4" stroke="#d86f9a" stroke-width="1.200" />
-    {/* Il forziere delle medicine si apre ogni tanto e fa le bolle */}
-    <g class="p-cofano"><path d="M86 146h34v16H86z" fill="#9a6232" /><path d="M86 152h34" stroke="#ffcf3a" stroke-width="2" /><path d="M100 149h6v7h-6z" fill="#ffcf3a" /><path class="p-cop" d="M85 146q0-11 18-11t18 11z" fill="#b87a42" stroke="#7a4a22" stroke-width="1.200" style={{ transformOrigin: '121px 146px' }} /></g>
-    {[[103, 0], [108, .8], [98, 1.5], [172, .4], [178, 1.9], [26, 1.1], [296, 2.3]].map(([x, d], i) => <circle key={i} class="p-bolla" cx={x} cy="140" r={2 + i % 3} fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="1.100" style={{ animationDelay: d + 's' }} />)}
-    <g class="p-scende"><g class="p-otto"><path class="p-tubo" d="M190 78C214 70 206 40 222 24S226 4 224-6" fill="none" stroke="#ffb52e" stroke-width="4" stroke-linecap="round" />
-      <g transform="translate(124 60) scale(.9)"><Fronte wear="" /></g>
-      <circle cx="169" cy="88" r="38" fill="#dff6ff" fill-opacity=".2" stroke="#fff" stroke-width="2.600" /><path d="M141 74q7-17 23-20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85" /><path d="M141 115q28 15 56 0l3 8q-31 16-62 0z" fill="#e39a00" /><path d="M141 116q28 14 56 0" fill="none" stroke="#ffe27a" stroke-width="2" />{[147, 169, 191].map((x, i) => <circle key={x} cx={x} cy={i === 1 ? 126 : 122} r="1.800" fill="#8a5a00" />)}<circle cx="199" cy="78" r="5" fill="#e39a00" /></g></g>
-    {v.map((m, i) => <Pesce key={m.id} i={i} quota={m.n / max} conta={m.n} tinta={tinte[m.t % 6]} cls={stato(sel, m)} onPick={() => m.n && onPick(m.id)} />)}
-  </Scenetta>
+export function Giocoliere({ l, sel, onPick, tinte }) {
+  const v = l.length ? l : [0, 1, 2].map(t => ({ id: 'v' + t, n: 0, t })), max = l[0]?.n || 1, n = v.length, H = GIRO / n
+  const dsx = ((-.8 * GIRO) % H + H) % H
+  return <Scenetta k="gioco"><g style={{ '--h': H + 's', '--d': -dsx + 's' }}>
+    <Pelo /><defs><radialGradient id="gi-l" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff6c4" stop-opacity=".7" /><stop offset="1" stop-color="#fff6c4" stop-opacity="0" /></radialGradient></defs>
+    <rect width="320" height="172" fill="#6e1a2a" />{[...Array(12)].map((_, k) => <path key={k} d={`M160 -30L${-60 + k * 37} 172h37z`} fill={k % 2 ? '#8e2335' : '#a3303f'} />)}
+    <path d="M0 0h46c-6 50-2 110 10 172H0zM320 0h-46c6 50 2 110-10 172h56z" fill="#8e1b2a" /><path d="M46 0c-6 50-2 110 10 172M274 0c6 50 2 110-10 172" fill="none" stroke="#ffcf3a" stroke-width="3" />
+    <path d="M0 4q80 20 160 0t160 0" fill="none" stroke="#5b2a1a" stroke-width="1.500" />{[...Array(11)].map((_, k) => { const x = 8 + k * 30, y = 4 + 10 * Math.sin(Math.PI * ((x % 160) / 160)); return <path key={k} d={`M${x - 7} ${y}h14l-7 11z`} fill={['#ffcf3a', '#3f7de0', '#2fae7b'][k % 3]} /> })}
+    <path class="gi-luce" d="M138-10h44l58 168H80z" fill="url(#gi-l)" />
+    <path d="M0 150h320v22H0z" fill="#5b2f22" /><path d="M0 150h320" stroke="#8a5238" stroke-width="2.500" /><ellipse cx="160" cy="160" rx="70" ry="7" fill="#fff6c4" opacity=".3" />
+    <g><path d="M124 150h72v18h-72z" fill="#2c49c4" /><path d="M124 150l9 9 9-9 9 9 9-9 9 9 9-9 9 9 9-9" fill="none" stroke="#fff" stroke-width="2" /><ellipse cx="160" cy="150" rx="36" ry="6" fill="#ffcf3a" /><ellipse cx="160" cy="149" rx="32" ry="4" fill="#ffe27a" /></g>
+    <g class="gi-corpo"><g transform="translate(110 38)"><Fronte wear="" /></g>
+      <Braccio p="gi" n="2" x={142} y={114} /><Braccio p="gi" n="1" x={178} y={112} /></g>
+    {v.map((m, i) => <Pastiglia key={m.id} i={i} H={H} quota={m.n / max} conta={m.n} tinta={tinte[m.t % 6]} cls={stato(sel, m)} onPick={() => m.n && onPick(m.id)} />)}
+  </g></Scenetta>
 }
 
 // ---------- Blocco note: l'aeroplanino di carta ----------
@@ -73,9 +71,9 @@ export function Palombaro({ l, sel, onPick, tinte }) {
 // Un giro su tre l'aeroplanino torna indietro e gli atterra in testa: Otto si scrolla, lo riprende e lo rilancia.
 // Le braccia girano solo su spalla e gomito, la lunghezza non cambia mai. I tempi sono in style.css (ae-), per lo stesso giro di 14 secondi
 const MESSAGGI = [['Ciao', 'a tutti!'], ['Pappa', 'alle 8'], ['Parco', 'dopo?'], ['Prendimi', 'una palla'], ['Vi voglio', 'bene']]
-const Braccio = ({ n, x, y, children }) => {
-  const o = { transformOrigin: '0 0' }, av = k => <g transform="translate(22 0)"><g class={'ae-g' + n} style={o}>{k}</g></g>
-  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={'ae-a' + n} style={o}>
+const Braccio = ({ p = 'ae', n, x, y, children }) => {
+  const o = { transformOrigin: '0 0' }, av = k => <g transform="translate(22 0)"><g class={p + '-g' + n} style={o}>{k}</g></g>
+  return <g transform={`translate(${x} ${y})`} stroke-linecap="round"><g class={p + '-a' + n} style={o}>
     <path d="M0 0H22" stroke="#b87434" stroke-width="14" />{av(<><path d="M0 0H20" stroke="#b87434" stroke-width="14" /><path d="M0 0H20" stroke="#e2a055" stroke-width="11.500" /></>)}<path d="M0 0H22" stroke="#e2a055" stroke-width="11.500" />
     {av(<g transform="translate(22 0)">{children}<ellipse rx="8" ry="7.200" fill="url(#o-muz)" stroke="#cfae7d" stroke-width=".8" /><path d="M3-3.500q3 .5 3.500 1.500M3.500 1q2.500 0 3.500 1" fill="none" stroke="#cfae7d" stroke-width="1.200" /></g>)}</g></g>
 }
