@@ -54,13 +54,11 @@ function useGiro(ms, fn) {
 
 // ---------- Farmaci: il dottor Otto ----------
 // Le medicine più prese sono flaconi sullo scaffale: più una è stata presa, più il flacone è grande.
-// Il dottor Otto li controlla uno alla volta indicandoli; se ne scegli una, indica sempre quella
+// Il dottor Otto tiene la cartella con tutte e due le zampe; i flaconi si illuminano uno alla volta, o resta acceso quello scelto
 export function Dottore({ l, sel, onPick, tinte }) {
   const v = l.length ? l : [0, 1, 2].map(t => ({ id: 'v' + t, n: 0, t })), max = l[0]?.n || 1, n = v.length
   const [cur, setCur] = useState(0), r = useGiro(1800, () => setCur(c => c + 1)), i = sel ? v.indexOf(sel) : cur % n
   const fl = v.map((m, k) => { const q = m.n / max, h = 26 + 22 * q, w = 18 + 9 * q; return { m, x: 168 + (k + .5) * (136 / n), h, w } })
-  const dir = Math.atan2(96 - fl[i].h * .6 - 100, fl[i].x - 92), [a1, g1] = ik(92, 108, 92 + 30 * Math.cos(dir), 100 + 30 * Math.sin(dir), 1)
-  const tr = 'transform .6s cubic-bezier(.3,.8,.3,1)', s1 = { transform: `rotate(${a1}deg)`, transition: tr }, s2 = { transform: `rotate(${g1}deg)`, transition: tr }
   return <Scenetta k="dt"><g ref={r}>
     <Pelo /><rect width="320" height="172" fill="#e6f4f4" /><path d="M0 112h320" stroke="#cfe5e6" stroke-width="2" /><path d="M0 146h320v26H0z" fill="#b9d4e0" /><path d="M0 146h320" stroke="#fff" stroke-width="3" />
     <g transform="translate(14 20)"><rect width="38" height="50" rx="3" fill="#fff" stroke="#c3cfe2" stroke-width="2" />{[['E', 13, 14], ['F P', 9, 26], ['T O Z', 6.500, 36], ['L P E D', 5, 45]].map(([t, z, y]) => <text key={y} x="19" y={y} class="dt-e" font-size={z}>{t}</text>)}</g>
@@ -72,9 +70,9 @@ export function Dottore({ l, sel, onPick, tinte }) {
       <path d={`M${x - w / 2 + 4} ${92 - h}v${h - 4}`} stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".55" />
       {m.n > 0 && <text x={x} y={96 - h * .72 + h * .2 + 4} font-size="12" class="dt-n">{m.n}</text>}</g></g></g> })}
     <g transform="translate(24 36)"><Fronte wear="" medico /></g>
-    <g transform="translate(64 114) rotate(-6)"><rect x="-11" y="-14" width="22" height="28" rx="2" fill="#c9905a" /><rect x="-9" y="-11" width="18" height="23" fill="#fff" /><path d="M-5-15h10v4H-5z" fill="#8f9ab8" /><path d="M-6-5h12M-6 0h12M-6 5h8" stroke="#9fb0cc" stroke-width="1.300" /></g>
-    <Braccio p="dt" n="2" x={56} y={110} camice style1={{ transform: 'rotate(83deg)' }} style2={{ transform: 'rotate(-118deg)' }} />
-    <Braccio p="dt" n="1" x={92} y={108} camice style1={s1} style2={s2} />
+    <g transform="translate(74 115)"><rect x="-11" y="-14" width="22" height="28" rx="2" fill="#c9905a" /><rect x="-9" y="-11" width="18" height="23" fill="#fff" /><path d="M-5-15h10v4H-5z" fill="#8f9ab8" /><path d="M-6-5h12M-6 0h12M-6 5h8" stroke="#9fb0cc" stroke-width="1.300" /></g>
+    <Braccio p="dt" n="2" x={56} y={110} camice style1={{ transform: 'rotate(128.8deg)' }} style2={{ transform: 'rotate(-137deg)' }} />
+    <Braccio p="dt" n="1" x={92} y={108} camice style1={{ transform: 'rotate(50.6deg)' }} style2={{ transform: 'rotate(132deg)' }} />
   </g></Scenetta>
 }
 
