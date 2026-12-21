@@ -557,8 +557,8 @@ function Spesa({ c }) {
   const miss = s.shopping.filter(i => i.status === 'manca'), cart = s.shopping.filter(i => i.status === 'carrello')
   const old = s.shopping.filter(i => i.status === 'dispensa').sort((a, b) => b.at - a.at)
   const f = text.trim().toLowerCase(), busy = n => s.shopping.some(i => i.status !== 'dispensa' && L.sameItem(i.name, n))
-  // Mentre si scrive: suggerimenti da quello già comprato e dalla lista predefinita
-  const again = f.length < 2 ? [] : [...old, ...L.usualOf(s.family).filter(u => !old.some(i => L.sameItem(i.name, u.name)))].filter(i => L.found(i.name, f) && !busy(i.name)).sort(L.byStart(f)).slice(0, 12)
+  // Mentre si scrive: suggerimenti solo da quello che la famiglia ha già messo nella spesa e comprato
+  const again = f.length < 2 ? [] : old.filter(i => L.found(i.name, f) && !busy(i.name)).sort(L.byStart(f)).slice(0, 12)
   const total = miss.length + cart.length
   const fresh = s.shopper && Date.now() - s.shopper.at < 6 * 36e5 ? s.shopper : null
   const patch = (i, data, msg) => c.write([{ op: 'patch', col: 'shopping', id: i.id, data }], msg)
