@@ -494,6 +494,8 @@ function EditMed({ c, data }) {
   const left0 = L.hasStock(old) ? L.num(Math.max(0, old.left)) : ''
   const [v, set] = useKeep(c.slot + '.form', () => old ? { ...old, days: old.days || [], notify: old.notify || [], leftS: left0, perS: L.num(old.per || 1), low: old.low ?? 5 } : { name: data?.name || '', dose: '', who: c.me.name, times: ['08:00'], days: [], from: c.today, to: '', notify: [], note: '', paused: false, leftS: '', perS: '1', low: 5 })
   const [err, setErr] = useState({}), up = p => set({ ...v, ...p })
+  // Il reparto sta nei farmaci utilizzati, non nella medicina: si legge e si scrive lì
+  const usate = L.usualMedsOf(c.s.family), [rep, setRep] = useState(() => usate.find(u => L.sameItem(u.name, v.name))?.cat || L.SENZA), [nuovoRep, setNuovoRep] = useState('')
   const save = e => {
     e.preventDefault()
     const times = [...new Set(v.times.filter(Boolean))].sort(), bad = {}
@@ -503,19 +505,23 @@ function EditMed({ c, data }) {
     if (Number.isNaN(left)) bad.left = 'Scrivi un numero, per esempio 28.'
     if (!(per > 0 && per <= 10)) bad.per = 'Da 0,25 a 10.'
     if (v.to && v.from && v.to < v.from) bad.to = 'La fine viene prima dell’inizio.'
+    if (rep === NUOVO && !nuovoRep.trim()) bad.rep = 'Scrivi il nome del reparto.'
     setErr(bad); if (Object.keys(bad).length) return
     const { id: _, leftS, perS, left: __, ...rest } = v
     const data = { ...rest, name: v.name.trim(), dose: v.dose.trim(), who: v.who.trim(), note: v.note.trim().replace(/\.$/, ''), times, per, low: +v.low }
     // La scorta si riscrive solo se cambiata qui: intanto qualcuno può aver confermato una dose
     if (!old || leftS !== left0) data.left = left
-    // Una medicina nuova resta nei farmaci utilizzati, insieme alle altre
-    const usate = L.usualMedsOf(c.s.family), nuova = !usate.some(u => L.sameItem(u.name, data.name))
-    c.write([{ op: old ? 'patch' : 'set', col: 'meds', id: old?.id || newId(), data }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: [...usate, { name: data.name, cat: L.guessMedCat(data.name) }].map(x => ({ ...x, mine: true })) } }] : [])],
-      old ? 'Medicina aggiornata' : `${data.name} aggiunta${nuova ? ' ai farmaci utilizzati' : ''}`, nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: c.s.family.usualMeds || null } }] : undefined)
+    // Una medicina nuova resta nei farmaci utilizzati, nel suo reparto, insieme alle altre
+    const cat = rep === NUOVO ? nuovoRep.trim().replace(/^./, x => x.toUpperCase()) : rep, gia = usate.find(u => L.sameItem(u.name, data.name)), nuova = !gia, cambia = nuova || gia.cat !== cat
+    const lista = nuova ? [...usate, { name: data.name, cat }] : usate.map(u => u === gia ? { ...u, cat } : u)
+    c.write([{ op: old ? 'patch' : 'set', col: 'meds', id: old?.id || newId(), data }, ...(cambia ? [{ op: 'patch', col: 'family', data: { usualMeds: lista.map(x => ({ ...x, mine: true })) } }] : [])],
+      old ? 'Medicina aggiornata' : `${data.name} aggiunta${nuova ? ' ai farmaci utilizzati' : ''}`, cambia ? [{ op: 'patch', col: 'family', data: { usualMeds: c.s.family.usualMeds || null } }] : undefined)
     c.close()
   }
   return <Sheet title={old ? 'Modifica medicina' : 'Nuova medicina'} onClose={c.close}><form onSubmit={save} noValidate>
     <Field label="Nome" error={err.name}>{id => <input id={id} value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
+    <Field label="Reparto">{id => <select id={id} value={rep} onChange={e => setRep(e.target.value)}>{L.repartiMedOf(usate).map(x => <option key={x}>{x}</option>)}<option value={NUOVO}>+ Nuovo reparto…</option></select>}</Field>
+    {rep === NUOVO && <Field label="Nome del reparto nuovo" error={err.rep}>{id => <input id={id} data-focus value={nuovoRep} maxLength={30} placeholder="Per esempio: Pressione" onInput={e => setNuovoRep(e.target.value)} />}</Field>}
     <div class="two"><Field label="Dose">{id => <input id={id} placeholder="Come da ricetta" value={v.dose} maxLength={60} onInput={e => up({ dose: e.target.value })} />}</Field>
       <Field label="Chi la prende">{id => <input id={id} value={v.who} maxLength={40} onInput={e => up({ who: e.target.value })} />}</Field></div>
     <fieldset><legend>Orari</legend><div class="times">{v.times.map((t, i) => <span key={i}><input type="time" aria-label={`Orario ${i + 1}`} value={t} onInput={e => up({ times: v.times.map((x, j) => j === i ? e.target.value : x) })} />{v.times.length > 1 && <button type="button" class="ico" aria-label={`Togli orario ${i + 1}`} onClick={() => up({ times: v.times.filter((_, j) => j !== i) })}><Icon n="x" s={18} /></button>}</span>)}
@@ -616,7 +622,7 @@ function Spesa({ c }) {
 // Liste pronte: si toccano le voci che servono e si aggiungono tutte insieme. Sono della famiglia e si possono cambiare.
 const LISTE = {
   spesa: { title: 'Lista prodotti supermercato', nome: 'Lista prodotti supermercato', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: [], guess: L.guessReparto, pic: L.emojiOf, catPic: L.CAT_EMOJI, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista.', done: 'alla spesa' },
-  medicine: { title: 'Farmaci utilizzati', nome: 'Farmaci utilizzati', uno: 'medicina', tanti: 'medicine', reparto: 'Tabella', key: 'usualMeds', of: L.usualMedsOf, cats: L.MED_CATS, guess: L.guessMedCat, pic: L.medEmoji, catPic: { ...L.MED_EMOJI, 'In uso': '🏠' }, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria.', done: 'nella spesa, in Farmacia' },
+  medicine: { title: 'Farmaci utilizzati', nome: 'Farmaci utilizzati', uno: 'medicina', tanti: 'medicine', reparto: 'Reparto', key: 'usualMeds', of: L.usualMedsOf, cats: [], guess: () => L.SENZA, pic: L.medEmoji, catPic: { ...L.MED_EMOJI, 'In uso': '🏠' }, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria.', done: 'nella spesa, in Farmacia' },
   costi: { title: 'Lista costi', nome: 'Lista costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pic: L.costEmoji, catPic: L.COST_EMOJI, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso.' },
 }
 // Lista prodotti e Lista medicine: niente scritte, solo figurine che scorrono e saltellano. La fila è ripetuta due volte per non avere interruzioni
@@ -650,7 +656,7 @@ function UsualSheet({ c, data }) {
   }
   if (form) return <Sheet title={`Modifica ${K.uno}`} onClose={() => setForm(null)}><form onSubmit={save} noValidate>
     <Field label="Nome" error={form.err}>{id => <input id={id} value={form.name} maxLength={60} onInput={e => setForm({ ...form, name: e.target.value, err: '' })} />}</Field>
-    <Field label={K.reparto}>{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{(kind === 'spesa' ? L.repartiOf(list) : cats).map(x => <option key={x}>{x}</option>)}{!costi && <option value={NUOVO}>+ Nuovo reparto…</option>}</select>}</Field>
+    <Field label={K.reparto}>{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{(kind === 'spesa' ? L.repartiOf(list) : med ? L.repartiMedOf(list) : cats).map(x => <option key={x}>{x}</option>)}{!costi && <option value={NUOVO}>+ Nuovo reparto…</option>}</select>}</Field>
     {form.cat === NUOVO && <Field label="Nome del reparto nuovo" error={form.errR}>{id => <input id={id} data-focus value={form.nuovo || ''} maxLength={30} placeholder="Per esempio: Cose per il cane" onInput={e => setForm({ ...form, nuovo: e.target.value, errR: '' })} />}</Field>}
     <button class="btn prim wide">Salva</button>
     <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was}: fuori dalla ${K.title.toLowerCase()}`); setForm(null) }}>Togli dalla {K.title.toLowerCase()}</button></form></Sheet>
@@ -669,7 +675,7 @@ function UsualSheet({ c, data }) {
           : costi ? <button key={x.name} onClick={() => segnaCosto(c, x, when)}>{pic}<span>{x.name}</span></button>
           : <button key={x.name} aria-pressed={on || has} disabled={has} onClick={() => setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name])}>{pic}<span>{x.name}</span>{(on || has) && <b><Icon n="check" s={13} /></b>}</button> })}</div></Fold> })}</div>
     {med && !edit && <p class="hint">È un elenco per la spesa, non un consiglio: su cosa prendere e quanto, chiedi al medico o al farmacista. Per le medicine con ricetta, tocca “Modifica” e scrivi il nome esatto della tua.</p>}
-    {edit && c.s.family[K.key] && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
+    {edit && costi && c.s.family[K.key] && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
   </Sheet>
 }
 // Chiudere un carrello: il totale dello scontrino è facoltativo e finisce nei Costi. Gli altri carrelli restano aperti
@@ -710,7 +716,7 @@ function OtherSheet({ c, data }) {
     if (old && old.status !== 'dispensa') return setErr('È già nella lista della spesa.')
     setFold(k, true); c.close()
     const usate = L.usualMedsOf(c.s.family), nuova = fa && !usate.some(u => L.sameItem(u.name, name))
-    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: [...usate, { name, cat: L.guessMedCat(name) }].map(x => ({ ...x, mine: true })) } }] : [])], fa ? `${name}: nella spesa, in Farmacia` : `${name}: in lista, acquisti vari`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: c.s.family.usualMeds || null } }] : [])])
+    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: [...usate, { name, cat: L.SENZA }].map(x => ({ ...x, mine: true })) } }] : [])], fa ? `${name}: nella spesa, in Farmacia` : `${name}: in lista, acquisti vari`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: c.s.family.usualMeds || null } }] : [])])
   }
   return <Sheet title={fa ? 'Da prendere in farmacia' : 'Acquisti vari'} onClose={c.close}><form onSubmit={save} noValidate>
     <Field label="Cosa serve" error={err}>{f => <input id={f} placeholder={fa ? 'Tachipirina, cerotti' : 'Viti, tergicristalli'} value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>

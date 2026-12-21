@@ -309,6 +309,8 @@ export const catIdx = k => { const i = CATS.indexOf(k); return i < 0 ? 99 : i }
 export const SENZA = 'Senza reparto'
 export const guessReparto = n => { const g = guessCat(n); return g === 'Farmacia' ? g : ELSEWHERE.includes(g) || g === 'Acquisti vari' ? 'Acquisti vari' : SENZA }
 export const repartiOf = list => [...new Set([SENZA, ...catsOf(list, []), 'Farmacia', 'Acquisti vari'])]
+// Reparti dei farmaci utilizzati: anche qui solo quelli creati dalla famiglia
+export const repartiMedOf = list => [...new Set([SENZA, ...catsOf(list, [])])]
 const WORDS = [
   ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio ghiacciol sofficini'],
   ['Animali', 'croccantini crocchette lettiera antiparassit mangime'],
