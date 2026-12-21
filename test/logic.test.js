@@ -202,7 +202,10 @@ test('lista predefinita della spesa', () => {
   assert.ok(L.STAPLES.length > 350 && L.CATS.filter(k => !['Farmacia', 'Altro'].includes(k)).every(k => L.STAPLES.some(x => x.cat === k)) && L.STAPLES.every(x => L.CATS.includes(x.cat))); for (const x of L.STAPLES) assert.equal(L.STAPLES.filter(y => L.sameItem(x.name, y.name)).length, 1, x.name)
   for (const x of L.STAPLES) assert.equal(L.guessCat(x.name), x.cat, x.name)
   assert.ok(L.found('Caffè', 'caffe') && L.found('Tè', 'te')); assert.equal(L.missingOf([{ name: 'mele' }]).length, L.STAPLES.length - 1)
-  assert.deepEqual(L.usualOf({ usual: [] }), []); assert.equal(L.usualOf({ usual: null }), L.STAPLES)
+  assert.deepEqual(L.usualOf({ usual: [] }), []); assert.deepEqual(L.usualOf({ usual: null }), [])
+  // La lista prodotti supermercato tiene solo quello memorizzato dalla famiglia, e i reparti creati vanno in fondo
+  assert.deepEqual(L.usualOf({ usual: [{ name: 'Latte', cat: 'Latte e uova' }, { name: 'Latte', cat: 'Latte e uova', mine: true }, { name: 'Salsa tahina', cat: 'Altro' }] }).map(x => x.name), ['Latte', 'Salsa tahina'])
+  assert.deepEqual(L.catsOf([{ cat: 'Cose del cane' }, { cat: 'Bevande' }], L.CATS).slice(-1), ['Cose del cane']); assert.equal(L.catIdx('Cose del cane'), 99); assert.equal(L.shopFold('Cose del cane'), 'negozio')
   const o = L.shopOps([{ id: 'a', name: 'Latte', status: 'dispensa' }], [{ name: 'latte', cat: 'x' }, { name: 'Pane', cat: 'Pane e forno' }], 'u', () => 'n', 5)
   assert.deepEqual(o.map(x => [x.op, x.id]), [['patch', 'a'], ['set', 'n']]); assert.equal(o[1].data.status, 'manca')
 })
@@ -241,7 +244,7 @@ test('altri negozi: ferramenta e ricambi', () => {
   for (const n of ['Viti da legno', 'Silicone', 'Carta vetrata', 'Guarnizioni']) assert.deepEqual(g(n), [n, 'Acquisti vari'])
   for (const n of ['Olio motore', 'Tergicristalli', 'Batteria auto', 'Filtro olio']) assert.deepEqual(g(n), [n, 'Acquisti vari'])
   for (const [n, c] of [['Olio', 'Dispensa'], ['Vitello', 'Carne e pesce'], ['Vino', 'Bevande'], ['Carta igienica', 'Igiene'], ['Dado', 'Dispensa']]) assert.equal(L.guessCat(n), c, n)
-  assert.equal(L.usualOf({ usual: [{ name: 'Viti', cat: 'Ferramenta' }] })[0].cat, 'Acquisti vari')
+  assert.equal(L.usualOf({ usual: [{ name: 'Viti', cat: 'Ferramenta', mine: true }] })[0].cat, 'Acquisti vari')
   assert.equal(L.shopFold('Ferramenta'), 'altri'); assert.equal(L.shopFold('Altro'), 'negozio'); assert.equal(L.shopFold('Farmacia'), 'farmacia')
 })
 test('schede salute', () => {

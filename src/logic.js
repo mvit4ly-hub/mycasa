@@ -299,7 +299,12 @@ const flat = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 export const found = (name, q) => flat(name).includes(flat(q.trim()))
 export const byStart = q => (a, b) => flat(b.name).startsWith(flat(q.trim())) - flat(a.name).startsWith(flat(q.trim()))
 export const missingOf = (list, all = STAPLES) => all.filter(x => !list.some(y => sameItem(x.name, y.name)))
-export const usualOf = family => family?.usual?.map(x => ELSEWHERE.includes(x.cat) ? { ...x, cat: 'Acquisti vari' } : x) || STAPLES
+// La lista prodotti supermercato: solo quello che la famiglia ha memorizzato (mine), all'inizio è vuota.
+// Le copie dei prodotti di partenza salvate prima di questa scelta non contano; quelli con un nome tutto loro sì
+export const usualOf = family => (family?.usual || []).filter(x => x.mine || !BY_NAME.has(x.name.toLowerCase().trim())).map(x => ELSEWHERE.includes(x.cat) ? { ...x, cat: 'Acquisti vari' } : x)
+// I reparti: quelli fissi più quelli creati dalla famiglia (un reparto esiste finché ha almeno un prodotto)
+export const catsOf = (list, base) => [...base, ...new Set(list.map(x => x.cat).filter(k => k && !base.includes(k)))]
+export const catIdx = k => { const i = CATS.indexOf(k); return i < 0 ? 99 : i }
 const WORDS = [
   ['Surgelati', 'surgelat gelato gelati bastoncini ghiaccio ghiacciol sofficini'],
   ['Animali', 'croccantini crocchette lettiera antiparassit mangime'],
@@ -548,7 +553,7 @@ export const MED_EMOJI = { 'Dolore e febbre': '🤒', 'Raffreddore e tosse': '�
 export const MED_START = MEDICINE.map(({ name, cat }) => ({ name, cat })), MED_NAME = new Map(MEDICINE.map(x => [x.name.toLowerCase(), x])), medKnown = n => MED_NAME.get(norm(n || ''))
 export const startMeds = MED_START
 // I farmaci utilizzati: solo quelli che la famiglia ha inserito (all'inizio la lista è vuota)
-export const usualMedsOf = family => family?.usualMeds || []
+export const usualMedsOf = family => (family?.usualMeds || []).filter(x => x.mine || !MED_NAME.has(x.name.toLowerCase().trim()))
 const MED_WORDS = [
   ['Bambini', /bimb|bambin|neonat|ciucc|coliche/i], ['Con ricetta', /ricetta|antibiotic|insulin|colesterol|tiroid|diabet|prostata|asma\b|anticoagul|diuretic|pillola|compresse? pression/i], ['Anziani e assistenza', /pannolon|travers|incontinen/i],
   ['Bocca e denti', /dent[ei]|dentier|gengiv|afte|herpes|collutor/i], ['Naso e orecchie', /orecch|cerume/i], ['Sonno e relax', /melatonin|valerian|dormire|sonno|rilass/i], ['Muscoli e articolazioni', /ginocchier|caviglier|polsier|tutore|solette|muscol/i], ['Gambe e circolazione', /gambe|circolazion|varic|calze/i], ['Donna e intimo', /gravidanz|intim|vaginal|cistite|menopaus|preservativ/i],
