@@ -459,14 +459,14 @@ const daysText = m => !m.days?.length || m.days.length === 7 ? 'ogni giorno' : [
 function Medicine({ c }) {
   const { s, today } = c, doses = L.dosesFor(s.meds, s.medlog, today), [q, setQ] = useKeep(c.slot + '.cerca', ''), f = q.trim().toLowerCase()
   const found = s.meds.filter(m => !f || `${m.name} ${m.who || ''} ${m.note || ''}`.toLowerCase().includes(f))
-  // Dopo due lettere: le cose da farmacia che avete già messo nella spesa (anche quelle già comprate), solo quelle inserite da voi
-  const hints = c.can.edit && f.length > 1 ? [...new Map(s.shopping.filter(i => i.cat === 'Farmacia' && L.found(i.name, f) && !found.some(m => L.sameItem(m.name, i.name))).map(i => [i.name.toLowerCase(), { name: i.name }])).values()].sort((a, b) => L.byStart(f)(a, b) || a.name.localeCompare(b.name)).slice(0, 12) : []
+  // Dopo due lettere: le medicine inserite da voi, sia quelle aggiunte qui sia quelle messe nella spesa in Farmacia (anche già comprate)
+  const hints = c.can.edit && f.length > 1 ? [...new Map([...s.meds, ...s.shopping.filter(i => i.cat === 'Farmacia')].filter(i => L.found(i.name, f)).map(i => [i.name.toLowerCase(), { name: i.name }])).values()].sort((a, b) => L.byStart(f)(a, b) || a.name.localeCompare(b.name)).slice(0, 12) : []
   const week = [...Array(7)].map((_, i) => L.addDays(today, i - 6))
   return <>
     <Head c={c} k="medicine" title="Promemoria farmaci" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
     {<div class="quick"><input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
-    {hints.length > 0 && <div class="again"><p class="hint">Già inserite da voi: tocca per metterla nella spesa, in Farmacia</p><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'cart'} s={16} />{m.name}</button>)}</div></div>}
+    {hints.length > 0 && <div class="again"><p class="hint">Le vostre medicine: tocca per metterla nella spesa, in Farmacia</p><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'cart'} s={16} />{m.name}</button>)}</div></div>}
     {c.notice?.()}
     {/* Le tabelle ci sono sempre, anche vuote: così la pagina è uguale su tutti i telefoni */}
     {!f && <Fold class="tint" id="dosi" stay head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">{s.meds.length ? 'Nessuna medicina prevista per oggi.' : c.can.edit ? 'Non c’è ancora nessuna medicina. Tocca “Aggiungi” e metti nome, dose e orari come indicati dal medico: il telefono suona all’ora giusta.' : 'Quando qualcuno aggiunge una medicina, la vedi qui.'}</p>}</Fold>}
