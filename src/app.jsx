@@ -40,10 +40,8 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   const me = s.members.find(m => m.id === uid)
   if (!me) return <div class="app"><div class="wait">Questo familiare non c’è più.</div></div>
   const say = (text, undo) => setToast({ text, undo })
-  const write = (ops, text, undo) => {
-    store.write(ops).catch(() => alive.current && say('Modifica non salvata: non hai il permesso, o qualcuno ha già cambiato questa voce.'))
-    if (text) say(text, undo && (() => { write(undo); setToast(null) }))
-  }
+  // Niente messaggio di conferma dopo le azioni: compare solo in caso di errore
+  const write = (ops) => store.write(ops).catch(() => alive.current && say('Modifica non salvata: non hai il permesso, o qualcuno ha già cambiato questa voce.'))
   const c = {
     // Dentro Claude la pagina non può chiamare altri siti: lì il meteo c'è solo di esempio
     s, me, uid, slot, weather, canWx: !window.claude && !store.sample, notice: Notice && (() => <Notice say={say} />), can: L.can(me.role), today: L.ymd(now), hm: now.toTimeString().slice(0, 5), store, extra,
