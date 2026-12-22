@@ -668,7 +668,7 @@ function UsualSheet({ c, data }) {
     <Field label={K.reparto}>{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{(kind === 'spesa' ? L.repartiOf(list) : med ? L.repartiMedOf(list) : cats).map(x => <option key={x}>{x}</option>)}{!costi && <option value={NUOVO}>+ Nuovo reparto…</option>}</select>}</Field>
     {form.cat === NUOVO && <Field label="Nome del reparto nuovo" error={form.errR}>{id => <input id={id} data-focus value={form.nuovo || ''} maxLength={30} placeholder="Per esempio: Cose per il cane" onInput={e => setForm({ ...form, nuovo: e.target.value, errR: '' })} />}</Field>}
     <button class="btn prim wide">Salva</button>
-    <button type="button" class="btn danger wide" onClick={() => { put(list.filter(x => x.name !== form.was), `${form.was}: fuori dalla ${K.title.toLowerCase()}`); setForm(null) }}>Togli dalla {K.title.toLowerCase()}</button></form></Sheet>
+    <Confirm class="btn danger wide" text={`Togli dalla ${K.title.toLowerCase()}`} sure={`Tocca ancora per togliere ${form.was}`} onYes={() => { put(list.filter(x => x.name !== form.was), `${form.was}: fuori dalla ${K.title.toLowerCase()}`); setForm(null) }} /></form></Sheet>
   // Chi ha già modificato la sua lista può prendere i prodotti nuovi senza perdere le modifiche
   // I farmaci inseriti sono solo quelli inseriti dalla famiglia: niente proposta di aggiungere l'elenco di partenza
   const extra = costi && c.s.family[K.key] ? L.missingOf(list, K.start) : []
@@ -765,7 +765,7 @@ function ItemSheet({ c, data: id }) {
     <Field label="Nota">{f => <input id={f} value={v.note} placeholder="Marca, formato, alternativa" maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <p class="hint">Aggiunto da {c.by(i.by)}</p>
     <button class="btn prim wide">Salva modifiche</button>
-    <button type="button" class="btn danger wide" onClick={() => { c.close(); c.write([{ op: 'del', col: 'shopping', id }], `${i.name} tolto dalla lista`, [{ op: 'set', col: 'shopping', id, data: i }]) }}>Togli dalla lista</button>
+    <Confirm class="btn danger wide" text="Togli dalla lista" sure={`Tocca ancora per togliere ${i.name}`} onYes={() => { c.close(); c.write([{ op: 'del', col: 'shopping', id }], `${i.name} tolto dalla lista`, [{ op: 'set', col: 'shopping', id, data: i }]) }} />
   </form></Sheet>
 }
 
