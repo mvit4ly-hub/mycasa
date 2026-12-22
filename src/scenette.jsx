@@ -1,7 +1,7 @@
 // I disegni animati con Otto. Spesa: la mongolfiera. Farmaci: il dottor Otto. Blocco note: Otto al computer. Non si fermano mai, tranne quando non si vedono.
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { Pelo, Fronte } from './otto.jsx'
-import * as L from './logic.js'
+import { inizOf, inizColor } from './ui.jsx'
 
 // Il riquadro della scena: fuori dallo schermo le animazioni vanno in pausa, così non consumano batteria
 function Scenetta({ k, children }) {
@@ -34,7 +34,7 @@ export function Mongolfiera({ l, sel, onPick }) {
     {l.map((x, i) => { const q = x.n / max, r = 24 + 17 * q, px = [172, 217, 257, 295][i], py = 138 - 52 * q, k = PALLONI[i]
       return <g key={x.id} class={'f-p' + stato(sel, x)} onClick={() => onPick(x.id)}><g class="v-su" style={{ animationDelay: .3 + i * .18 + 's' }}><g class="v-onda" style={{ animationDuration: 3.4 + i * .7 + 's', animationDelay: -i * 1.1 + 's' }}><g class="v-tira" style={{ transformOrigin: `${px}px ${py - 46}px`, animationDuration: 2.6 + i * .5 + 's' }}>
         <path d={`M${px} ${py - 32}q4 8 0 ${34 - r / 2}`} fill="none" stroke="#5b6479" stroke-width="1.300" /><path d={`M${px} ${py - 31}l-3.500 4h7z`} fill={k} /><ellipse cx={px} cy={py - 47} rx="13.500" ry="16" fill={k} /><ellipse cx={px} cy={py - 47} rx="13.500" ry="16" fill="url(#v-l)" /><ellipse cx={px - 5} cy={py - 54} rx="3" ry="4.500" fill="#fff" opacity=".6" transform={`rotate(25 ${px - 5} ${py - 54})`} />
-        <text x={px} y={py + r * .36} font-size={r}>{L.emojiOf(x.name, x.cat)}</text></g></g></g></g> })}
+        <circle cx={px} cy={py} r={r * .5} fill={inizColor(x.name)} /><text x={px} y={py + r * .23} font-size={r * .65} font-weight="700" text-anchor="middle" fill="#141a33">{inizOf(x.name)}</text></g></g></g></g> })}
   </Scenetta>
 }
 

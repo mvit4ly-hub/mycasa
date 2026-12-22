@@ -19,6 +19,10 @@ export const Icon = ({ n, s = 22 }) => <svg class={'i-' + n} width={s} height={s
 export const Ti = ({ n }) => <span class={'ti i-' + n}><Icon n={n} /></span>
 
 const TINT = ['#ffd62e', '#ffb3a1', '#9fe0bf', '#a9c1ff', '#d3c2ff', '#ffc36b']
+// L'icona di prodotti, medicine e costi: l'iniziale su un colore, sempre lo stesso per la stessa lettera
+export const inizOf = n => ((n || '').normalize('NFD').match(/[a-z0-9]/i)?.[0] || '?').toUpperCase()
+export const inizColor = n => TINT[inizOf(n).charCodeAt(0) % TINT.length]
+export const Iniz = ({ n, class: k, style }) => <i class={'inz' + (k ? ' ' + k : '')} aria-hidden="true" style={{ background: inizColor(n), ...style }}>{inizOf(n)}</i>
 export const Avatar = ({ m }) => <span class="av" title={m?.name} style={{ '--h': TINT[[...(m?.id || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % TINT.length] }}>{(m?.name || '?').slice(0, 1).toUpperCase()}</span>
 
 // `testa`: al posto del titolo, che resta solo per chi usa la lettura dello schermo

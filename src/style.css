@@ -642,3 +642,6 @@ textarea.carta{background:var(--k);color:#23263a;border-color:transparent;line-h
 .foglio .voci .ok{opacity:.72}.foglio .voci .ok span{opacity:1}
 /* I pulsanti Aggiungi accanto alla ricerca: bianchi, scritta blu */
 .app .over .quick .btn.prim{background:#fff;color:#1b3cb4;border:1.5px solid light-dark(#c9d3ee,#fff)}
+
+/* Iniziali al posto delle figurine nelle liste */
+.inz.inz{font:normal 700 18px/1 Familjen,Figtree,sans-serif;color:#141a33;display:grid;place-items:center;flex:none}.ugr .inz{width:36px;height:36px;border-radius:50%}.piu-l .inz{width:28px;height:28px;border-radius:50%;font-size:15px}

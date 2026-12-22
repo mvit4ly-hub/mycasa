@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'preact/hooks'
-import { Icon, Ti,  Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
+import { Icon, Ti, Iniz, Avatar, Sheet, Field, Chips, Confirm, Empty } from './ui.jsx'
 import { Scene, greet } from './scene.jsx'
 import { Simple } from './simple.jsx'
 import { callNow } from './calls.js'
@@ -621,17 +621,13 @@ function Spesa({ c }) {
 }
 // Liste pronte: si toccano le voci che servono e si aggiungono tutte insieme. Sono della famiglia e si possono cambiare.
 const LISTE = {
-  spesa: { title: 'Lista prodotti inseriti', nome: 'Lista prodotti inseriti', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: [], guess: L.guessReparto, pic: L.emojiOf, catPic: L.CAT_EMOJI, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista. Tieni premuto un prodotto per cambiarlo o toglierlo.', done: 'alla spesa' },
-  medicine: { title: 'Farmaci inseriti', nome: 'Farmaci inseriti', uno: 'medicina', tanti: 'medicine', reparto: 'Reparto', key: 'usualMeds', of: L.usualMedsOf, cats: [], guess: () => L.SENZA, pic: L.medEmoji, catPic: { ...L.MED_EMOJI, 'In uso': '🏠' }, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria. Tieni premuta una medicina per cambiarla o toglierla.', done: 'nella spesa, in Farmacia' },
-  costi: { title: 'Lista costi', nome: 'Lista costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pic: L.costEmoji, catPic: L.COST_EMOJI, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso. Tieni premuto un costo per cambiarlo o toglierlo.' },
+  spesa: { title: 'Lista prodotti inseriti', nome: 'Lista prodotti inseriti', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: [], guess: L.guessReparto, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista. Tieni premuto un prodotto per cambiarlo o toglierlo.', done: 'alla spesa' },
+  medicine: { title: 'Farmaci inseriti', nome: 'Farmaci inseriti', uno: 'medicina', tanti: 'medicine', reparto: 'Reparto', key: 'usualMeds', of: L.usualMedsOf, cats: [], guess: () => L.SENZA, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria. Tieni premuta una medicina per cambiarla o toglierla.', done: 'nella spesa, in Farmacia' },
+  costi: { title: 'Lista costi', nome: 'Lista costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso. Tieni premuto un costo per cambiarlo o toglierlo.' },
 }
-// Lista prodotti e Lista medicine: niente scritte, solo figurine che scorrono e saltellano. La fila è ripetuta due volte per non avere interruzioni
-const FILE = {
-  spesa: ['🍎', '🥖', '🥛', '🧀', '🍝', '🥕', '🍌', '🐟', '🍪', '🥚', '🍅', '☕', '🧻', '🍇', '🧼', '🍕'],
-  medicine: ['💊', '🩹', '🌡️', '🍊', '🧴', '🍯', '💧', '🦷', '🍵', '💉', '🌼', '🩺', '😷', '🍬', '👓', '🌙'],
-  costi: ['🏠', '🩺', '🚗', '🎁', '💡', '🍕', '🎒', '🐶', '💇', '✈️', '🛒', '🔧', '🎂', '⛽', '👟', '🍿'],
-}
-const FilaBtn = ({ c, k, data }) => <div class="usual"><button class="fila" aria-label={LISTE[k].nome} onClick={() => c.open('usual', data || k)}><span class="fi-c"><span class="fi-t">{LISTE[k].nome}</span><span class="fi-v" aria-hidden="true"><span class="fi-n">{[...FILE[k], ...FILE[k]].map((x, i) => <i key={i} style={{ animationDelay: -(i * 7 % 16) * .23 + 's' }}>{x}</i>)}</span></span></span><Icon n="next" s={20} /></button></div>
+// Lista prodotti e Lista medicine: niente scritte, solo iniziali che scorrono e saltellano. La fila è ripetuta due volte per non avere interruzioni
+const LETTERE = [...'ABCDEFGILMNOPRST']
+const FilaBtn = ({ c, k, data }) => <div class="usual"><button class="fila" aria-label={LISTE[k].nome} onClick={() => c.open('usual', data || k)}><span class="fi-c"><span class="fi-t">{LISTE[k].nome}</span><span class="fi-v" aria-hidden="true"><span class="fi-n">{[...LETTERE, ...LETTERE].map((x, i) => <Iniz key={i} n={x} style={{ animationDelay: -(i * 7 % 16) * .23 + 's' }} />)}</span></span></span><Icon n="next" s={20} /></button></div>
 function UsualSheet({ c, data }) {
   const { k: kind, ...when } = data?.k ? data : { k: data || 'spesa' }
   const K = LISTE[kind], med = kind === 'medicine', costi = kind === 'costi', primo = costi ? 'Si ripetono' : 'In uso', list = K.of(c.s.family).filter(x => c.can.edit || x.cat !== L.BILLS), [sel, setSel] = useKeep(c.slot + '.scelti.' + kind, []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
@@ -679,7 +675,7 @@ function UsualSheet({ c, data }) {
     {f && c.can.edit && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
     {extra.length > 0 && !f && (edit || list.length < 150) && <button class="btn wide" onClick={() => put([...list, ...extra], extra.length === 1 ? `${extra[0].name}: di nuovo nella lista` : `${extra.length} ${K.tanti} ${med ? 'aggiunte' : 'aggiunti'} alla lista`)}><Icon n="plus" s={18} />Aggiungi {extra.length === 1 ? `${med ? 'la medicina' : 'il prodotto'} che manca` : `${med ? 'le' : 'i'} ${extra.length} ${K.tanti} che mancano`}</button>}
     <div class="over usl">{groups.map(([k, l]) => { const n = l.filter(x => sel.includes(x.name) && !there(x.name)).length
-      return <Fold key={k} class="tint" id={K.pre + k} force={!!f} head={<><i class="cem" aria-hidden="true">{K.catPic[k] || (med ? "💊" : "🛒")}</i>{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}>{k === L.BILLS && !edit && <p class="hint">Queste vanno tra le scadenze: l’app vi avvisa prima che scadano.</p>}<div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <i aria-hidden="true">{K.pic(x.name, x.cat)}</i>
+      return <Fold key={k} class="tint" id={K.pre + k} force={!!f} head={<><Iniz class="cem" n={k} />{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}>{k === L.BILLS && !edit && <p class="hint">Queste vanno tra le scadenze: l’app vi avvisa prima che scadano.</p>}<div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <Iniz n={x.name} />
         return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}>{pic}<span>{x.name}</span><b><Icon n="edit" s={12} /></b></button>
           : costi ? <button key={x.name} {...tieni(x, () => segnaCosto(c, x, when))}>{pic}<span>{x.name}</span></button>
           : <button key={x.name} aria-pressed={on || has} aria-disabled={has || undefined} {...tieni(x, () => !has && setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name]))}>{pic}<span>{x.name}</span>{(on || has) && <b><Icon n="check" s={13} /></b>}</button> })}</div></Fold> })}</div>
