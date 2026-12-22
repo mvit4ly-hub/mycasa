@@ -668,7 +668,7 @@ function UsualSheet({ c, data }) {
     <Field label={K.reparto}>{id => <select id={id} value={form.cat} onChange={e => setForm({ ...form, cat: e.target.value })}>{(kind === 'spesa' ? L.repartiOf(list) : med ? L.repartiMedOf(list) : cats).map(x => <option key={x}>{x}</option>)}{!costi && <option value={NUOVO}>+ Nuovo reparto…</option>}</select>}</Field>
     {form.cat === NUOVO && <Field label="Nome del reparto nuovo" error={form.errR}>{id => <input id={id} data-focus value={form.nuovo || ''} maxLength={30} placeholder="Per esempio: Cose per il cane" onInput={e => setForm({ ...form, nuovo: e.target.value, errR: '' })} />}</Field>}
     <button class="btn prim wide">Salva</button>
-    <Confirm class="btn danger wide" text={`Togli dalla ${K.title.toLowerCase()}`} sure={`Tocca ancora per togliere ${form.was}`} onYes={() => { put(list.filter(x => x.name !== form.was), `${form.was}: fuori dalla ${K.title.toLowerCase()}`); setForm(null) }} /></form></Sheet>
+    <Confirm class="btn danger wide" text={`Elimina ${med ? 'farmaco' : K.uno} inserito`} sure={`Tocca ancora per eliminare ${form.was}`} onYes={() => { put(list.filter(x => x.name !== form.was), `${form.was}: eliminato`); setForm(null) }} /></form></Sheet>
   // Chi ha già modificato la sua lista può prendere i prodotti nuovi senza perdere le modifiche
   // I farmaci inseriti sono solo quelli inseriti dalla famiglia: niente proposta di aggiungere l'elenco di partenza
   const extra = costi && c.s.family[K.key] ? L.missingOf(list, K.start) : []
