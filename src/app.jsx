@@ -625,9 +625,13 @@ const LISTE = {
   medicine: { title: 'Farmaci inseriti', nome: 'Farmaci inseriti', uno: 'medicina', tanti: 'medicine', reparto: 'Reparto', key: 'usualMeds', of: L.usualMedsOf, cats: [], guess: () => L.SENZA, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria. Tieni premuta una medicina per cambiarla o toglierla.', done: 'nella spesa, in Farmacia' },
   costi: { title: 'Lista costi', nome: 'Lista costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso. Tieni premuto un costo per cambiarlo o toglierlo.' },
 }
-// Lista prodotti e Lista medicine: niente scritte, solo iniziali che scorrono e saltellano. La fila è ripetuta due volte per non avere interruzioni
-const LETTERE = [...'ABCDEFGILMNOPRST']
-const FilaBtn = ({ c, k, data }) => <div class="usual"><button class="fila" aria-label={LISTE[k].nome} onClick={() => c.open('usual', data || k)}><span class="fi-c"><span class="fi-t">{LISTE[k].nome}</span><span class="fi-v" aria-hidden="true"><span class="fi-n">{[...LETTERE, ...LETTERE].map((x, i) => <Iniz key={i} n={x} style={{ animationDelay: -(i * 7 % 16) * .23 + 's' }} />)}</span></span></span><Icon n="next" s={20} /></button></div>
+// Lista prodotti e Lista medicine: niente scritte, solo figurine che scorrono e saltellano. La fila è ripetuta due volte per non avere interruzioni
+const FILE = {
+  spesa: ['🍎', '🥖', '🥛', '🧀', '🍝', '🥕', '🍌', '🐟', '🍪', '🥚', '🍅', '☕', '🧻', '🍇', '🧼', '🍕'],
+  medicine: ['💊', '🩹', '🌡️', '🍊', '🧴', '🍯', '💧', '🦷', '🍵', '💉', '🌼', '🩺', '😷', '🍬', '👓', '🌙'],
+  costi: ['🏠', '🩺', '🚗', '🎁', '💡', '🍕', '🎒', '🐶', '💇', '✈️', '🛒', '🔧', '🎂', '⛽', '👟', '🍿'],
+}
+const FilaBtn = ({ c, k, data }) => <div class="usual"><button class="fila" aria-label={LISTE[k].nome} onClick={() => c.open('usual', data || k)}><span class="fi-c"><span class="fi-t">{LISTE[k].nome}</span><span class="fi-v" aria-hidden="true"><span class="fi-n">{[...FILE[k], ...FILE[k]].map((x, i) => <i key={i} style={{ animationDelay: -(i * 7 % 16) * .23 + 's' }}>{x}</i>)}</span></span></span><Icon n="next" s={20} /></button></div>
 function UsualSheet({ c, data }) {
   const { k: kind, ...when } = data?.k ? data : { k: data || 'spesa' }
   const K = LISTE[kind], med = kind === 'medicine', costi = kind === 'costi', primo = costi ? 'Si ripetono' : 'In uso', list = K.of(c.s.family).filter(x => c.can.edit || x.cat !== L.BILLS), [sel, setSel] = useKeep(c.slot + '.scelti.' + kind, []), [q, setQ] = useState(''), [edit, setEdit] = useState(false), [form, setForm] = useState(null), f = q.trim()
