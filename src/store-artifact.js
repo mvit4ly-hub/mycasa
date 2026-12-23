@@ -17,6 +17,8 @@ export function artifactStore(db, { onStatus }) {
   const dead = () => { clearTimeout(timer); onStatus('lost') }
   stops.push(db.doc('family/main').onSnapshot(d => put('family', d.exists ? { ...d.data(), invites: [] } : null, d.metadata.fromCache), dead))
   stops.push(db.doc('state/shopper').onSnapshot(d => put('shopper', d.exists && d.data().by ? d.data() : null, d.metadata.fromCache), dead))
+  // Posizione dei familiari: fuori dalla lista di collezioni, non entra nel conteggio di caricamento
+  stops.push(db.collection('locations').onSnapshot(r => { s = { ...s, locations: r.docs.map(d => ({ ...d.data(), id: d.id })) }; if (got.size === LISTS.length + 2 && s.family) subs.forEach(f => f(s)) }, () => {}))
   for (const c of LISTS) {
     const q = c === 'medlog' ? db.collection(c).where('date', '>=', addDays(ymd(new Date()), -30)) : db.collection(c)
     stops.push(q.onSnapshot(r => put(c, r.docs.map(d => ({ ...d.data(), id: d.id })), r.metadata.fromCache), dead))
