@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, guessCat, levelData, blank, toDate } from './logic.js'
-const KEY = 'dicasa-demo-16'
+const KEY = 'dicasa-demo-17'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -54,6 +54,7 @@ export function seed() {
       { id: 'h2', member: null, name: 'Sara', born: `${+t.slice(0, 4) - 9}${D(3).slice(4)}`, blood: '', allergies: '', noAllergies: true, conditions: '', doctor: '', doctorPhone: '', contact: '', contactPhone: '', cf: '', note: '', by: 'marta', at: now },
     ],
     cards: [['sup', 'Supermercato', '8001234567897', 'EAN13', 'verde', ''], ['far', 'Farmacia', 'FA20418833', 'Code128', 'rosso', 'Marta'], ['bri', 'Fai da te', '2900417755', 'ITF', 'arancio', 'Luca']].map(([id, name, num, format, color, who]) => ({ id, name, num, format, color, who, note: '', by: 'marta', at: now })),
+    locations: [{ id: 'luca', on: true, lat: 45.4668, lng: 9.1905, at: now - 7 * 60000, by: 'luca' }, { id: 'nonna', on: true, lat: 45.4779, lng: 9.2272, at: now - 52 * 60000, by: 'nonna' }],
     shopper: { by: 'luca', at: now },
   }
 }

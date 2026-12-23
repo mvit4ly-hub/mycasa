@@ -68,6 +68,7 @@ export function familyStore(fid, uid, { onOut, onError }) {
     started = true
     stops.push(onSnapshot(path('family'), d => d.exists() && put('family', { ...d.data(), invites }), fail))
     stops.push(onSnapshot(path('shopper'), d => { const v = d.data(); s = { ...s, shopper: v?.by ? v : null }; if (ready()) subs.forEach(f => f(s)) }, fail))
+    stops.push(onSnapshot(collection(db, 'families', fid, 'locations'), snap => { s = { ...s, locations: snap.docs.map(d => ({ ...d.data(), id: d.id })) }; if (ready()) subs.forEach(f => f(s)) }, fail))
     for (const c of LISTS) if (c !== 'medlog') list(c)
     list('medlog', query(collection(db, 'families', fid, 'medlog'), where('date', '>=', addDays(ymd(new Date()), -30))))
   }

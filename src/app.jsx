@@ -16,6 +16,7 @@ import { Cruscotto } from './cruscotto.jsx'
 import { PiuComprati } from './piucomprati.jsx'
 import { PiuUsati } from './piuusati.jsx'
 import { Agenda, EventSheet, EditEvent, LimitSheet, Limite } from './house.jsx'
+import { DoveTutti, useShareLocation, condividi } from './dove.jsx'
 
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
@@ -32,6 +33,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   }, [])
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), toast.undo ? 7000 : 4000); return () => clearTimeout(t) } }, [toast])
   useEffect(() => { main.current?.scrollTo(0, 0) }, [tab])
+  useShareLocation(store, uid, s)
   const weather = useWeather(s?.family, !!store.sample)
   // Tasto indietro di Android
   if (back) back.current = () => sheet ? (setSheet(null), true) : tab !== 'oggi' ? (setTab('oggi'), true) : false
@@ -777,6 +779,7 @@ function Famiglia({ c }) {
     {(c.can.edit || nums.length > 0) && <Fold class="tint" id="numeri" stay head={<><Icon n="phone" />Chiamate urgenti</>}>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}
       {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</Fold>}
     <Agenda c={c} /><Note c={c} />
+    <DoveTutti c={c} />
     <Fold class="tint" id="famiglia" head={<><Icon n="users" />Ruoli familiari<span>{c.s.members.length}</span></>}><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.levelOf(m)].label}</span></span></button>{m.phone && m.id !== c.uid && <a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a>}</li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</Fold>
     {c.can.edit && inv.length > 0 && <Fold class="tint" id="inviti" head={<><Icon n="mail" />Inviti aperti<span>{inv.length}</span></>}><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.levelOf(i)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></Fold>}
     <Salute c={c} />
@@ -795,6 +798,7 @@ function MemberSheet({ c, data: id }) {
       <Field label="Telefono" error={err}>{f => <input id={f} type="tel" inputMode="tel" placeholder="Facoltativo" value={phone} maxLength={20} onInput={e => { setPhone(e.target.value); setErr('') }} />}</Field>{name.trim() && (name.trim() !== m.name || phone.trim() !== (m.phone || '')) && <button class="btn prim wide">Salva</button>}</form>
     {c.can.edit && <fieldset class="rs"><legend>Accesso</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'role' + c.uid} checked={L.levelOf(m) === k} disabled={last && (k === 'lettura' || (k === 'semplice' && !c.store.local))} onChange={() => { if (self && k === 'semplice') c.close(); patch(L.levelData(k, last && 'completo'), self && k === 'semplice' ? 'Per tornare indietro, tieni premuto il pulsante in fondo' : `${m.name}: accesso ${r.label.toLowerCase()}`) }} /><span><strong>{r.label}</strong>{r.text}</span></label>)}
       {last && <p class="hint">È l’unica persona con accesso completo: prima danne uno a qualcun altro.</p>}</fieldset>}
+    {c.can.edit && !self && (() => { const loc = c.s.locations?.find(l => l.id === id); return <label class="chk"><input type="checkbox" checked={!!loc?.on} onChange={() => condividi(c, id, !loc?.on)} />Condivide la posizione con la famiglia</label> })()}
     {!last && (c.can.edit || self) && <Confirm class="btn danger wide" text={self && !c.store.local ? 'Esci dalla famiglia' : 'Rimuovi dalla famiglia'} sure="Tocca ancora per confermare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'members', id }], self ? '' : `${m.name} non vede più i dati di casa`) }} />}
   </Sheet>
 }

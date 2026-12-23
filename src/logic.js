@@ -10,7 +10,10 @@ export * from './giornata.js'
 // Elenchi salvati: aggiungendone uno qui, tutti gli archivi lo leggono
 // `chores`: le vecchie faccende, tolte dall'app; l'elenco resta solo per non perdere i dati già scritti
 export const LISTS = ['members', 'deadlines', 'meds', 'medlog', 'shopping', 'things', 'thinglog', 'cars', 'fuel', 'events', 'chores', 'cards', 'health', 'notes']
-export const blank = () => ({ family: null, shopper: null, ...Object.fromEntries(LISTS.map(k => [k, []])) })
+export const blank = () => ({ family: null, shopper: null, locations: [], ...Object.fromEntries(LISTS.map(k => [k, []])) })
+// Distanza in metri tra due punti (per “dove sono tutti”)
+export const metersBetween = (la1, lo1, la2, lo2) => { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(la2 - la1), dLo = r(lo2 - lo1), h = Math.sin(dLa / 2) ** 2 + Math.cos(r(la1)) * Math.cos(r(la2)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)) }
+export const fmtDist = m => m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0)} km`
 
 export const ROLES = {
   completo: { label: 'Completo', text: 'Inserisce, modifica ed elimina tutto. Gestisce i familiari.' },

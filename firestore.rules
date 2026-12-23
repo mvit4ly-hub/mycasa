@@ -132,6 +132,11 @@ service cloud.firestore {
           && request.resource.data.status in ['manca', 'carrello', 'dispensa']
           && (resource.data.status != 'dispensa' || request.resource.data.status != 'manca'));
       }
+      // Posizione dei familiari: la vede tutta la famiglia; ognuno scrive la propria, chi ha accesso completo può attivarla anche per un altro (es. un figlio)
+      match /locations/{uid} {
+        allow read: if isMember(fid);
+        allow write: if isMember(fid) && (me() == uid || full(fid));
+      }
       match /state/shopper {
         allow read: if isMember(fid);
         allow write: if isMember(fid);
