@@ -71,6 +71,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}
 
 .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--h,#ffd62e);color:#141a33;font:700 18px Familjen,sans-serif}
 .inv li{display:flex;align-items:center;gap:12px;padding:8px 0}.code{font-family:ui-monospace,monospace;letter-spacing:.06em}
+.code-in{font-family:ui-monospace,monospace;text-transform:uppercase}
 .roles{display:grid;gap:10px}.roles dt{font-weight:650}.roles dd{color:var(--mut);font-size:15px}.acts{display:grid;gap:10px}
 .hint{font-size:14px;color:var(--mut);margin-top:5px}.err{color:var(--red);font-size:15px;font-weight:550;margin-top:5px}
 

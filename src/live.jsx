@@ -49,7 +49,7 @@ function Onboard({ account, uid, out }) {
     <form onSubmit={e => { e.preventDefault(); mode === 'new' ? name.trim() && fam.trim() && setPasso(2) : run(() => account.join(uid, name.trim(), code.toUpperCase().replace(/[^A-Z0-9]/g, ''))) }}>
       <Field label="Il tuo nome">{id => <input id={id} required maxLength={40} value={name} onInput={e => setN(e.target.value)} />}</Field>
       {mode === 'new' ? <Field label="Nome della famiglia">{id => <input id={id} required maxLength={40} placeholder="Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
-        : <Field label="Codice di invito">{id => <input id={id} class="code" required minLength={10} autocapitalize="characters" autocomplete="off" value={code} onInput={e => setC(e.target.value)} />}</Field>}
+        : <Field label="Codice di invito">{id => <input id={id} class="code-in" required minLength={10} autocomplete="off" autocorrect="off" spellcheck={false} value={code} onInput={e => setC(e.target.value)} />}</Field>}
       {err && <p class="err" role="alert">{err}</p>}
       <button class="btn prim wide" disabled={busy}>{mode === 'new' ? 'Avanti' : 'Entra in famiglia'}</button>
     </form>
