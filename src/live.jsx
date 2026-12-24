@@ -3,6 +3,9 @@ import { useState, useEffect, useRef } from 'preact/hooks'
 import { App } from './app.jsx'
 import { Field } from './ui.jsx'
 import config from './firebase-config.js'
+
+// Se si apre un link d'invito (?c=CODICE), mettiamo subito da parte il codice
+try { const _c = new URLSearchParams(location.search).get('c'); if (_c) sessionStorage.setItem('invito', _c) } catch {}
 import { Intro } from './intro.jsx'
 import { Gate, PassoComune, Setup, Who, ls, useIntro } from './setup.jsx'
 import { phoneStore } from './store-demo.js'
@@ -42,15 +45,16 @@ function Login({ account }) {
   </Gate>
 }
 function Onboard({ account, uid, out }) {
-  const [urlCode] = useState(() => { const v = new URLSearchParams(location.search).get('c') || sessionStorage.getItem('invito') || ''; if (v) try { sessionStorage.setItem('invito', v) } catch {} return v })
+  const [urlCode] = useState(() => { try { return sessionStorage.getItem('invito') || new URLSearchParams(location.search).get('c') || '' } catch { return '' } })
   const [mode, setMode] = useState(urlCode ? 'join' : 'new'), [name, setN] = useState(''), [fam, setF] = useState(''), [passo, setPasso] = useState(1), [busy, err, run] = useBusy(), codeRef = useRef()
   if (passo === 2) return <PassoComune busy={busy} err={err} onPick={luogo => run(() => account.create(uid, name.trim(), fam.trim(), luogo))} onBack={() => setPasso(1)} />
   return <Gate title="La tua casa" text={out ? 'Non fai più parte della famiglia di prima. Puoi crearne una o entrare con un nuovo codice.' : 'Crea la famiglia, oppure entra con il codice che ti hanno mandato.'}>
     <div class="chips" role="group" aria-label="Come vuoi iniziare"><button aria-pressed={mode === 'new'} onClick={() => setMode('new')}>Creo la famiglia</button><button aria-pressed={mode === 'join'} onClick={() => setMode('join')}>Ho un codice</button></div>
-    <form onSubmit={e => { e.preventDefault(); mode === 'new' ? name.trim() && fam.trim() && setPasso(2) : run(() => account.join(uid, name.trim(), (codeRef.current?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''))) }}>
+    <form onSubmit={e => { e.preventDefault(); mode === 'new' ? name.trim() && fam.trim() && setPasso(2) : run(() => account.join(uid, name.trim(), (urlCode || codeRef.current?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''))) }}>
       <Field label="Il tuo nome">{id => <input id={id} required maxLength={40} value={name} onInput={e => setN(e.target.value)} />}</Field>
       {mode === 'new' ? <Field label="Nome della famiglia">{id => <input id={id} required maxLength={40} placeholder="Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
-        : <Field label="Codice di invito">{id => <input id={id} ref={codeRef} defaultValue={urlCode} class="code-in" required minLength={10} inputMode="text" autocomplete="off" />}</Field>}
+        : urlCode ? <p class="hint">Entri con l’invito che ti hanno mandato: scrivi il tuo nome e premi qui sotto.</p>
+        : <Field label="Codice di invito">{id => <input id={id} ref={codeRef} class="code-in" required minLength={10} inputMode="text" autocomplete="off" />}</Field>}
       {err && <p class="err" role="alert">{err}</p>}
       <button class="btn prim wide" disabled={busy}>{mode === 'new' ? 'Avanti' : 'Entra in famiglia'}</button>
     </form>
