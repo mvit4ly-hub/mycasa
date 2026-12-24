@@ -827,11 +827,14 @@ function InviteSheet({ c }) {
     c.write([{ op: 'set', col: 'members', id: newId(), data: { name: name.trim(), ...L.levelData(role), at: Date.now() } }], `${name.trim()} aggiunto alla famiglia`); c.close()
   }
   const copy = () => navigator.clipboard.writeText(code).then(() => c.say('Codice copiato'), () => c.say('Copia non riuscita: tieni premuto sul codice per selezionarlo.'))
+  const link = location.origin + location.pathname + '?c=' + code
+  const copyLink = () => navigator.clipboard.writeText(link).then(() => c.say('Link copiato'), () => c.say('Copia non riuscita.'))
+  const share = () => (navigator.share ? navigator.share({ text: `Entra nella nostra famiglia su MyCasa: ${link}` }).catch(() => {}) : copyLink())
   if (c.store.local) return <Sheet title="Aggiungi un familiare" onClose={c.close}><form onSubmit={add}>
     <Field label="Nome">{f => <input id={f} required maxLength={40} value={name} onInput={e => setName(e.target.value)} />}</Field>
     <fieldset class="rs"><legend>Che accesso gli dai?</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'inv' + c.slot} checked={role === k} onChange={() => setRole(k)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}</fieldset>
     <button class="btn prim wide">Aggiungi familiare</button></form></Sheet>
-  return <Sheet title="Aggiungi un familiare" onClose={c.close}>{code ? <div class="made"><p>Manda questo codice a chi vuoi invitare. Lo scrive nell’app dopo aver creato il suo accesso.</p><output class="code">{code}</output><p class="hint">Vale una volta sola, per 7 giorni.</p><button class="btn prim wide" onClick={copy}>Copia codice</button></div>
+  return <Sheet title="Aggiungi un familiare" onClose={c.close}>{code ? <div class="made"><p>Manda questo link a chi vuoi invitare: lo apre, crea il suo accesso e entra, senza dover scrivere il codice.</p><output class="code">{code}</output><p class="hint">Vale una volta sola, per 7 giorni.</p><button class="btn prim wide" onClick={share}>Manda il link d’invito</button><button class="btn plain wide" onClick={copyLink}>Copia il link</button><button class="btn plain wide" onClick={copy}>Copia solo il codice</button></div>
     : <><fieldset class="rs"><legend>Che accesso gli dai?</legend>{Object.entries(L.ROLES).map(([k, r]) => <label key={k}><input type="radio" name={'inv' + c.uid} checked={role === k} onChange={() => setRole(k)} /><span><strong>{r.label}</strong>{r.text}</span></label>)}</fieldset><button class="btn prim wide" disabled={busy} onClick={make}>Crea codice di invito</button></>}</Sheet>
 }
 const wday = (d, today) => d === today ? 'Oggi' : d === L.addDays(today, 1) ? 'Domani' : L.fmtDate(d, { weekday: 'long' }).replace(/^./, x => x.toUpperCase())
