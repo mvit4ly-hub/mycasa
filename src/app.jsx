@@ -19,8 +19,8 @@ import { Agenda, EventSheet, EditEvent, LimitSheet, Limite } from './house.jsx'
 import { DoveTutti, useShareLocation, condividi } from './dove.jsx'
 
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
-// Il ruolo «Figli» vede solo tre sezioni: farmaci, spesa e le schede salute
-const KIDTABS = [['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['salute', 'Salute', 'cross']]
+// Il ruolo «Figli» vede tre sezioni: farmaci, spesa e una Famiglia ridotta (chiamate, agenda, schede salute)
+const KIDTABS = [['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
 
 export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, slot = 'app' }) {
@@ -54,7 +54,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length, famiglia: L.notesDue(s.notes, c.today).filter(x => !x.log && L.noteMine(x.n, uid)).length }
   // Le sezioni visibili dipendono dal ruolo; «Figli» ne vede solo tre
   const tabs = L.levelOf(me) === 'figli' ? KIDTABS : TABS, home = tabs[0][0], cur = tabs.some(t => t[0] === tab) ? tab : home
-  const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia, salute: SalutePage }[cur]
+  const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[cur]
   // Tasto indietro di Android: chiude la scheda aperta, poi torna alla prima sezione
   if (back) back.current = () => sheet ? (setSheet(null), true) : cur !== home ? (setTab(home), true) : false
   const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, newItem: NewItem, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute, note: NoteSheet, editNote: EditNote }[sheet.kind]
@@ -777,26 +777,20 @@ function ItemSheet({ c, data: id }) {
 const admins = c => c.s.members.filter(m => m.role === 'completo').length
 function Famiglia({ c }) {
   const inv = c.s.family.invites || [], nums = c.s.family.numbers || []
+  // Ai «Figli» mostriamo solo chiamate urgenti, agenda e schede salute
+  const kid = L.levelOf(c.me) === 'figli'
   return <>
     <Head c={c} k="famiglia" title={L.familyTitle(c.s.family.name)} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} />
     <div class="over">
     {(c.can.edit || nums.length > 0) && <Fold class="tint" id="numeri" stay head={<><Icon n="phone" />Chiamate urgenti</>}>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione semplice.</p>}
       {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</Fold>}
-    <Agenda c={c} /><Note c={c} />
-    <DoveTutti c={c} />
-    <Fold class="tint" id="famiglia" head={<><Icon n="users" />Ruoli familiari<span>{c.s.members.length}</span></>}><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.levelOf(m)].label}</span></span></button>{m.phone && m.id !== c.uid && <a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a>}</li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</Fold>
+    <Agenda c={c} />{!kid && <Note c={c} />}
+    {!kid && <DoveTutti c={c} />}
+    {!kid && <Fold class="tint" id="famiglia" head={<><Icon n="users" />Ruoli familiari<span>{c.s.members.length}</span></>}><ul class="fam">{c.s.members.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit && m.id !== c.uid} onClick={() => c.open('member', m.id)}><Avatar m={m} /><span class="tx"><strong>{m.name}{m.id === c.uid ? ' (tu)' : ''}</strong><span>{L.ROLES[L.levelOf(m)].label}</span></span></button>{m.phone && m.id !== c.uid && <a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a>}</li>)}</ul>{c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('invite')}><Icon n="plus" s={18} />Aggiungi familiare</button></div>}</Fold>}
     {c.can.edit && inv.length > 0 && <Fold class="tint" id="inviti" head={<><Icon n="mail" />Inviti aperti<span>{inv.length}</span></>}><ul class="inv">{inv.map(i => <li key={i.id}><span class="tx"><strong class="code">{i.id}</strong><span>Accesso {L.ROLES[L.levelOf(i)].label.toLowerCase()}, vale una volta</span></span><button class="btn" onClick={() => c.store.revoke(i.id).then(() => c.say('Invito annullato'), () => c.say('Non riesco ad annullare l’invito. Controlla la connessione.'))}>Annulla</button></li>)}</ul></Fold>}
     <Salute c={c} />
     <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
     </div>
-  </>
-}
-// Pagina a sé per il ruolo «Figli»: mostra solo le schede salute, niente altro della Famiglia
-function SalutePage({ c }) {
-  const all = L.healthPeople(c.s).filter(p => L.filled(p.h))
-  return <>
-    <Head c={c} k="famiglia" title="Schede salute" sub={all.length ? `${all.length} ${all.length === 1 ? 'scheda' : 'schede'}` : 'Allergie, gruppo sanguigno e contatti'} />
-    <div class="over">{all.length ? <Salute c={c} /> : <p class="calm">Quando un genitore compila una scheda salute, la vedi qui.</p>}</div>
   </>
 }
 function MemberSheet({ c, data: id }) {
