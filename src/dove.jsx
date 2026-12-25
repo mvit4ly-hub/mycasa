@@ -2,6 +2,7 @@
 // Passo 1: la posizione si aggiorna quando l'app è aperta. Il sottofondo (ad app chiusa) arriva dopo.
 import { useEffect, useRef } from 'preact/hooks'
 import { Icon, inizOf, inizColor } from './ui.jsx'
+import { Geolocation } from '@capacitor/geolocation'
 import leaflet from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Fold } from './fold.jsx'
@@ -11,16 +12,21 @@ import * as L from './logic.js'
 export function useShareLocation(store, uid, s) {
   const on = !!s?.locations?.find(l => l.id === uid)?.on
   useEffect(() => {
-    if (!on || !navigator.geolocation) return
-    let last = 0, prev = null
+    if (!on) return
+    let watchId, stopped = false, last = 0, prev = null
     const send = pos => {
+      if (!pos) return
       const { latitude: lat, longitude: lng } = pos.coords, t = Date.now()
       if (prev && t - last < 120000 && L.metersBetween(prev.lat, prev.lng, lat, lng) < 30) return
       last = t; prev = { lat, lng }
       store.write([{ op: 'set', col: 'locations', id: uid, data: { on: true, lat, lng, at: t, by: uid } }]).catch(() => {})
     }
-    const w = navigator.geolocation.watchPosition(send, () => {}, { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 })
-    return () => navigator.geolocation.clearWatch(w)
+    ;(async () => {
+      try { await Geolocation.requestPermissions() } catch {}
+      if (stopped) return
+      try { watchId = await Geolocation.watchPosition({ enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }, p => send(p)) } catch {}
+    })()
+    return () => { stopped = true; if (watchId) Geolocation.clearWatch({ id: watchId }) }
   }, [on, uid])
 }
 
