@@ -62,7 +62,7 @@ function FamilyMap({ places }) {
     else if (pts.length > 1) m.fitBounds(pts, { padding: [34, 34], maxZoom: 16 })
     setTimeout(() => m.invalidateSize(), 80)
   }, [places.map(p => p.m.id + ':' + p.loc.lat + ',' + p.loc.lng).join('|')])
-  return <div class="fam-map" ref={box} aria-label="Mappa di dove sono tutti"></div>
+  return <div class="fam-map" ref={box} aria-label="Mappa delle posizioni"></div>
 }
 
 export function DoveTutti({ c }) {
@@ -71,7 +71,7 @@ export function DoveTutti({ c }) {
     .sort((a, b) => (b.loc.at || 0) - (a.loc.at || 0))
   const toggle = () => c.write([{ op: 'set', col: 'locations', id: c.uid, data: mine?.on ? { on: false, by: c.uid } : { on: true, by: c.uid } }],
     mine?.on ? 'Non condividi più la tua posizione' : 'Stai condividendo la tua posizione')
-  return <Fold class="tint" id="dove" head={<><Icon n="pin" />Dove sono tutti{vivi.length > 0 && <span>{vivi.length}</span>}</>}>
+  return <Fold class="tint" id="dove" head={<><Icon n="pin" />Posizione{vivi.length > 0 && <span>{vivi.length}</span>}</>}>
     <label class="chk"><input type="checkbox" checked={!!mine?.on} onChange={toggle} />Condividi la mia posizione con la famiglia</label>
     {mine?.on && mine.lat == null && <p class="hint">Attendo la posizione: tieni l’app aperta e consenti l’accesso alla posizione al telefono.</p>}
     {vivi.length > 0 && <FamilyMap places={vivi} />}
