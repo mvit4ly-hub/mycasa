@@ -1,6 +1,6 @@
 // Archivio di prova: stessa interfaccia di quello Firebase, dati nel browser.
 import { ymd, addDays, addMonths, guessCat, levelData, blank, toDate } from './logic.js'
-const KEY = 'dicasa-demo-18'
+const KEY = 'dicasa-demo-19'
 
 export function seed() {
   const t = ymd(new Date()), D = n => addDays(t, n), now = Date.now()
@@ -48,6 +48,7 @@ export function seed() {
       { id: 'n1', title: 'Valigia montagna', text: '', list: true, items: [['a', 'Scarponi'], ['b', 'Guanti'], ['c', 'Crema solare'], ['d', 'Caricatori']].map(([id, text]) => ({ id, text })), done: { a: 'marta' }, color: 'azzurro', pin: true, by: 'marta', at: now - 36e5 },
       { id: 'n2', title: 'Misure tende', text: 'Soggiorno 140 x 260\nCamera 120 x 240', list: false, items: [], done: {}, color: 'giallo', pin: false, by: 'marta', at: now - 864e5 },
       { id: 'n3', title: 'Idee regalo', text: 'Nonna: sciarpa di lana\nLuca: racchetta da padel', list: false, items: [], done: {}, color: 'rosa', pin: false, by: 'marta', at: now - 3 * 864e5, rem: { once: true, from: D(1), to: D(1), times: ['18:00'], days: [], notify: [] }, fatto: {} },
+      { id: 'n4', title: 'Compiti', text: 'Mate: pag. 42\nInglese: verbi irregolari', list: false, items: [], done: {}, color: 'azzurro', pin: false, by: 'teo', at: now - 5e5 },
     ],
     health: [
       { id: 'h1', member: 'nonna', name: 'Nonna Pia', born: '1946-05-14', blood: '0+', allergies: 'Penicillina', noAllergies: false, conditions: 'Pressione alta, protesi all’anca destra (2019)', doctor: 'Medico', doctorPhone: '06 000 0001', contact: 'Marta', contactPhone: '333 000 0001', cf: '', note: 'Porta gli occhiali e un apparecchio acustico', by: 'marta', at: now },

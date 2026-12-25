@@ -103,9 +103,13 @@ service cloud.firestore {
       }
       // Blocco note: scrive chi ha accesso completo; le voci degli elenchi e i promemoria li segnano tutti
       match /notes/{id} {
+        // Note personali: ognuno gestisce le proprie (by == sé)
         allow read: if isMember(fid);
-        allow create, delete: if full(fid);
-        allow update: if full(fid) || (isMember(fid) && changed().hasOnly(['done', 'fatto']));
+        allow create: if full(fid) || (isMember(fid) && request.resource.data.by == me());
+        allow delete: if full(fid) || (isMember(fid) && resource.data.by == me());
+        allow update: if full(fid)
+          || (isMember(fid) && resource.data.by == me() && request.resource.data.by == me())
+          || (isMember(fid) && changed().hasOnly(['done', 'fatto']));
       }
       // Schede salute: le vede la famiglia, le scrive chi ha accesso completo
       match /health/{id} {

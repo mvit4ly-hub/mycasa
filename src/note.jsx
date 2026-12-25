@@ -18,15 +18,14 @@ const Quando = ({ c, n }) => { if (!n.rem) return null
 const Foglio = ({ c, n }) => <button class="foglio" style={{ '--k': CARTA[n.color] || CARTA.giallo }} onClick={() => c.open('note', n.id)}>{n.title && <strong>{n.title}</strong>}
   {n.list ? <span class="voci">{L.noteItems(n).map(i => <span key={i.id} class={n.done?.[i.id] ? 'ok' : ''}><Icon n={n.done?.[i.id] ? 'check' : 'box0'} s={15} /><span>{i.text}</span></span>)}</span> : <span class="testo">{n.text}</span>}<Quando c={c} n={n} /></button>
 export function HomeNote({ c }) {
-  const list = L.sortNotes(c.s.notes).filter(n => n.pin)
+  const list = L.sortNotes(c.s.notes).filter(n => n.pin && n.by === c.uid)
   return list.length > 0 && <section class="tint vi cr"><h2><Icon n="note" />Note in evidenza</h2><div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div></section>
 }
 export function Note({ c }) {
-  const list = L.sortNotes(c.s.notes)
-  if (!list.length && !c.can.edit) return null
+  const list = L.sortNotes(c.s.notes).filter(n => n.by === c.uid)
   return <Fold class="tint" id="note" head={<><Icon n="note" />Blocco note{list.length > 0 && <span>{list.length}</span>}</>}>
-    {list.length ? <div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div> : <p class="calm">Cose da ricordare, misure, idee regalo: le legge tutta la famiglia.</p>}
-    {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editNote')}><Icon n="plus" s={18} />Aggiungi nota</button></div>}</Fold>
+    {list.length ? <div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div> : <p class="calm">Cose da ricordare, misure, idee regalo: sono personali, le vedi solo tu.</p>}
+    <div class="mb"><button class="btn" onClick={() => c.open('editNote')}><Icon n="plus" s={18} />Aggiungi nota</button></div></Fold>
 }
 export function NoteSheet({ c, data: id }) {
   const n = c.s.notes.find(x => x.id === id)
@@ -34,13 +33,13 @@ export function NoteSheet({ c, data: id }) {
   if (!n) return null
   const copy = () => navigator.clipboard.writeText(L.noteText(n)).then(() => c.say('Nota copiata'), () => c.say('Copia non riuscita. Riprova.'))
   const pin = () => c.write([{ op: 'patch', col: 'notes', id, data: { pin: !n.pin } }], n.pin ? 'Tolta dalla home' : 'Ora è anche nella home')
-  return <Sheet title={n.title || 'Nota'} onClose={c.close} foot={c.can.edit && <button class="btn prim" onClick={() => c.open('editNote', n)}><Icon n="edit" s={18} />Modifica</button>}>
+  return <Sheet title={n.title || 'Nota'} onClose={c.close} foot={<button class="btn prim" onClick={() => c.open('editNote', n)}><Icon n="edit" s={18} />Modifica</button>}>
     {(n.list || n.text) && <div class="foglio grande" style={{ '--k': CARTA[n.color] || CARTA.giallo }}>{n.list ? <ul>{n.items.map(i => { const on = !!n.done?.[i.id]
       return <li key={i.id}><button role="checkbox" aria-checked={on} class={on ? 'ok' : ''} onClick={() => toggle(c, n, i)}><Icon n={on ? 'check' : 'box0'} s={22} /><span>{i.text}</span></button></li> })}</ul> : <p>{n.text}</p>}</div>}
     {n.rem && <><p class="rem-q"><Icon n="bell" s={18} />{L.noteWhen(n, c.today)}{n.rem.notify?.length > 0 && `, per ${n.rem.notify.map(c.by).join(' e ')}`}</p>
       {L.notesDue([n], c.today).length > 0 && <div class="prese">{L.notesDue([n], c.today).map(x => <button key={x.id} aria-pressed={!!x.log} class={!x.log && (x.day < c.today || x.time < c.hm) ? 'tardi' : ''} onClick={() => segnaNota(c, x)}><i><Icon n="check" s={17} /></i><span>{x.log ? 'Già fatto' : 'Fatto'}<small>{x.day < c.today ? L.dayLabel(x.day, c.today) : `ore ${x.time}`}</small></span></button>)}</div>}</>}
-    <p class="hint">{n.list && n.items.length > 0 ? `${open(n) ? `${open(n) === 1 ? 'Resta 1 voce' : `Restano ${open(n)} voci`}` : 'Tutto fatto'}. ` : ''}Scritta da {c.by(n.by)}, {L.dayLabel(L.ymd(new Date(n.at)), c.today).toLowerCase()}.</p>
-    <div class="azioni-nota">{c.can.edit && <button class="btn" onClick={pin}><Icon n="pin" s={18} />{n.pin ? 'Togli dalla home' : 'Metti nella home'}</button>}<button class="btn" onClick={copy}>Copia il testo</button></div>
+    <p class="hint">{n.list && n.items.length > 0 ? `${open(n) ? `${open(n) === 1 ? 'Resta 1 voce' : `Restano ${open(n)} voci`}` : 'Tutto fatto'}. ` : ''}Scritta {L.dayLabel(L.ymd(new Date(n.at)), c.today).toLowerCase()}.</p>
+    <div class="azioni-nota"><button class="btn" onClick={pin}><Icon n="pin" s={18} />{n.pin ? 'Togli dalla home' : 'Metti nella home'}</button><button class="btn" onClick={copy}>Copia il testo</button></div>
   </Sheet>
 }
 // I campi del promemoria nella scheda
@@ -55,7 +54,7 @@ export function EditNote({ c, data: old }) {
     if (v.suona) {
       if (!times.length) return setErrR('Scegli a che ora deve suonare.')
       if (v.once && !v.giorno) return setErrR('Scegli il giorno.')
-      rem = { once: v.once, from: v.once ? v.giorno : c.today, to: v.once ? v.giorno : '', times, days: v.once ? [] : v.days, notify: v.notify, dopo: c.hm }
+      rem = { once: v.once, from: v.once ? v.giorno : c.today, to: v.once ? v.giorno : '', times, days: v.once ? [] : v.days, notify: [], dopo: c.hm }
       const r = old?.rem, uguale = r && r.once === rem.once && r.times.join() === times.join() && (v.once ? r.from === rem.from : r.days.join() === v.days.join())
       if (uguale) rem = { ...rem, from: r.from, dopo: r.dopo || '' }
       if (v.once && !uguale && (v.giorno < c.today || (v.giorno === c.today && times.every(t => t <= c.hm)))) return setErrR('Questo momento è già passato: scegline uno più avanti.')
@@ -78,10 +77,9 @@ export function EditNote({ c, data: old }) {
       <fieldset><legend>{v.times.length > 1 ? 'Orari' : 'Ora'}</legend><div class="times">{v.times.map((t, i) => <span key={i}><input type="time" aria-label={`Ora ${i + 1}`} value={t} onInput={e => up({ times: v.times.map((x, j) => j === i ? e.target.value : x) })} />{v.times.length > 1 && <button type="button" class="ico" aria-label={`Togli ora ${i + 1}`} onClick={() => up({ times: v.times.filter((_, j) => j !== i) })}><Icon n="x" s={18} /></button>}</span>)}
         {v.times.length < 6 && <button type="button" class="btn" onClick={() => up({ times: [...v.times, ''] })}><Icon n="plus" s={18} />Ora</button>}</div></fieldset>
       {errR && <p class="err" role="alert">{errR}</p>}
-      {c.s.members.length > 1 && <fieldset><legend>Chi riceve il promemoria</legend><Chips multi label="Chi riceve il promemoria" value={v.notify} onChange={notify => up({ notify })} options={c.s.members.map(m => [m.id, m.name])} /><p class="hint">Nessuno selezionato vuol dire tutti.</p></fieldset>}
-      <p class="hint">Suona come le medicine, ogni 5 minuti, finché qualcuno non tocca “Fatto”.</p></div>}
+      <p class="hint">Suona come le medicine, ogni 5 minuti, finché non tocchi “Fatto”.</p></div>}
     <fieldset><legend>Colore</legend><div class="tinte sei">{KEYS.map(k => <button type="button" key={k} aria-label={k} aria-pressed={v.color === k} style={{ background: CARTA[k] }} onClick={() => up({ color: k })}>{v.color === k && <Icon n="check" s={20} />}</button>)}</div></fieldset>
-    <p class="hint">Le note le legge tutta la famiglia: non scriverci password della banca o codici delle carte.</p>
+    <p class="hint">Le note sono personali, le vedi solo tu. Evita comunque password della banca o codici delle carte.</p>
     <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi nota'}</button>
     {old && <Confirm class="btn danger wide" text="Elimina nota" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'notes', id: old.id }], 'Nota eliminata', [{ op: 'set', col: 'notes', id: old.id, data: old }]) }} />}
   </form></Sheet>

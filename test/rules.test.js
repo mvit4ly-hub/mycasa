@@ -143,6 +143,11 @@ test('schede salute', async () => {
 
 test('blocco note', async () => {
   await ok(setDoc(F('marta', 'notes', 'n'), { title: 'Valigia', items: [{ id: 'a', text: 'Guanti' }], done: {} })); await ok(getDoc(F('luca', 'notes', 'n'))); await ok(updateDoc(F('luca', 'notes', 'n'), { 'done.a': 'luca' })); await ok(updateDoc(F('luca', 'notes', 'n'), { 'fatto.2026-12-19_0800': { by: 'luca', at: 1 } })); await no(updateDoc(F('luca', 'notes', 'n'), { rem: null, 'fatto.x': null })); await no(updateDoc(F('luca', 'notes', 'n'), { title: 'X' })); await no(setDoc(F('luca', 'notes', 'z'), { title: 'X' })); await no(getDoc(F('x', 'notes', 'n')))
+  // Note personali: ognuno (anche chi non è completo) crea, modifica ed elimina le PROPRIE
+  await ok(setDoc(F('luca', 'notes', 'mia'), { title: 'Mia', by: 'luca', done: {} }))
+  await ok(updateDoc(F('luca', 'notes', 'mia'), { title: 'Mia nota', by: 'luca' }))
+  await no(updateDoc(F('pia', 'notes', 'mia'), { title: 'Scippata', by: 'pia' }))
+  await no(deleteDoc(F('pia', 'notes', 'mia'))); await ok(deleteDoc(F('luca', 'notes', 'mia')))
 })
 
 test('posizione: ognuno scrive la propria, completo anche quella altrui', async () => {

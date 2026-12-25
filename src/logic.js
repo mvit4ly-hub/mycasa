@@ -514,7 +514,8 @@ export const notesFor = (notes = [], day) => notes.filter(n => n.rem && medActiv
   .sort((a, b) => a.time.localeCompare(b.time) || noteName(a.n).localeCompare(noteName(b.n)))
 // Quelle di oggi, più quelle di un giorno solo rimaste indietro nell'ultima settimana
 export const notesDue = (notes = [], today) => [...[7, 6, 5, 4, 3, 2, 1].flatMap(i => notesFor(notes.filter(n => n.rem?.once), addDays(today, -i)).filter(x => !x.log)), ...notesFor(notes, today)]
-export const noteMine = (n, uid) => !n.rem?.notify?.length || n.rem.notify.includes(uid)
+// Le note sono personali: il promemoria riguarda solo chi l'ha scritta. Le vecchie note senza autore usano ancora l'elenco "notify".
+export const noteMine = (n, uid) => n.by ? n.by === uid : (!n.rem?.notify?.length || n.rem.notify.includes(uid))
 // Le conferme più vecchie di dieci giorni si buttano, così la nota non cresce per sempre
 export const noteDoneOps = (n, { day, time }, uid, on = true, at = Date.now()) => {
   const key = `${day}_${time.replace(':', '')}`, old = addDays(day, -10), data = { ['fatto.' + key]: on ? { by: uid, at } : null }
