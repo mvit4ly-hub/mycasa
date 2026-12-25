@@ -67,8 +67,9 @@ test('avviso da confermare', () => {
   assert.ok(!L.needsAck(d, 'u', '2026-12-01'))
 })
 test('due ruoli, il vecchio spesa vale lettura', () => {
-  assert.deepEqual(Object.keys(L.ROLES), ['completo', 'lettura', 'semplice'])
+  assert.deepEqual(Object.keys(L.ROLES), ['completo', 'lettura', 'figli', 'semplice'])
   assert.equal(L.levelOf({ role: 'completo', simple: true }), 'semplice'); assert.equal(L.levelOf({ role: 'spesa' }), 'lettura'); assert.deepEqual(L.levelData('semplice'), { role: 'lettura', simple: true }); assert.deepEqual(L.levelData('lettura'), { role: 'lettura', simple: false })
+  assert.equal(L.levelOf({ role: 'figli' }), 'figli'); assert.deepEqual(L.levelData('figli'), { role: 'figli', simple: false }); assert.ok(!L.can('figli').edit)
   assert.ok(L.can('completo').edit); assert.ok(!L.can('spesa').edit); assert.equal(L.roleOf('spesa'), 'lettura')
 })
 const pill = { ...med, left: 9, per: 1, low: 5 }

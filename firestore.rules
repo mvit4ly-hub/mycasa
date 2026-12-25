@@ -20,7 +20,7 @@ service cloud.firestore {
     match /invites/{code} {
       allow get: if signedIn();
       allow create: if signedIn() && full(request.resource.data.fid)
-        && request.resource.data.role in ['completo', 'lettura']
+        && request.resource.data.role in ['completo', 'lettura', 'figli']
         && request.resource.data.expires <= request.time.toMillis() + 691200000;
       allow delete: if signedIn() && (full(resource.data.fid)
         || (!exists(mem(resource.data.fid)) && existsAfter(mem(resource.data.fid))));
@@ -43,7 +43,7 @@ service cloud.firestore {
             && get(inv(request.resource.data.code)).data.expires > request.time.toMillis()
             && !existsAfter(inv(request.resource.data.code))));
         allow update: if (full(fid) && changed().hasOnly(['role', 'name', 'phone', 'simple'])
-            && request.resource.data.role in ['completo', 'lettura'])
+            && request.resource.data.role in ['completo', 'lettura', 'figli'])
           || (signedIn() && me() == uid && changed().hasOnly(['name', 'phone', 'simple']));
         allow delete: if full(fid) || (signedIn() && me() == uid);
       }

@@ -19,6 +19,8 @@ import { Agenda, EventSheet, EditEvent, LimitSheet, Limite } from './house.jsx'
 import { DoveTutti, useShareLocation, condividi } from './dove.jsx'
 
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
+// Il ruolo «Figli» vede solo tre sezioni: farmaci, spesa e le schede salute
+const KIDTABS = [['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['salute', 'Salute', 'cross']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
 
 export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, slot = 'app' }) {
@@ -35,8 +37,6 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   useEffect(() => { main.current?.scrollTo(0, 0) }, [tab])
   useShareLocation(store, uid, s)
   const weather = useWeather(s?.family, !!store.sample)
-  // Tasto indietro di Android
-  if (back) back.current = () => sheet ? (setSheet(null), true) : tab !== 'oggi' ? (setTab('oggi'), true) : false
 
   if (!s) return <div class="app"><div class="wait" role="status">Carico i dati di casa…</div></div>
   const me = s.members.find(m => m.id === uid)
@@ -52,14 +52,18 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
     name: id => id === uid ? 'Tu' : s.members.find(m => m.id === id)?.name || 'Ex familiare',
   }
   const todo = { oggi: s.deadlines.filter(d => L.needsAck(d, uid, c.today)).length, spesa: s.shopping.filter(i => i.status === 'manca').length, medicine: L.dosesFor(s.meds, s.medlog, c.today).filter(x => !x.log).length, famiglia: L.notesDue(s.notes, c.today).filter(x => !x.log && L.noteMine(x.n, uid)).length }
-  const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia }[tab]
+  // Le sezioni visibili dipendono dal ruolo; «Figli» ne vede solo tre
+  const tabs = L.levelOf(me) === 'figli' ? KIDTABS : TABS, home = tabs[0][0], cur = tabs.some(t => t[0] === tab) ? tab : home
+  const Page = { oggi: Oggi, scadenze: Scadenze, medicine: Medicine, spesa: Spesa, famiglia: Famiglia, salute: SalutePage }[cur]
+  // Tasto indietro di Android: chiude la scheda aperta, poi torna alla prima sezione
+  if (back) back.current = () => sheet ? (setSheet(null), true) : cur !== home ? (setTab(home), true) : false
   const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, newItem: NewItem, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute, note: NoteSheet, editNote: EditNote }[sheet.kind]
   if (me.simple) return <div class="app is-simple"><div class="shell"><Simple c={c} toggle={x => toggleDose(c, x)} /></div>
     <div class="toasts" role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div></div>
-  return <div class={'app tab-' + tab}><div class="shell" inert={!!sheet}>
-    <main ref={main} key={tab}><Page c={c} /></main>
-    <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{TABS.map(([id, label, icon]) =>
-      <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTap(true); setTab(id) }}>
+  return <div class={'app tab-' + cur}><div class="shell" inert={!!sheet}>
+    <main ref={main} key={cur}><Page c={c} /></main>
+    <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{tabs.map(([id, label, icon]) =>
+      <button key={id} aria-current={cur === id ? 'page' : undefined} onClick={() => { setTap(true); setTab(id) }}>
         <span class="ni"><Icon n={icon} />{todo[id] > 0 && <b class={id === 'oggi' ? 'hot' : ''} aria-label={`${todo[id]} ${{ oggi: 'avvisi da confermare', spesa: 'da comprare', medicine: 'da prendere oggi', famiglia: 'note da ricordare' }[id]}`}>{todo[id]}</b>}</span>{label}
       </button>)}</nav>
   </div>
@@ -785,6 +789,14 @@ function Famiglia({ c }) {
     <Salute c={c} />
     <section class="acts">{c.can.edit && <button class="btn" onClick={() => c.open('rename')}>Cambia nome alla famiglia</button>}{c.extra?.(c)}</section>
     </div>
+  </>
+}
+// Pagina a sé per il ruolo «Figli»: mostra solo le schede salute, niente altro della Famiglia
+function SalutePage({ c }) {
+  const all = L.healthPeople(c.s).filter(p => L.filled(p.h))
+  return <>
+    <Head c={c} k="famiglia" title="Schede salute" sub={all.length ? `${all.length} ${all.length === 1 ? 'scheda' : 'schede'}` : 'Allergie, gruppo sanguigno e contatti'} />
+    <div class="over">{all.length ? <Salute c={c} /> : <p class="calm">Quando un genitore compila una scheda salute, la vedi qui.</p>}</div>
   </>
 }
 function MemberSheet({ c, data: id }) {

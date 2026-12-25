@@ -81,6 +81,13 @@ test('nessuno si promuove da solo', async () => {
   await ok(updateDoc(F('marta'), { numbers: [{ id: 'a', name: 'Medico', phone: '06' }] })); await no(updateDoc(F('luca'), { numbers: [] })); await ok(updateDoc(F('marta'), { usual: [{ name: 'Pane', cat: 'Pane e forno' }] })); await no(updateDoc(F('luca'), { usual: [] }))
   await ok(updateDoc(F('marta', 'members', 'luca'), { role: 'completo' }))
 })
+test('ruolo figli: lo assegna chi ha accesso completo, come lettura per i permessi', async () => {
+  await ok(updateDoc(F('marta', 'members', 'pia'), { role: 'figli' }))
+  await no(updateDoc(F('luca', 'members', 'pia'), { role: 'figli' }))
+  // un «figli» può confermare la propria lettura di un avviso, non modificare il resto
+  await ok(updateDoc(F('pia', 'deadlines', 'a'), { acks: { pia: true } }))
+  await no(updateDoc(F('pia', 'deadlines', 'a'), { title: 'cambiato' }))
+})
 test('rimuovere un familiare gli toglie subito l’accesso', async () => {
   await no(deleteDoc(F('luca', 'members', 'pia')))
   await ok(deleteDoc(F('marta', 'members', 'pia')))
