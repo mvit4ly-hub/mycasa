@@ -475,7 +475,6 @@ function Medicine({ c }) {
     {c.notice?.()}
     {/* Le tabelle ci sono sempre, anche vuote: così la pagina è uguale su tutti i telefoni */}
     {!f && <Fold class="tint" id="dosi" stay head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">{s.meds.length ? 'Nessuna medicina prevista per oggi.' : c.can.edit ? 'Non c’è ancora nessuna medicina. Tocca “Aggiungi” e metti nome, dose e orari come indicati dal medico: il telefono suona all’ora giusta.' : 'Quando qualcuno aggiunge una medicina, la vedi qui.'}</p>}</Fold>}
-    {!f && <PiuUsati c={c} />}
       <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Promemoria trovati' : 'Promemoria'}<span>{found.length}</span></>}>{!found.length && <p class="calm">{f ? 'Nessun promemoria con questo nome.' : 'Ancora nessun promemoria.'}</p>}<ul class="meds">{found.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
@@ -610,7 +609,6 @@ function Spesa({ c }) {
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim"><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <FilaBtn c={c} k="spesa" />}
-    <PiuComprati c={c} />
     {SHOPS.map(([k, icon, title, vuoto]) => {
       const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.catIdx(a.cat) - L.catIdx(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = (k === 'altri' || k === 'farmacia') && c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
