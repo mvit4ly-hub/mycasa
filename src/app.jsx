@@ -60,7 +60,7 @@ export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, s
   const S = sheet && { deadline: DeadlineSheet, editDeadline: EditDeadline, editMed: EditMed, refill: RefillSheet, close: CloseSheet, usual: UsualSheet, item: ItemSheet, newItem: NewItem, other: OtherSheet, member: MemberSheet, invite: InviteSheet, rename: RenameSheet, number: NumberSheet, thing: ThingSheet, entry: EntrySheet, health: HealthSheet, weather: WeatherSheet, fuel: FuelSheet, car: CarSheet, editCar: EditCar, place: PlaceSheet, event: EventSheet, editEvent: EditEvent, limit: LimitSheet, card: CardSheet, editCard: EditCard, salute: SaluteSheet, editSalute: EditSalute, note: NoteSheet, editNote: EditNote }[sheet.kind]
   if (me.simple) return <div class="app is-simple"><div class="shell"><Simple c={c} toggle={x => toggleDose(c, x)} /></div>
     <div class="toasts" role="status">{toast && <div class="toast"><span>{toast.text}</span>{toast.undo && <button onClick={toast.undo}>Annulla</button>}</div>}</div></div>
-  return <div class={'app tab-' + cur}><div class="shell" inert={!!sheet}>
+  return <div class={'app tab-' + cur + (tabs === KIDTABS ? ' kid' : '')}><div class="shell" inert={!!sheet}>
     <main ref={main} key={cur}><Page c={c} /></main>
     <nav aria-label="Sezioni" class={tap ? 'tap' : ''}>{tabs.map(([id, label, icon]) =>
       <button key={id} aria-current={cur === id ? 'page' : undefined} onClick={() => { setTap(true); setTab(id) }}>
