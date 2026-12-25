@@ -38,6 +38,13 @@ export const condividi = (c, id, on) => c.write([{ op: 'set', col: 'locations', 
 // Mappa con un puntino per ogni familiare che condivide la posizione
 function FamilyMap({ places }) {
   const box = useRef(), map = useRef(), layer = useRef()
+  // Riporta la vista su tutte le posizioni condivise
+  const fit = () => {
+    const m = map.current, pts = places.map(p => [p.loc.lat, p.loc.lng])
+    if (!m || !pts.length) return
+    if (pts.length === 1) m.setView(pts[0], 15)
+    else m.fitBounds(pts, { padding: [34, 34], maxZoom: 16 })
+  }
   useEffect(() => {
     const m = leaflet.map(box.current, { zoomControl: true, attributionControl: true }).setView([42, 12], 5)
     leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m)
@@ -52,17 +59,17 @@ function FamilyMap({ places }) {
     const m = map.current, lg = layer.current
     if (!m || !lg) return
     lg.clearLayers()
-    const pts = []
     for (const { m: mem, loc } of places) {
       const icon = leaflet.divIcon({ className: '', iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -14], html: `<span class="mk" style="background:${inizColor(mem.name)}">${inizOf(mem.name)}</span>` })
       leaflet.marker([loc.lat, loc.lng], { icon }).bindPopup(`<b>${mem.name}</b>`).addTo(lg)
-      pts.push([loc.lat, loc.lng])
     }
-    if (pts.length === 1) m.setView(pts[0], 15)
-    else if (pts.length > 1) m.fitBounds(pts, { padding: [34, 34], maxZoom: 16 })
+    fit()
     setTimeout(() => m.invalidateSize(), 80)
   }, [places.map(p => p.m.id + ':' + p.loc.lat + ',' + p.loc.lng).join('|')])
-  return <div class="fam-map" ref={box} aria-label="Mappa delle posizioni"></div>
+  return <div class="fam-wrap">
+    <div class="fam-map" ref={box} aria-label="Mappa delle posizioni"></div>
+    <button type="button" class="map-center" onClick={fit} aria-label="Centra la mappa"><Icon n="target" /></button>
+  </div>
 }
 
 export function DoveTutti({ c }) {
@@ -72,7 +79,7 @@ export function DoveTutti({ c }) {
   const toggle = () => c.write([{ op: 'set', col: 'locations', id: c.uid, data: mine?.on ? { on: false, by: c.uid } : { on: true, by: c.uid } }],
     mine?.on ? 'Non condividi più la tua posizione' : 'Stai condividendo la tua posizione')
   return <Fold class="tint" id="dove" head={<><Icon n="pin" />Posizione{vivi.length > 0 && <span>{vivi.length}</span>}</>}>
-    <label class="chk"><input type="checkbox" checked={!!mine?.on} onChange={toggle} />Condividi la mia posizione con la famiglia</label>
+    <label class="chk"><input type="checkbox" checked={!!mine?.on} onChange={toggle} />Condivisione posizione</label>
     {mine?.on && mine.lat == null && <p class="hint">Attendo la posizione: tieni l’app aperta e consenti l’accesso alla posizione al telefono.</p>}
     {vivi.length > 0 && <FamilyMap places={vivi} />}
     {vivi.length ? <ul class="rows dove">{vivi.map(({ m, loc }) => <li key={m.id}>
