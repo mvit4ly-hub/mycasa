@@ -20,7 +20,7 @@ function Exit({ onExit }) {
   const [on, set] = useState(false), t = useRef()
   const stop = () => { clearTimeout(t.current); set(false) }, start = () => { set(true); t.current = setTimeout(() => { set(false); onExit() }, 3000) }
   useEffect(() => stop, [])
-  return <button class={'s-exit' + (on ? ' on' : '')} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e => e.preventDefault()} onKeyDown={e => e.key === 'Enter' && !e.repeat && !on && start()} onKeyUp={stop}><i />Esci dalla versione semplice: tieni premuto 3 secondi</button>
+  return <button class={'s-exit' + (on ? ' on' : '')} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e => e.preventDefault()} onKeyDown={e => e.key === 'Enter' && !e.repeat && !on && start()} onKeyUp={stop}><i />Esci dalla versione per anziani: tieni premuto 3 secondi</button>
 }
 export function Simple({ c, toggle }) {
   const doses = L.myDoses(L.dosesFor(c.s.meds, c.s.medlog, c.today), c.s.members, c.me), left = doses.filter(x => !x.log).length
@@ -48,6 +48,6 @@ export function Simple({ c, toggle }) {
     {L.filled(h) && <section><h2>La mia salute</h2><ul><li class="sd"><dl class="s-sal"><dt>Allergie</dt><dd class={h.allergies ? 'si' : ''}>{L.allergyText(h)}</dd><dt>Gruppo sanguigno</dt><dd>{h.blood || 'Non indicato'}</dd>{h.conditions && <><dt>Malattie e interventi</dt><dd>{h.conditions}</dd></>}</dl></li></ul>
       {h.doctorPhone && !nums.some(n => L.cleanPhone(n.phone) === L.cleanPhone(h.doctorPhone)) && <div class="s-calls"><Call m={{ id: 'medico', name: h.doctor || 'Medico', phone: h.doctorPhone }} /></div>}</section>}
     <section class="s-sos"><h2>Soccorso</h2><a href="tel:112"><b>112</b><span>Emergenza</span><Icon n="phone" s={34} /></a><a href="tel:118"><b>118</b><span>Ambulanza</span><Icon n="phone" s={34} /></a></section>
-    <Exit onExit={() => c.write([{ op: 'patch', col: 'members', id: c.uid, data: { simple: false } }], 'Sei uscito dalla versione semplice')} />
+    <Exit onExit={() => c.write([{ op: 'patch', col: 'members', id: c.uid, data: { simple: false } }], 'Sei uscito dalla versione per anziani')} />
   </main>
 }

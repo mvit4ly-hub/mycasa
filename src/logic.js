@@ -19,7 +19,7 @@ export const ROLES = {
   completo: { label: 'Completo', text: 'Inserisce, modifica ed elimina tutto. Gestisce i familiari.' },
   lettura: { label: 'Lettura', text: 'Vede tutto e riceve gli avvisi. Conferma letture e medicine prese, spunta la spesa. Non aggiunge e non modifica.' },
   figli: { label: 'Figli', text: 'Per i ragazzi: vedono solo farmaci, spesa e schede salute. Non aggiungono e non modificano.' },
-  semplice: { label: 'Semplice', text: 'Per chi vuole poche cose e grandi: solo le sue medicine, i tasti per chiamare casa e i soccorsi.' },
+  semplice: { label: 'Anziani', text: 'Per gli anziani: poche cose e grandi — solo le sue medicine, i tasti per chiamare casa e i soccorsi.' },
 }
 // I profili creati col vecchio ruolo "spesa" valgono come lettura
 export const roleOf = r => r === 'completo' ? 'completo' : 'lettura'
