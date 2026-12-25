@@ -52,9 +52,9 @@ function Onboard({ account, uid, out }) {
     <div class="chips" role="group" aria-label="Come vuoi iniziare"><button aria-pressed={mode === 'new'} onClick={() => setMode('new')}>Creo la famiglia</button><button aria-pressed={mode === 'join'} onClick={() => setMode('join')}>Ho un codice</button></div>
     <form onSubmit={e => { e.preventDefault(); mode === 'new' ? name.trim() && fam.trim() && setPasso(2) : run(() => account.join(uid, name.trim(), (urlCode || code).toUpperCase().replace(/[^A-Z0-9]/g, ''))) }}>
       <Field label="Il tuo nome">{id => <input id={id} required maxLength={40} value={name} onInput={e => setN(e.target.value)} />}</Field>
-      {mode === 'new' ? <Field label="Nome della famiglia">{id => <input id={id} required maxLength={40} placeholder="Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
+      {mode === 'new' ? <Field key="fam" label="Nome della famiglia">{id => <input id={id} required maxLength={40} placeholder="Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
         : urlCode ? <p class="hint">Entri con l’invito che ti hanno mandato: scrivi il tuo nome e premi qui sotto.</p>
-        : <Field label="Codice di invito">{id => <input id={id} required minLength={10} placeholder="Es. ABCD1234" value={code} onInput={e => setC(e.target.value)} />}</Field>}
+        : <Field key="code" label="Codice di invito">{id => <input id={id} required minLength={10} placeholder="Es. ABCD1234" value={code} onInput={e => setC(e.target.value)} />}</Field>}
       {err && <p class="err" role="alert">{err}</p>}
       <button class="btn prim wide" disabled={busy}>{mode === 'new' ? 'Avanti' : 'Entra in famiglia'}</button>
     </form>
