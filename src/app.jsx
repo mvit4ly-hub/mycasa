@@ -19,8 +19,8 @@ import { Agenda, EventSheet, EditEvent, LimitSheet, Limite } from './house.jsx'
 import { DoveTutti, useShareLocation, condividi } from './dove.jsx'
 
 const TABS = [['oggi', 'Oggi', 'home'], ['scadenze', 'Costi', 'wallet'], ['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
-// Il ruolo «Figli» vede tre sezioni: farmaci, spesa e una Famiglia ridotta (chiamate, agenda, schede salute)
-const KIDTABS = [['medicine', 'Farmaci', 'pill'], ['spesa', 'Spesa', 'cart'], ['famiglia', 'Famiglia', 'users']]
+// Il ruolo «Figli» vede due sezioni: farmaci e una Famiglia ridotta (chiamate, agenda, note, schede salute)
+const KIDTABS = [['medicine', 'Farmaci', 'pill'], ['famiglia', 'Famiglia', 'users']]
 export const newId = () => crypto.randomUUID?.() ?? [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16)).join('')
 
 export function App({ store, uid, start = 'oggi', back, extra, notice: Notice, slot = 'app' }) {

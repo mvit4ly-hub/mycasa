@@ -23,7 +23,7 @@ main{overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}
 nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--up);padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 nav button{display:grid;justify-items:center;align-content:center;gap:2px;height:62px;font-size:13px;font-weight:550;color:var(--mut)}
 /* Ruolo Figli: ha solo tre sezioni, i pulsanti in basso vanno raccolti al centro */
-@container (max-width:819.99px){.app.kid nav{grid-template-columns:repeat(3,minmax(0,96px));justify-content:center;gap:10px}}
+@container (max-width:819.99px){.app.kid nav{display:flex;justify-content:center;gap:10px}.app.kid nav button{min-width:96px}}
 nav .ni{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:15px}
 nav [aria-current]{color:var(--ink)}
 nav b{position:absolute;top:-5px;right:0;min-width:19px;height:19px;border-radius:10px;padding:0 5px;background:var(--lim);color:#141a33;font-size:12px;line-height:19px;text-align:center}
