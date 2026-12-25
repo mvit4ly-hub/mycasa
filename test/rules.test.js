@@ -137,3 +137,17 @@ test('schede salute', async () => {
 test('blocco note', async () => {
   await ok(setDoc(F('marta', 'notes', 'n'), { title: 'Valigia', items: [{ id: 'a', text: 'Guanti' }], done: {} })); await ok(getDoc(F('luca', 'notes', 'n'))); await ok(updateDoc(F('luca', 'notes', 'n'), { 'done.a': 'luca' })); await ok(updateDoc(F('luca', 'notes', 'n'), { 'fatto.2026-12-19_0800': { by: 'luca', at: 1 } })); await no(updateDoc(F('luca', 'notes', 'n'), { rem: null, 'fatto.x': null })); await no(updateDoc(F('luca', 'notes', 'n'), { title: 'X' })); await no(setDoc(F('luca', 'notes', 'z'), { title: 'X' })); await no(getDoc(F('x', 'notes', 'n')))
 })
+
+test('posizione: ognuno scrive la propria, completo anche quella altrui', async () => {
+  // luca ha accesso "lettura": deve poter condividere la SUA posizione
+  await ok(setDoc(F('luca', 'locations', 'luca'), { on: true, by: 'luca' }))
+  await ok(setDoc(F('luca', 'locations', 'luca'), { on: true, lat: 45, lng: 9, at: Date.now(), by: 'luca' }))
+  // ma NON quella di un altro
+  await no(setDoc(F('luca', 'locations', 'pia'), { on: true, by: 'luca' }))
+  // marta (completo) può attivarla anche per un figlio
+  await ok(setDoc(F('marta', 'locations', 'pia'), { on: true, by: 'marta' }))
+  // tutti la leggono
+  await ok(getDoc(F('pia', 'locations', 'luca')))
+  // un estraneo no
+  await no(setDoc(F('x', 'locations', 'x'), { on: true, by: 'x' }))
+})
