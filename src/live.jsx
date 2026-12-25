@@ -54,7 +54,7 @@ function Onboard({ account, uid, out }) {
       <Field label="Il tuo nome">{id => <input id={id} required maxLength={40} value={name} onInput={e => setN(e.target.value)} />}</Field>
       {mode === 'new' ? <Field label="Nome della famiglia">{id => <input id={id} required maxLength={40} placeholder="Rossi" value={fam} onInput={e => setF(e.target.value)} />}</Field>
         : urlCode ? <p class="hint">Entri con l’invito che ti hanno mandato: scrivi il tuo nome e premi qui sotto.</p>
-        : <Field label="Codice di invito">{id => <input id={id} ref={codeRef} class="code-in" required minLength={10} inputMode="text" autocomplete="off" />}</Field>}
+        : <Field label="Codice di invito">{id => <input id={id} ref={codeRef} class="code-in" required minLength={10} placeholder="Es. ABCD1234" />}</Field>}
       {err && <p class="err" role="alert">{err}</p>}
       <button class="btn prim wide" disabled={busy}>{mode === 'new' ? 'Avanti' : 'Entra in famiglia'}</button>
     </form>
