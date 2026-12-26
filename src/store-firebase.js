@@ -1,6 +1,6 @@
 // Archivio condiviso: Firestore in tempo reale, con copia locale per l'uso senza rete.
 import { initializeApp } from 'firebase/app'
-import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth'
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut } from 'firebase/auth'
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, onSnapshot, query, where, writeBatch, setDoc, increment } from 'firebase/firestore'
 import config from './firebase-config.js'
 import { newCode } from './store-demo.js'
@@ -15,7 +15,8 @@ const needNet = () => { if (!navigator.onLine) throw new Error('offline') }
 export const account = {
   watch: f => onAuthStateChanged(auth, f),
   login: (e, p) => signInWithEmailAndPassword(auth, e, p),
-  signup: (e, p) => createUserWithEmailAndPassword(auth, e, p),
+  // Alla registrazione mandiamo la mail di benvenuto/verifica (il testo si personalizza nella console Firebase)
+  signup: async (e, p) => { const cred = await createUserWithEmailAndPassword(auth, e, p); try { await sendEmailVerification(cred.user) } catch { } return cred },
   reset: e => sendPasswordResetEmail(auth, e),
   logout: () => signOut(auth),
 
