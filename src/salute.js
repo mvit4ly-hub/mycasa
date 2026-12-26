@@ -22,12 +22,12 @@ export function healthFacts(s, name, today) {
 // "Nessuna" e "non scritto" sono cose diverse: in emergenza non vanno confuse
 export const allergyText = h => h?.allergies ? h.allergies : h?.noAllergies ? 'Nessuna conosciuta' : 'Non indicate'
 export const medLine = m => [m.name, m.dose, m.times?.length ? `alle ${m.times.join(', ')}` : ''].filter(Boolean).join(', ')
-export const filled = h => !!h && ['born', 'blood', 'allergies', 'noAllergies', 'conditions', 'doctor', 'doctorPhone', 'contact', 'contactPhone', 'cf', 'note'].some(k => h[k])
+export const filled = h => !!h && ['born', 'blood', 'allergies', 'noAllergies', 'conditions', 'history', 'therapies', 'vaccines', 'doctor', 'doctorPhone', 'contact', 'contactPhone', 'cf', 'note'].some(k => h[k])
 const long = d => fmtDate(d, { day: 'numeric', month: 'long', year: 'numeric' })
 // Testo da mandare al medico
 export function healthText({ name, h }, facts, today) {
   const row = (k, v) => v && `${k}: ${v}`
-  return [`Scheda salute di ${name}`, row('Nascita', h.born && `${long(h.born)} (${ageText(h.born, today)})`), row('Codice fiscale', h.cf), row('Gruppo sanguigno', h.blood || 'non indicato'), row('Allergie', allergyText(h).replace(/^N/, 'n')), row('Malattie e interventi', h.conditions),
-    facts.meds.length ? `Medicine segnate nell’app:\n${facts.meds.map(m => '- ' + medLine(m)).join('\n')}` : 'Medicine segnate nell’app: nessuna', row('Medico', [h.doctor, h.doctorPhone].filter(Boolean).join(', ')), row('In emergenza chiamare', [h.contact, h.contactPhone].filter(Boolean).join(', ')), row('Note', h.note),
+  return [`Scheda salute di ${name}`, row('Nascita', h.born && `${long(h.born)} (${ageText(h.born, today)})`), row('Codice fiscale', h.cf), row('Gruppo sanguigno', h.blood || 'non indicato'), row('Allergie', allergyText(h).replace(/^N/, 'n')), row('Patologie in corso', h.conditions), row('Patologie pregresse e interventi', h.history), row('Terapie in corso', h.therapies),
+    facts.meds.length ? `Farmaci segnati nell’app:\n${facts.meds.map(m => '- ' + medLine(m)).join('\n')}` : 'Farmaci segnati nell’app: nessuno', row('Vaccinazioni e dispositivi medici', h.vaccines), row('Medico', [h.doctor, h.doctorPhone].filter(Boolean).join(', ')), row('In emergenza chiamare', [h.contact, h.contactPhone].filter(Boolean).join(', ')), row('Altre note', h.note),
     `Dati scritti dalla famiglia${h.at ? `, scheda aggiornata il ${long(ymd(new Date(h.at)))}` : ''}.`].filter(Boolean).join('\n')
 }

@@ -254,7 +254,7 @@ test('schede salute', () => {
   assert.deepEqual(L.healthFacts(s, 'Bea', t).meds.map(m => m.id), ['m'])
   assert.deepEqual([{}, { noAllergies: true }, { allergies: 'Noci' }, null].map(L.allergyText), ['Non indicate', 'Nessuna conosciuta', 'Noci', 'Non indicate'])
   assert.deepEqual(['2016-12-18', '2016-12-19', '2027-01-01', ''].map(b => L.ageOn(b, t)), [10, 9, null, null])
-  assert.match(L.healthText(l[1], L.healthFacts(s, 'Bea', t), t), /Allergie: Penicillina\nMedicine segnate nell’app:\n- X, alle 08:00/)
+  assert.match(L.healthText(l[1], L.healthFacts(s, 'Bea', t), t), /Allergie: Penicillina\nFarmaci segnati nell’app:\n- X, alle 08:00/)
   assert.equal(L.filled({ name: 'X', by: 'a', at: 1 }), false)
 })
 

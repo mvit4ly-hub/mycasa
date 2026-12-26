@@ -505,6 +505,7 @@ nav button svg,nav [aria-current] svg{color:var(--n)}
 .alb{border-radius:18px;padding:12px 16px 14px;background:var(--t1,light-dark(#eef1f8,#1f2745));border:2px solid var(--line)}.alb span,.sgr span{display:block;font-size:14px;color:var(--mut)}.alb strong{display:block;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
 .alb.si{background:light-dark(#fdebec,#47202a);border-color:light-dark(#d3263a,#ff7a88)}.alb.si strong{color:var(--red)}.alb.no{background:light-dark(#e6f6ee,#173a2c);border-color:transparent}
 .sgr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}.sgr>div{border-radius:18px;padding:10px 16px 12px;background:light-dark(#eef1f8,#1f2745)}.sgr strong{font-size:19px;line-height:1.25}
+.sfree{margin:2px 0 14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line}
 .sel{user-select:all}.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:-6px 0 10px;font-weight:550}.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--act)}
 .duo .two{margin-top:14px}.sheet .tels+h3{margin-top:20px}
 .s-sal{display:block}.s-sal dt{font-size:19px;color:var(--mut);margin-top:12px}.s-sal dt:first-child{margin-top:0}.s-sal dd{margin:0;font-size:25px;font-weight:700;line-height:1.25}.s-sal .si{color:var(--red)}
