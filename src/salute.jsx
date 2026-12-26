@@ -14,7 +14,7 @@ export function Salute({ c }) {
   return <Fold class="tint" id="salute" head={<><Icon n="cross" />Scheda salute<span>{all.filter(p => L.filled(p.h)).length}</span></>}>
     <ul class="fam">{list.map(p => { const ok = L.filled(p.h), age = L.ageText(p.h?.born, c.today)
       return <li key={p.key}><button class="main" onClick={() => c.open(ok ? 'salute' : 'editSalute', p.key)}><Avatar m={p.m || { name: p.name }} /><span class="tx"><strong>{p.name}</strong><span>{ok ? [age, p.h.blood && `gruppo ${p.h.blood}`].filter(Boolean).join(', ') || 'Scheda compilata' : 'Da compilare'}</span>{p.h?.allergies && <span class="alg">Allergie: {p.h.allergies}</span>}</span></button></li> })}</ul>
-    {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editSalute')}><Icon n="plus" s={18} />Aggiungi persona</button></div>}</Fold>
+    {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editSalute')}><Icon n="plus" s={18} />Aggiungi scheda</button></div>}</Fold>
 }
 const Call = ({ name, phone, sub }) => <li><span class="main"><Ti n="phone" /><span class="tx"><strong>{name || phone}</strong><span>{[sub, name && phone].filter(Boolean).join(', ')}</span></span></span>{phone && <a class="ico" href={L.tel(phone)} onClick={callNow(phone)} aria-label={`Chiama ${name || phone}`}><Icon n="phone" /></a>}</li>
 export function SaluteSheet({ c, data: key }) {
