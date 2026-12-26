@@ -135,8 +135,8 @@ export function Settings({ say }) {
   const st = useCheck()
   if (!native) return <p class="hint">I promemoria con suono arrivano dall’app Android. Qui nel browser vedi gli avvisi quando apri la pagina.</p>
   if (!st) return null
-  const p = problem(st), next = st.next ? new Date(st.next).toLocaleString('it-IT', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) : 'nessuna'
-  return <>{p && <Notice say={say} />}
+  const next = st.next ? new Date(st.next).toLocaleString('it-IT', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) : 'nessuna'
+  return <>
     {st.granted && !st.old && <div class="upd"><p><strong>Sveglie di farmaci e note</strong>Prossima: {next}.</p>
       <button class="btn" onClick={() => { dispatchEvent(new Event('mycasa-test')); say('Chiudi l’app: tra un minuto deve suonare') }}>Prova: suona tra 1 minuto</button>
       <button class="btn" onClick={() => Sveglie.fix({ what: 'sound' }).catch(console.error)}>Cambia suoneria</button><p class="hint">Usa il volume della sveglia: si sente anche con il telefono in silenzioso.</p></div>}</>

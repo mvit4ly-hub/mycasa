@@ -194,6 +194,7 @@ function Scadenze({ c }) {
   return <>
     <Head c={c} k="scadenze" title="Costi e scadenze" sub={sub} />
     <div class="over">
+    {c.notice?.()}
     <div class="quick lunga"><input type="search" placeholder="Cerca costi e scadenze" aria-label="Cerca tra costi e scadenze" value={q} maxLength={60} onInput={e => setQ(e.target.value)} /><button class="btn prim" aria-label="Aggiungi costo" onClick={() => c.open('entry', { ...when, ...(nuovo || {}) })}><Icon n="plus" s={20} />Aggiungi</button></div>
     {hints.length > 0 && <div class="again"><p class="hint">Tocca per segnare il costo</p><div class="chips scroll">{hints.map(x => <button key={x.name} onClick={() => segnaCosto(c, x, when)}><Icon n="plus" s={16} />{x.name}</button>)}</div></div>}
     {/* Le scadenze aperte in un solo elenco, per data: quelle scadute vengono prima e sono in rosso */}
@@ -469,10 +470,10 @@ function Medicine({ c }) {
   return <>
     <Head c={c} k="medicine" title="Promemoria farmaci" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
+    {c.notice?.()}
     {<div class="quick"><input type="search" placeholder="Cerca farmaco" aria-label="Cerca un farmaco" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
     {hints.length > 0 && <div class="again"><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} aria-label={`${m.name}: metti nella spesa, in Farmacia`} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'plus'} s={16} />{m.name}</button>)}</div></div>}
     {c.can.edit && !f && <FilaBtn c={c} k="medicine" />}
-    {c.notice?.()}
     {/* Le tabelle ci sono sempre, anche vuote: così la pagina è uguale su tutti i telefoni */}
     {!f && <Fold class="tint" id="dosi" stay head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">{s.meds.length ? 'Nessun farmaco previsto per oggi.' : c.can.edit ? 'Non c’è ancora nessun farmaco. Tocca “Aggiungi” e metti nome, dose e orari come indicati dal medico: il telefono suona all’ora giusta.' : 'Quando qualcuno aggiunge un farmaco, lo vedi qui.'}</p>}</Fold>}
       <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Promemoria trovati' : 'Promemoria'}<span>{found.length}</span></>}>{!found.length && <p class="calm">{f ? 'Nessun promemoria con questo nome.' : 'Ancora nessun promemoria.'}</p>}<ul class="meds">{found.map(m => {
@@ -606,6 +607,7 @@ function Spesa({ c }) {
         : !fresh && total > 0 && <button class="add" aria-label="Vado io a fare la spesa" onClick={() => c.write([{ op: 'set', col: 'shopper', data: { by: uid, at: Date.now() } }], 'Gli altri vedono che stai andando tu')}><Icon n="bag" s={20} />Vado io</button>}
     </Head>
     <div class="over">
+    {c.notice?.()}
     {c.can.edit && <form class="quick" onSubmit={add}><input ref={ref} aria-label="Aggiungi alla spesa" placeholder="Cerca prodotto" value={text} maxLength={300} onInput={e => setText(e.target.value)} enterkeyhint="done" /><button class="btn prim"><Icon n="plus" s={20} />Aggiungi</button></form>}
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <FilaBtn c={c} k="spesa" />}
@@ -780,6 +782,7 @@ function Famiglia({ c }) {
   return <>
     <Head c={c} k="famiglia" title={L.familyTitle(c.s.family.name)} sub={`${c.s.members.length} ${c.s.members.length === 1 ? 'familiare' : 'familiari'}`} />
     <div class="over">
+    {c.notice?.()}
     {(c.can.edit || nums.length > 0) && <Fold class="tint" id="numeri" head={<><Icon n="phone" />Rubrica{nums.length > 0 && <span>{nums.length}</span>}</>}>{nums.length > 0 ? <ul class="rows tels">{nums.map(m => <li key={m.id}><button class="main" disabled={!c.can.edit} onClick={() => c.open('number', m)}><Ti n="phone" /><span class="tx"><strong>{m.name}</strong><span>{m.phone}</span></span></button><a class="ico" href={L.tel(m.phone)} onClick={callNow(m.phone)} aria-label={`Chiama ${m.name}`}><Icon n="phone" /></a></li>)}</ul> : <p class="calm">Medico, farmacia, vicina di casa: compaiono anche nella versione per anziani.</p>}
       {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('number')}><Icon n="plus" s={18} />Aggiungi numero</button></div>}</Fold>}
     <Agenda c={c} /><Note c={c} />
