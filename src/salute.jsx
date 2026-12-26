@@ -73,7 +73,7 @@ export function EditSalute({ c, data: key }) {
       {!v.noAllergies && <div class="field"><input placeholder="Penicillina, arachidi, lattosio" maxLength={200} value={v.allergies} onInput={e => up({ allergies: e.target.value })} /></div>}
       <label class="chk"><input type="checkbox" checked={v.noAllergies} onChange={e => up({ noAllergies: e.target.checked })} />Nessuna allergia conosciuta</label></fieldset>
     <fieldset class="duo"><legend>Patologie in corso e pregresse</legend>
-      {txt('conditions', 'In corso', 'Diabete, ipertensione', { max: 400 })}
+      <div class="field"><input placeholder="Diabete, ipertensione" maxLength={400} value={v.conditions} onInput={e => up({ conditions: e.target.value })} /></div>
       {txt('history', 'Pregresse e interventi', 'Appendicectomia 2019', { max: 400 })}</fieldset>
     <fieldset class="duo"><legend>Terapie farmacologiche attuali</legend>
       <div class="field"><input placeholder="Metformina 500, due volte al dì" maxLength={400} value={v.therapies} onInput={e => up({ therapies: e.target.value })} /></div>
