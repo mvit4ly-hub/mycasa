@@ -76,10 +76,10 @@ export function EditSalute({ c, data: key }) {
       {txt('conditions', 'In corso', 'Diabete, ipertensione', { max: 400 })}
       {txt('history', 'Pregresse e interventi', 'Appendicectomia 2019', { max: 400 })}</fieldset>
     <fieldset class="duo"><legend>Terapie farmacologiche attuali</legend>
-      {txt('therapies', 'Cosa prende di fisso', 'Metformina 500, due volte al dì', { max: 400 })}
+      <div class="field"><input placeholder="Metformina 500, due volte al dì" maxLength={400} value={v.therapies} onInput={e => up({ therapies: e.target.value })} /></div>
       <p class="hint">I farmaci con promemoria compaiono già da soli nella scheda.</p></fieldset>
     <fieldset class="duo"><legend>Vaccinazioni e dispositivi medici</legend>
-      {txt('vaccines', 'Vaccinazioni e dispositivi', 'Antitetanica 2021, pacemaker, protesi', { max: 400 })}</fieldset>
+      <div class="field"><input placeholder="Antitetanica 2021, pacemaker, protesi" maxLength={400} value={v.vaccines} onInput={e => up({ vaccines: e.target.value })} /></div></fieldset>
     {txt('note', 'Altre note', 'Esenzione ticket, occhiali', { max: 400 })}
     {err.all && <p class="err" role="alert">{err.all}</p>}
     <button class="btn prim wide">Salva scheda</button>
