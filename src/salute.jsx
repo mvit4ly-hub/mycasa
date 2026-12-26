@@ -11,7 +11,7 @@ const find = (c, key) => L.healthPeople(c.s).find(p => p.key === key || p.h?.id 
 export function Salute({ c }) {
   const all = L.healthPeople(c.s), list = c.can.edit ? all : all.filter(p => L.filled(p.h))
   if (!list.length) return null
-  return <Fold class="tint" id="salute" head={<><Icon n="cross" />Schede salute<span>{all.filter(p => L.filled(p.h)).length}</span></>}>
+  return <Fold class="tint" id="salute" head={<><Icon n="cross" />Scheda salute<span>{all.filter(p => L.filled(p.h)).length}</span></>}>
     <ul class="fam">{list.map(p => { const ok = L.filled(p.h), age = L.ageText(p.h?.born, c.today)
       return <li key={p.key}><button class="main" onClick={() => c.open(ok ? 'salute' : 'editSalute', p.key)}><Avatar m={p.m || { name: p.name }} /><span class="tx"><strong>{p.name}</strong><span>{ok ? [age, p.h.blood && `gruppo ${p.h.blood}`].filter(Boolean).join(', ') || 'Scheda compilata' : 'Da compilare'}</span>{p.h?.allergies && <span class="alg">Allergie: {p.h.allergies}</span>}</span></button></li> })}</ul>
     {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editSalute')}><Icon n="plus" s={18} />Aggiungi persona</button></div>}</Fold>
