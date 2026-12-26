@@ -14,7 +14,7 @@ export function Carte({ c }) {
   const list = sorted(c.s.cards)
   useEffect(() => { if (list.length) warm() }, [!list.length])
   if (!list.length && !c.can.edit) return null
-  return <Fold class="tint" id="carte" head={<><Icon n="card" />Carte fedeltà{list.length > 0 && <span>{list.length}</span>}</>}>
+  return <Fold class="tint" id="carte" head={<><Icon n="card" />Carte Fedeltà{list.length > 0 && <span>{list.length}</span>}</>}>
     {list.length ? <div class="cards">{list.map(x => <button key={x.id} style={{ '--k': COLORS[x.color] || COLORS.blu }} onClick={() => c.open('card', x.id)}><strong>{x.name}</strong>{x.who && <span>{x.who}</span>}<i aria-hidden="true" /></button>)}</div>
       : <p class="calm">Fotografa le tessere dei negozi: alla cassa basta il telefono, per tutta la famiglia.</p>}
     {c.can.edit && <div class="mb"><button class="btn" onClick={() => c.open('editCard')}><Icon n="plus" s={18} />Aggiungi carta</button></div>}</Fold>
