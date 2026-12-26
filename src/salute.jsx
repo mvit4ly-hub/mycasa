@@ -70,7 +70,7 @@ export function EditSalute({ c, data: key }) {
       {people.length > 0 && <Chips label="In emergenza, un familiare" value={people.find(m => m.phone === v.contactPhone)?.id} onChange={id => { const m = people.find(x => x.id === id); up({ contact: m.name, contactPhone: m.phone }) }} options={people.map(m => [m.id, m.name])} />}
       <div class="two">{txt('contact', 'In emergenza chiamare', 'Nome', { max: 40 })}{txt('contactPhone', 'Telefono', 'Numero', { tel: true, max: 20 })}</div></fieldset>
     <fieldset class="duo"><legend>Allergie e intolleranze</legend>
-      {!v.noAllergies && txt('allergies', 'Allergie e intolleranze', 'Penicillina, arachidi, lattosio')}
+      {!v.noAllergies && <div class="field"><input placeholder="Penicillina, arachidi, lattosio" maxLength={200} value={v.allergies} onInput={e => up({ allergies: e.target.value })} /></div>}
       <label class="chk"><input type="checkbox" checked={v.noAllergies} onChange={e => up({ noAllergies: e.target.checked })} />Nessuna allergia conosciuta</label></fieldset>
     <fieldset class="duo"><legend>Patologie in corso e pregresse</legend>
       {txt('conditions', 'In corso', 'Diabete, ipertensione', { max: 400 })}
