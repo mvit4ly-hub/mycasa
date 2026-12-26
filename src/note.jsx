@@ -23,7 +23,7 @@ export function HomeNote({ c }) {
 }
 export function Note({ c }) {
   const list = L.sortNotes(c.s.notes).filter(n => n.by === c.uid)
-  return <Fold class="tint" id="note" head={<><Icon n="note" />Blocco note{list.length > 0 && <span>{list.length}</span>}</>}>
+  return <Fold class="tint" id="note" head={<><Icon n="note" />Blocco Note{list.length > 0 && <span>{list.length}</span>}</>}>
     {list.length ? <div class="fogli">{list.map(n => <Foglio key={n.id} c={c} n={n} />)}</div> : <p class="calm">Cose da ricordare, misure, idee regalo: sono personali, le vedi solo tu.</p>}
     <div class="mb"><button class="btn" onClick={() => c.open('editNote')}><Icon n="plus" s={18} />Aggiungi nota</button></div></Fold>
 }
