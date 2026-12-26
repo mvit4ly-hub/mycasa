@@ -565,7 +565,7 @@ function RefillSheet({ c, data: id }) {
 
 // ---------- Spesa ----------
 // Una tabella per tipo di negozio, con sotto il suo carrello: ognuno si chiude con il suo scontrino
-const SHOPS = [['farmacia', 'pill', 'Farmacia', 'Niente da prendere in farmacia.'], ['negozio', 'store', 'Alimentari', 'Niente da comprare al supermercato.'], ['altri', 'tool', 'Acquisti Vari', 'Qui va tutto quello che non si trova al supermercato.']]
+const SHOPS = [['farmacia', 'pill', 'Farmacia', 'Niente da prendere in farmacia.'], ['negozio', 'store', 'Lista spesa', 'Niente da comprare al supermercato.'], ['altri', 'tool', 'Acquisti Vari', 'Qui va tutto quello che non si trova al supermercato.']]
 function Spesa({ c }) {
   const { s, uid } = c, [text, setText] = useKeep(c.slot + '.spesa', ''), ref = useRef()
   const miss = s.shopping.filter(i => i.status === 'manca'), cart = s.shopping.filter(i => i.status === 'carrello')
