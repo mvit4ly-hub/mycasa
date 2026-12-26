@@ -612,10 +612,10 @@ function Spesa({ c }) {
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <FilaBtn c={c} k="spesa" />}
     {SHOPS.map(([k, icon, title, vuoto]) => {
-      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.catIdx(a.cat) - L.catIdx(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = c.can.edit
+      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.catIdx(a.cat) - L.catIdx(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = (k === 'altri' || k === 'farmacia') && c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
         {todo.length > 0 ? <ul class="shopl">{todo.map(Row)}</ul> : <p class="calm">{got.length ? 'Preso tutto.' : vuoto}</p>}
-        {add && <button class="btn wide" onClick={() => k === 'negozio' ? c.open('newItem') : c.open('other', k)}><Icon n="plus" s={18} />Aggiungi qui</button>}
+        {add && <button class="btn wide" onClick={() => c.open('other', k)}><Icon n="plus" s={18} />Aggiungi qui</button>}
         {got.length > 0 && <div class="got"><h3><Icon n="cart" s={19} />Nel carrello<span>{got.length}</span></h3><ul class="shopl">{got.map(Row)}</ul><button class="btn prim wide" aria-label={`Inserisci totale scontrino: ${title.toLowerCase()}`} onClick={() => c.open('close', k)}>Inserisci totale scontrino</button></div>}
       </Fold> })}
     {!miss.length && cart.length > 0 && <p class="calm">Preso tutto. Quando hai pagato, tocca “Inserisci totale scontrino”.</p>}
