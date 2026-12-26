@@ -14,6 +14,6 @@ export function PiuUsati({ c }) {
     {ora && <p class="piu-t"><strong>{ora.name}</strong><span>{volte(ora.n)}{sel && ora.who.length > 0 && `, ${ora.who.join(' e ')}`}</span></p>}
     <Vista alto="320/172"><Dottore l={l} sel={sel} onPick={pick} tinte={TINTE} /></Vista>
     {l.length > 0 ? <div class="piu-l due-due nomi">{l.map(x => <button key={x.id} aria-pressed={sel === x} aria-label={`${x.name}, ${volte(x.n)}`} onClick={() => pick(x.id)}><em style={{ background: TINTE[x.t % 6][1] }} /><span>{x.name}</span><b>{x.n}</b></button>)}</div>
-      : <p class="calm">Ogni volta che segnate una medicina come presa, Otto la conta.</p>}
+      : <p class="calm">Ogni volta che segnate un farmaco come preso, Otto la conta.</p>}
   </section>
 }

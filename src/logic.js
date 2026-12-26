@@ -17,9 +17,9 @@ export const fmtDist = m => m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1
 
 export const ROLES = {
   completo: { label: 'Completo', text: 'Inserisce, modifica ed elimina tutto. Gestisce i familiari.' },
-  lettura: { label: 'Lettura', text: 'Vede tutto e riceve gli avvisi. Conferma letture e medicine prese, spunta la spesa. Non aggiunge e non modifica.' },
+  lettura: { label: 'Lettura', text: 'Vede tutto e riceve gli avvisi. Conferma letture e farmaci presi, spunta la spesa. Non aggiunge e non modifica.' },
   figli: { label: 'Figli', text: 'Per i ragazzi: vedono solo farmaci, spesa e schede salute. Non aggiungono e non modificano.' },
-  semplice: { label: 'Anziani', text: 'Per gli anziani: poche cose e grandi — solo le sue medicine, i tasti per chiamare casa e i soccorsi.' },
+  semplice: { label: 'Anziani', text: 'Per gli anziani: poche cose e grandi — solo i suoi farmaci, i tasti per chiamare casa e i soccorsi.' },
 }
 // I profili creati col vecchio ruolo "spesa" valgono come lettura
 export const roleOf = r => r === 'completo' ? 'completo' : 'lettura'
@@ -258,8 +258,8 @@ export function monthList({ deadlines, fuel, thinglog, things = [] }, month, g =
 export function dogSays({ doses, alerts, overdue, lows, things, miss, rain, snow, hour, hm, me, events = [], notes = [], limit }) {
   const out = []
   const late = doses.filter(x => !x.log && x.time < hm), mine = late.filter(x => !x.med.who || sameItem(x.med.who, me)), other = late.find(x => !mine.includes(x))
-  if (mine.length) out.push([mine.length === 1 ? `Devi prendere: ${mine[0].med.name}!` : `Hai ${mine.length} medicine da prendere!`, 'medicine'])
-  if (other) out.push([`${other.med.who} ha preso la medicina?`, 'medicine'])
+  if (mine.length) out.push([mine.length === 1 ? `Devi prendere: ${mine[0].med.name}!` : `Hai ${mine.length} farmaci da prendere!`, 'medicine'])
+  if (other) out.push([`${other.med.who} ha preso il farmaco?`, 'medicine'])
   if (overdue.length) out.push([overdue.length === 1 ? `${overdue[0].title}: è scaduta!` : `Ci sono ${overdue.length} cose scadute!`, 'scadenze'])
   for (const { e, date } of events.slice(0, 2)) out.push([e.kind === 'compleanno' ? `Oggi è il ${evTitle(e).toLowerCase().startsWith('compleanno') ? 'c' + evTitle(e).slice(1) : evTitle(e)}${evAge(e, date) > 0 ? `: ${evAge(e, date)} anni` : ''}. Auguri!` : `Oggi${e.time ? ` alle ${e.time}` : ''}: ${evTitle(e)}${e.who && !sameItem(e.who, me) ? ` per ${e.who}` : ''}`, 'agenda'])
   if (limit?.state === 'over') out.push([`Avete superato il limite del mese di ${euro(-limit.left)}`, 'scadenze'])
@@ -470,7 +470,7 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
     if (coming.length) add(`Prossima alle ${coming[0].time}: ${coming[0].med.name}${whose(coming[0].med)}`)
     for (const [m, st] of low.slice(0, 2)) add(st.left ? `${m.name}: ne restano ${num(st.left)}${listed(m) ? ', è già in lista' : ', ricordati di comprarla'}` : `${m.name}: è finita${listed(m) ? ', è già in lista' : '!'}`, edit ? 'refill' : null, m.id)
     if (doses.length && !todo.length) add('Per oggi tutte prese, bravi!')
-    if (!doses.length) add(s.meds.length ? 'Oggi niente medicine, bau!' : edit ? 'Aggiungi una medicina: ci penso io a ricordarla' : 'Nessuna medicina, bau!', !s.meds.length && edit ? 'editMed' : null)
+    if (!doses.length) add(s.meds.length ? 'Oggi niente farmaci, bau!' : edit ? 'Aggiungi un farmaco: ci penso io a ricordarlo' : 'Nessun farmaco, bau!', !s.meds.length && edit ? 'editMed' : null)
   }
   if (page === 'spesa') {
     const who = s.shopper && s.shopper.by !== uid && s.members.find(m => m.id === s.shopper.by)?.name
@@ -494,7 +494,7 @@ export function pageSays(page, { s, uid, me, today, hm, edit }) {
     else add(`Siete in ${s.members.length}, più io che faccio la guardia!`)
   }
   // In fondo, la cosa urgente di un'altra pagina
-  if (page !== 'medicine' && late.length) add(late.length === 1 ? `Non è segnata: ${late[0].med.name} delle ${late[0].time}` : `${late.length} medicine di oggi non sono segnate`, 'medicine')
+  if (page !== 'medicine' && late.length) add(late.length === 1 ? `Non è segnato: ${late[0].med.name} delle ${late[0].time}` : `${late.length} farmaci di oggi non sono segnati`, 'medicine')
   if (page !== 'scadenze' && over.length) add(`Da pagare: ${over[0].title}, è in ritardo`, 'scadenze')
   return out
 }

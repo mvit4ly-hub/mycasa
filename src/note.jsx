@@ -77,7 +77,7 @@ export function EditNote({ c, data: old }) {
       <fieldset><legend>{v.times.length > 1 ? 'Orari' : 'Ora'}</legend><div class="times">{v.times.map((t, i) => <span key={i}><input type="time" aria-label={`Ora ${i + 1}`} value={t} onInput={e => up({ times: v.times.map((x, j) => j === i ? e.target.value : x) })} />{v.times.length > 1 && <button type="button" class="ico" aria-label={`Togli ora ${i + 1}`} onClick={() => up({ times: v.times.filter((_, j) => j !== i) })}><Icon n="x" s={18} /></button>}</span>)}
         {v.times.length < 6 && <button type="button" class="btn" onClick={() => up({ times: [...v.times, ''] })}><Icon n="plus" s={18} />Ora</button>}</div></fieldset>
       {errR && <p class="err" role="alert">{errR}</p>}
-      <p class="hint">Suona come le medicine, ogni 5 minuti, finché non tocchi “Fatto”.</p></div>}
+      <p class="hint">Suona come i farmaci, ogni 5 minuti, finché non tocchi “Fatto”.</p></div>}
     <fieldset><legend>Colore</legend><div class="tinte sei">{KEYS.map(k => <button type="button" key={k} aria-label={k} aria-pressed={v.color === k} style={{ background: CARTA[k] }} onClick={() => up({ color: k })}>{v.color === k && <Icon n="check" s={20} />}</button>)}</div></fieldset>
     <p class="hint">Le note sono personali, le vedi solo tu. Evita comunque password della banca o codici delle carte.</p>
     <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi nota'}</button>

@@ -469,12 +469,12 @@ function Medicine({ c }) {
   return <>
     <Head c={c} k="medicine" title="Promemoria farmaci" sub={!doses.length ? 'Oggi niente da prendere' : `Oggi ${doses.filter(x => x.log).length} di ${doses.length} prese`} />
     <div class="over">
-    {<div class="quick"><input type="search" placeholder="Cerca medicina" aria-label="Cerca una medicina" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
+    {<div class="quick"><input type="search" placeholder="Cerca farmaco" aria-label="Cerca un farmaco" value={q} maxLength={60} onInput={e => setQ(e.target.value)} />{c.can.edit && <button class="btn prim" onClick={() => { c.open('editMed', f && !s.meds.some(m => L.sameItem(m.name, f)) ? { name: q.trim().replace(/^./, x => x.toUpperCase()) } : undefined); setQ('') }}><Icon n="plus" s={20} />Aggiungi</button>}</div>}
     {hints.length > 0 && <div class="again"><div class="chips scroll">{hints.map(m => <button key={m.name} disabled={inList(c, m)} aria-label={`${m.name}: metti nella spesa, in Farmacia`} onClick={() => { buyMed(c, m); setFold('farmacia', true); setQ('') }}><Icon n={inList(c, m) ? 'check' : 'plus'} s={16} />{m.name}</button>)}</div></div>}
     {c.can.edit && !f && <FilaBtn c={c} k="medicine" />}
     {c.notice?.()}
     {/* Le tabelle ci sono sempre, anche vuote: così la pagina è uguale su tutti i telefoni */}
-    {!f && <Fold class="tint" id="dosi" stay head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">{s.meds.length ? 'Nessuna medicina prevista per oggi.' : c.can.edit ? 'Non c’è ancora nessuna medicina. Tocca “Aggiungi” e metti nome, dose e orari come indicati dal medico: il telefono suona all’ora giusta.' : 'Quando qualcuno aggiunge una medicina, la vedi qui.'}</p>}</Fold>}
+    {!f && <Fold class="tint" id="dosi" stay head={<><Icon n="clock" />Oggi{doses.length > 0 && <span>{doses.filter(x => x.log).length} di {doses.length}</span>}</>}>{doses.length ? <Doses c={c} doses={doses} /> : <p class="calm">{s.meds.length ? 'Nessun farmaco previsto per oggi.' : c.can.edit ? 'Non c’è ancora nessun farmaco. Tocca “Aggiungi” e metti nome, dose e orari come indicati dal medico: il telefono suona all’ora giusta.' : 'Quando qualcuno aggiunge un farmaco, lo vedi qui.'}</p>}</Fold>}
       <Fold class="tint" id="medicine" force={!!f} head={<><Icon n="pill" />{f ? 'Promemoria trovati' : 'Promemoria'}<span>{found.length}</span></>}>{!found.length && <p class="calm">{f ? 'Nessun promemoria con questo nome.' : 'Ancora nessun promemoria.'}</p>}<ul class="meds">{found.map(m => {
         const ended = m.to && m.to < today, st = L.stockInfo(m, s.medlog, today)
         return <li key={m.id} class={m.paused || ended ? 'off' : ''}>
@@ -502,7 +502,7 @@ function EditMed({ c, data }) {
   const save = e => {
     e.preventDefault()
     const times = [...new Set(v.times.filter(Boolean))].sort(), bad = {}
-    if (!v.name.trim()) bad.name = 'Scrivi il nome della medicina.'
+    if (!v.name.trim()) bad.name = 'Scrivi il nome del farmaco.'
     if (!times.length) bad.times = 'Aggiungi almeno un orario.'
     const left = qty(v.leftS), per = qty(v.perS)
     if (Number.isNaN(left)) bad.left = 'Scrivi un numero, per esempio 28.'
@@ -521,7 +521,7 @@ function EditMed({ c, data }) {
       old ? 'Medicina aggiornata' : `${data.name} aggiunta${nuova ? ' ai farmaci inseriti' : ''}`, cambia ? [{ op: 'patch', col: 'family', data: { usualMeds: c.s.family.usualMeds || null } }] : undefined)
     c.close()
   }
-  return <Sheet title={old ? 'Modifica medicina' : 'Nuova medicina'} onClose={c.close}><form onSubmit={save} noValidate>
+  return <Sheet title={old ? 'Modifica farmaco' : 'Nuovo farmaco'} onClose={c.close}><form onSubmit={save} noValidate>
     <Field label="Nome" error={err.name}>{id => <input id={id} value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
     <Field label="Reparto">{id => <select id={id} value={rep} onChange={e => setRep(e.target.value)}>{L.repartiMedOf(usate).map(x => <option key={x}>{x}</option>)}<option value={NUOVO}>+ Nuovo reparto…</option></select>}</Field>
     {rep === NUOVO && <Field label="Nome del reparto nuovo" error={err.rep}>{id => <input id={id} data-focus value={nuovoRep} maxLength={30} placeholder="Per esempio: Pressione" onInput={e => setNuovoRep(e.target.value)} />}</Field>}
@@ -538,8 +538,8 @@ function EditMed({ c, data }) {
       <p class="hint">Lascia vuoto per gocce o sciroppi. A ogni “Presa” il numero scende da solo.</p></fieldset>
     <Field label="Nota">{id => <input id={id} placeholder="Per esempio: dopo i pasti" value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field>
     <label class="sw"><input type="checkbox" checked={!!v.paused} onChange={e => up({ paused: e.target.checked })} />In pausa, senza promemoria</label>
-    <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi medicina'}</button>
-    {old && <Confirm class="btn danger wide" text="Elimina medicina" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'meds', id: old.id }], `${old.name} eliminata`, [{ op: 'set', col: 'meds', id: old.id, data: old }]) }} />}
+    <button class="btn prim wide">{old ? 'Salva modifiche' : 'Aggiungi farmaco'}</button>
+    {old && <Confirm class="btn danger wide" text="Elimina farmaco" sure="Tocca ancora per eliminare" onYes={() => { c.close(); c.write([{ op: 'del', col: 'meds', id: old.id }], `${old.name} eliminata`, [{ op: 'set', col: 'meds', id: old.id, data: old }]) }} />}
   </form></Sheet>
 }
 
@@ -624,7 +624,7 @@ function Spesa({ c }) {
 // Liste pronte: si toccano le voci che servono e si aggiungono tutte insieme. Sono della famiglia e si possono cambiare.
 const LISTE = {
   spesa: { title: 'Prodotti inseriti', nome: 'Prodotti inseriti', uno: 'prodotto', tanti: 'prodotti', reparto: 'Reparto', key: 'usual', of: L.usualOf, cats: [], guess: L.guessReparto, pre: 'l-', hint: 'Apri un reparto e tocca quello che serve. Quelli con la spunta grigia sono già in lista. Tieni premuto un prodotto per cambiarlo o toglierlo.', done: 'alla spesa' },
-  medicine: { title: 'Medicine inserite', nome: 'Medicine inserite', uno: 'medicina', tanti: 'medicine', reparto: 'Reparto', key: 'usualMeds', of: L.usualMedsOf, cats: [], guess: () => L.SENZA, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli una sola puoi anche creare il suo promemoria. Tieni premuta una medicina per cambiarla o toglierla.', done: 'nella spesa, in Farmacia' },
+  medicine: { title: 'Farmaci inseriti', nome: 'Farmaci inseriti', uno: 'farmaco', tanti: 'farmaci', reparto: 'Reparto', key: 'usualMeds', of: L.usualMedsOf, cats: [], guess: () => L.SENZA, pre: 'm-', hint: 'Tocca quello che serve e mettilo nella spesa, in Farmacia. Se ne scegli uno solo puoi anche creare il suo promemoria. Tieni premuto un farmaco per cambiarlo o toglierlo.', done: 'nella spesa, in Farmacia' },
   costi: { title: 'Lista costi', nome: 'Lista costi', uno: 'costo', tanti: 'costi', reparto: 'Tabella', key: 'usualCosts', of: L.usualCostsOf, start: L.startCosts, cats: L.COST_CATS, guess: L.guessCostCat, pre: 'c-', hint: 'Apri una tabella e tocca il costo: resta solo da scrivere quanto hai speso. Tieni premuto un costo per cambiarlo o toglierlo.' },
 }
 // Lista prodotti e Lista medicine: niente scritte, solo figurine che scorrono e saltellano. La fila è ripetuta due volte per non avere interruzioni
@@ -674,18 +674,18 @@ function UsualSheet({ c, data }) {
   // Chi ha già modificato la sua lista può prendere i prodotti nuovi senza perdere le modifiche
   // I farmaci inseriti sono solo quelli inseriti dalla famiglia: niente proposta di aggiungere l'elenco di partenza
   const extra = costi && c.s.family[K.key] ? L.missingOf(list, K.start) : []
-  const barra = <div class="ust"><input type="search" aria-label={costi ? 'Cerca un costo' : `Cerca o aggiungi ${med ? 'una medicina' : 'un prodotto'}`} placeholder={med ? 'Cerca medicine' : 'Cerca o aggiungi'} value={q} maxLength={60} onInput={e => setQ(e.target.value)} /></div>
+  const barra = <div class="ust"><input type="search" aria-label={costi ? 'Cerca un costo' : `Cerca o aggiungi ${med ? 'un farmaco' : 'un prodotto'}`} placeholder={med ? 'Cerca farmaci' : 'Cerca o aggiungi'} value={q} maxLength={60} onInput={e => setQ(e.target.value)} /></div>
   return <Sheet title={K.title} testa={barra} onClose={c.close} foot={edit ? <button class="btn prim" onClick={() => setEdit(false)}>Fatto</button> : costi ? <button class="btn prim" onClick={() => c.open('entry', when)}><Icon n="edit" s={20} />Scrivi un altro costo</button> : <>{med && picked.length === 1 && <button class="btn prim" onClick={() => { setSel([]); c.open('editMed', { name: picked[0].name }) }}><Icon n="bell" s={20} />Promemoria</button>}<button class="btn prim" disabled={!picked.length} onClick={add}><Icon n="cart" s={20} />{!picked.length ? 'Tocca cosa serve' : med ? picked.length === 1 ? 'Nella spesa' : 'Aggiungi farmaci alla spesa' : `Aggiungi ${picked.length === 1 ? `1 ${K.uno}` : `${picked.length} ${K.tanti}`}`}</button></>}>
-    <p class="hint">{edit ? `Tocca ${med ? 'una medicina per cambiarla o toglierla. Per aggiungerne una, scrivila' : 'un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo'} qui sopra.` : K.hint}</p>
+    <p class="hint">{edit ? `Tocca ${med ? 'un farmaco per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo' : 'un prodotto per cambiarlo o toglierlo. Per aggiungerne uno, scrivilo'} qui sopra.` : K.hint}</p>
     {f && costi && !edit && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={() => segnaCosto(c, { name: f[0].toUpperCase() + f.slice(1) }, when)}><Icon n="plus" s={18} />Segna “{f}”</button>}
     {f && c.can.edit && !all.some(x => L.sameItem(x.name, f)) && <button class="btn wide" onClick={create}><Icon n="plus" s={18} />Aggiungi “{f}” alla lista</button>}
-    {extra.length > 0 && !f && (edit || list.length < 150) && <button class="btn wide" onClick={() => put([...list, ...extra], extra.length === 1 ? `${extra[0].name}: di nuovo nella lista` : `${extra.length} ${K.tanti} ${med ? 'aggiunte' : 'aggiunti'} alla lista`)}><Icon n="plus" s={18} />Aggiungi {extra.length === 1 ? `${med ? 'la medicina' : 'il prodotto'} che manca` : `${med ? 'le' : 'i'} ${extra.length} ${K.tanti} che mancano`}</button>}
+    {extra.length > 0 && !f && (edit || list.length < 150) && <button class="btn wide" onClick={() => put([...list, ...extra], extra.length === 1 ? `${extra[0].name}: di nuovo nella lista` : `${extra.length} ${K.tanti} aggiunti alla lista`)}><Icon n="plus" s={18} />Aggiungi {extra.length === 1 ? `${med ? 'il farmaco' : 'il prodotto'} che manca` : `i ${extra.length} ${K.tanti} che mancano`}</button>}
     <div class="over usl">{groups.map(([k, l]) => { const n = l.filter(x => sel.includes(x.name) && !there(x.name)).length
       return <Fold key={k} class="tint" id={K.pre + k} force={!!f} head={<><Iniz class="cem" n={k} />{k}{n > 0 && !edit ? <em>{n}</em> : <span>{l.length}</span>}</>}>{k === L.BILLS && !edit && <p class="hint">Queste vanno tra le scadenze: l’app vi avvisa prima che scadano.</p>}<div class="ugr">{l.map(x => { const on = sel.includes(x.name), has = there(x.name), pic = <Iniz n={x.name} />
         return edit ? <button key={x.name} aria-label={`Modifica ${x.name}`} onClick={() => setForm({ was: x.name, name: x.name, cat: x.cat })}>{pic}<span>{x.name}</span><b><Icon n="edit" s={12} /></b></button>
           : costi ? <button key={x.name} {...tieni(x, () => segnaCosto(c, x, when))}>{pic}<span>{x.name}</span></button>
           : <button key={x.name} aria-pressed={on || has} aria-disabled={has || undefined} {...tieni(x, () => !has && setSel(on ? sel.filter(n => n !== x.name) : [...sel, x.name]))}>{pic}<span>{x.name}</span>{(on || has) && <b><Icon n="check" s={13} /></b>}</button> })}</div></Fold> })}</div>
-    {med && !edit && <p class="hint">È un elenco per la spesa, non un consiglio: su cosa prendere e quanto, chiedi al medico o al farmacista. Per le medicine con ricetta, tieni premuta la voce e scrivi il nome esatto della tua.</p>}
+    {med && !edit && <p class="hint">È un elenco per la spesa, non un consiglio: su cosa prendere e quanto, chiedi al medico o al farmacista. Per i farmaci con ricetta, tieni premuta la voce e scrivi il nome esatto della tua.</p>}
     {edit && costi && c.s.family[K.key] && <Confirm class="btn danger wide" text="Rimetti la lista di partenza" sure="Tocca ancora: perdi le tue modifiche" onYes={() => put(null, 'Lista di partenza rimessa')} />}
   </Sheet>
 }
@@ -854,7 +854,6 @@ function WeatherSheet({ c }) {
     {t?.rain >= 40 && <p class="umb">Oggi può piovere: probabilità {t.rain}%.</p>}
     {w.sample && <div class="wtry"><Chips label="Prova il tempo" value={w.code} onChange={n => { tryWeather(n); c.close() }} options={TRY} /></div>}
     <ul class="fore">{days.map(d => <li key={d.date}><span>{wday(d.date, c.today)}</span><Wx code={d.code} s={34} /><small>{d.rain >= 20 ? d.rain + '%' : ''}</small><span class="mm">{d.min}° <b>{d.max}°</b></span></li>)}</ul>
-    <p class="hint">Dati <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a>. La percentuale è la probabilità di pioggia.</p>
     {c.can.edit && !w.sample && <button class="btn wide" onClick={() => c.open('place')}>Cambia comune</button>}
   </Sheet>
 }

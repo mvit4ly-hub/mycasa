@@ -118,7 +118,7 @@ test('cagnolino: prima le cose importanti', () => {
   const b = { doses: [], alerts: [], overdue: [], lows: [], things: [], miss: 0, rain: 0, hour: 10, hm: '10:00', me: 'Anna' }, d = (who, time, log) => ({ med: { name: 'Vitamina D', who }, time, log })
   assert.deepEqual(L.dogSays(b), [['Tutto a posto, bau!', 'oggi']]); assert.match(L.dogSays({ ...b, hour: 23 })[0][0], /buonanotte/)
   const s = L.dogSays({ ...b, doses: [d('anna', '08:00'), d('Nonna Pia', '09:00'), d('Anna', '13:00'), d('Anna', '07:00', {})], overdue: [{ title: 'Gas' }], alerts: [1, 2], rain: 80, miss: 3 })
-  assert.deepEqual(s.map(x => x[0]), ['Devi prendere: Vitamina D!', 'Nonna Pia ha preso la medicina?', 'Gas: è scaduta!', 'Ci sono 2 avvisi da leggere', 'Oggi prendi l’ombrello!', 'Mancano 3 cose da comprare'])
+  assert.deepEqual(s.map(x => x[0]), ['Devi prendere: Vitamina D!', 'Nonna Pia ha preso il farmaco?', 'Gas: è scaduta!', 'Ci sono 2 avvisi da leggere', 'Oggi prendi l’ombrello!', 'Mancano 3 cose da comprare'])
 })
 test('carburante: consumo da pieno a pieno', () => {
   const car = { id: 'p', name: 'Panda', plate: 'AB 123 CD', fuel: 'benzina' }, f = (date, euro, liters, km, full = true) => ({ car: 'p', date, euro, liters, km, full, at: 0 }), T = '2026-12-17'

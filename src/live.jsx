@@ -33,7 +33,7 @@ const useBusy = () => {
 function Login({ account }) {
   const [fresh, setFresh] = useState(true), [email, setE] = useState(''), [pw, setP] = useState(''), [sent, setSent] = useState(''), [busy, err, run] = useBusy(), [intro] = useIntro()
   if (intro) return intro
-  return <Gate title="MyCasa" text="Scadenze, medicine e spesa, condivise con chi vive con te.">
+  return <Gate title="MyCasa" text="Scadenze, farmaci e spesa, condivise con chi vive con te.">
     <form onSubmit={e => { e.preventDefault(); run(() => fresh ? account.signup(email.trim(), pw) : account.login(email.trim(), pw)) }}>
       <Field label="Email">{id => <input id={id} type="email" autocomplete="email" required value={email} onInput={e => setE(e.target.value)} />}</Field>
       <Field label="Password" hint={fresh ? 'Almeno 6 caratteri.' : ''}>{id => <input id={id} type="password" autocomplete={fresh ? 'new-password' : 'current-password'} required minLength={6} value={pw} onInput={e => setP(e.target.value)} />}</Field>

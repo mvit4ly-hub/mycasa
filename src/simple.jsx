@@ -34,8 +34,8 @@ export function Simple({ c, toggle }) {
   return <main class="simple">
     <header class="s-head"><b>{c.hm}</b><span>{day[0].toUpperCase() + day.slice(1)}</span></header>
     {c.notice?.()}
-    <section><h2>Le mie medicine</h2>
-      <p class="s-sum">{!doses.length ? 'Oggi niente medicine.' : !left ? 'Per oggi le hai prese tutte.' : left === 1 ? 'Oggi te ne manca 1.' : `Oggi te ne mancano ${left}.`}</p>
+    <section><h2>I miei farmaci</h2>
+      <p class="s-sum">{!doses.length ? 'Oggi niente farmaci.' : !left ? 'Per oggi le hai prese tutte.' : left === 1 ? 'Oggi te ne manca 1.' : `Oggi te ne mancano ${left}.`}</p>
       {doses.length > 0 && <ul>{[...doses].sort((a, b) => !!a.log - !!b.log || a.time.localeCompare(b.time)).map(x => <Dose key={x.id} c={c} x={x} toggle={toggle} />)}</ul>}</section>
     {todo.length > 0 && <section><h2>Da ricordare</h2><ul>{[...todo].sort((a, b) => !!a.log - !!b.log).map(x => <li key={x.id} class={'sd ' + (x.log ? 'ok' : '')}><div class="sd-t"><Icon n={x.log ? 'check' : 'note'} s={34} /><b>{x.time}</b></div>
       <strong>{L.noteName(x.n)}</strong>{x.day < c.today && <span class="sd-d">Era per {L.dayLabel(x.day, c.today).toLowerCase()}</span>}{x.n.title && !x.n.list && x.n.text && <span class="sd-n s-nota">{x.n.text}</span>}

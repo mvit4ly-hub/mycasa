@@ -45,11 +45,11 @@ const Famiglia = () => <Art>
 </Art>
 
 const PAGES = [
-  ['casa', 'Benvenuto in MyCasa', 'Bollette, medicine e spesa di tutta la famiglia, in un posto solo. Otto ti ricorda le cose importanti.', null],
+  ['casa', 'Benvenuto in MyCasa', 'Bollette, farmaci e spesa di tutta la famiglia, in un posto solo. Otto ti ricorda le cose importanti.', null],
   ['blu', 'Le scadenze arrivano prima', 'Inserisci luce, gas, bollo o revisione. MyCasa ti avvisa in anticipo e prepara da sola la scadenza successiva.', Scadenze],
-  ['corallo', 'Ogni medicina alla sua ora', 'Scegli orari e giorni. Il telefono avvisa, un tocco conferma che è stata presa.', Medicine],
+  ['corallo', 'Ogni farmaco alla sua ora', 'Scegli orari e giorni. Il telefono avvisa, un tocco conferma che è stata presa.', Medicine],
   ['verde', 'La spesa si fa insieme', 'Chi è a casa scrive cosa manca, chi è al supermercato spunta quello che mette nel carrello.', Spesa],
-  ['viola', 'Ognuno ha il suo ruolo', 'C’è chi inserisce e gestisce tutto, chi legge, conferma gli avvisi e spunta la spesa, e chi vuole solo le sue medicine e i tasti per chiamare, a caratteri grandi.', Famiglia],
+  ['viola', 'Ognuno ha il suo ruolo', 'C’è chi inserisce e gestisce tutto, chi legge, conferma gli avvisi e spunta la spesa, e chi vuole solo i suoi farmaci e i tasti per chiamare, a caratteri grandi.', Famiglia],
 ]
 export function Intro({ onDone, last = 'Iniziamo' }) {
   const ref = useRef(), [n, setN] = useState(0), end = n === PAGES.length - 1

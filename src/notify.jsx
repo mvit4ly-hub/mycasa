@@ -20,7 +20,7 @@ export async function clear(all = true) {
 }
 let channels
 const setup = () => channels ??= (async () => {
-  await LN.createChannel({ id: 'medicine', name: 'Medicine', importance: 5, visibility: 0, vibration: true })
+  await LN.createChannel({ id: 'medicine', name: 'Farmaci', importance: 5, visibility: 0, vibration: true })
   await LN.createChannel({ id: 'scadenze', name: 'Scadenze', importance: 4, visibility: 0 })
   await LN.createChannel({ id: 'agenda', name: 'Agenda Familiare', importance: 4, visibility: 0 })
   await LN.registerActionTypes({ types: [{ id: 'med', actions: [{ id: 'presa', title: 'Presa' }] }, { id: 'deadline', actions: [{ id: 'letto', title: 'Ho letto' }] }] })
@@ -119,8 +119,8 @@ function useCheck() {
   return st
 }
 const problem = st => !st ? null
-  : !st.granted || (!st.old && !st.notifications) ? ['off', 'I promemoria sono spenti', 'Senza il permesso di Android medicine, note e scadenze non suonano.', 'Attiva']
-  : st.old ? ['old', 'Aggiorna l’app', 'Con il nuovo APK le medicine hanno una vera suoneria, ogni 5 minuti finché non confermi. I dati restano.', 'Scarica']
+  : !st.granted || (!st.old && !st.notifications) ? ['off', 'I promemoria sono spenti', 'Senza il permesso di Android farmaci, note e scadenze non suonano.', 'Attiva']
+  : st.old ? ['old', 'Aggiorna l’app', 'Con il nuovo APK i farmaci hanno una vera suoneria, ogni 5 minuti finché non confermi. I dati restano.', 'Scarica']
   : !st.exact ? ['exact', 'Sveglie non puntuali', 'Permetti a MyCasa di usare le sveglie.', 'Permetti']
   : !st.battery ? ['battery', 'Il telefono può bloccare le sveglie', 'Togli MyCasa dal risparmio batteria, così suona anche ad app chiusa.', 'Permetti'] : null
 
@@ -137,7 +137,7 @@ export function Settings({ say }) {
   if (!st) return null
   const p = problem(st), next = st.next ? new Date(st.next).toLocaleString('it-IT', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) : 'nessuna'
   return <>{p && <Notice say={say} />}
-    {st.granted && !st.old && <div class="upd"><p><strong>Sveglie di medicine e note</strong>Prossima: {next}.</p>
+    {st.granted && !st.old && <div class="upd"><p><strong>Sveglie di farmaci e note</strong>Prossima: {next}.</p>
       <button class="btn" onClick={() => { dispatchEvent(new Event('mycasa-test')); say('Chiudi l’app: tra un minuto deve suonare') }}>Prova: suona tra 1 minuto</button>
       <button class="btn" onClick={() => Sveglie.fix({ what: 'sound' }).catch(console.error)}>Cambia suoneria</button><p class="hint">Usa il volume della sveglia: si sente anche con il telefono in silenzioso.</p></div>}</>
 }
