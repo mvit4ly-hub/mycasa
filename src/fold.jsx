@@ -7,7 +7,7 @@ import { CATS, MED_CATS, COST_CATS } from './logic.js'
 const load = k => { try { return JSON.parse(localStorage.getItem(k)) || [] } catch { return [] } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 const OPEN = 'mycasa-aperte', opened = new Set(load(OPEN)), folds = new Set(), redraw = () => folds.forEach(f => f())
 // Ordine delle tabelle: una lista sola, perché ogni tabella ha un nome diverso
-const FIRST = ['confermare', 'agenda-oggi', 'note-oggi', 'arrivo', 'registro-casa', 'scorte', 'oggi-medicine', 'Scadute', 'Entro 30 giorni', 'Più avanti', 'sospeso', 'pagate', 'registro', 'auto', 'mediche', 'dosi', 'medicine', 'farmacia', 'negozio', 'altri', 'carte', 'agenda', 'note', 'dove', 'salute', 'famiglia', 'inviti', 'numeri', ...CATS.map(k => 'l-' + k), 'm-In uso', ...MED_CATS.map(k => 'm-' + k), 'c-Si ripetono', ...COST_CATS.map(k => 'c-' + k)]
+const FIRST = ['confermare', 'agenda-oggi', 'note-oggi', 'arrivo', 'registro-casa', 'scorte', 'oggi-medicine', 'Scadute', 'Entro 30 giorni', 'Più avanti', 'sospeso', 'pagate', 'registro', 'auto', 'mediche', 'dosi', 'medicine', 'farmacia', 'negozio', 'altri', 'carte', 'numeri', 'agenda', 'note', 'dove', 'salute', 'famiglia', 'inviti', ...CATS.map(k => 'l-' + k), 'm-In uso', ...MED_CATS.map(k => 'm-' + k), 'c-Si ripetono', ...COST_CATS.map(k => 'c-' + k)]
 // Una tabella nuova, che nell'ordine non c'è, va dopo quella che la precede di solito
 export function mergeOrder(saved, first = FIRST) {
   const out = saved.filter((x, i) => first.includes(x) && saved.indexOf(x) === i)
