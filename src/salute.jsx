@@ -52,7 +52,7 @@ export function EditSalute({ c, data: key }) {
     if (v.born && v.born > c.today) bad.born = 'Questa data deve ancora arrivare.'
     for (const k of ['doctorPhone', 'contactPhone']) if (t(k) && !L.cleanPhone(v[k])) bad[k] = 'Scrivi solo il numero.'
     if (cf && !/^[A-Z0-9]{16}$/.test(cf)) bad.cf = 'Sono 16 caratteri tra lettere e numeri.'
-    const d = { name, member: p?.m?.id || null, born: v.born, blood: v.blood, allergies: v.noAllergies ? '' : t('allergies'), noAllergies: !!v.noAllergies, conditions: t('conditions'), history: t('history'), therapies: t('therapies'), vaccines: t('vaccines'), doctor: t('doctor'), doctorPhone: t('doctorPhone'), contact: t('contact'), contactPhone: t('contactPhone'), cf, note: t('note'), by: c.uid, at: Date.now() }
+    const d = { name, member: p?.m?.id || null, born: v.born, blood: v.blood, allergies: t('allergies'), noAllergies: false, conditions: t('conditions'), history: t('history'), therapies: t('therapies'), vaccines: t('vaccines'), doctor: t('doctor'), doctorPhone: t('doctorPhone'), contact: t('contact'), contactPhone: t('contactPhone'), cf, note: t('note'), by: c.uid, at: Date.now() }
     if (!Object.keys(bad).length && !L.filled(d)) bad.all = 'Scrivi almeno una cosa, per esempio le allergie.'
     setErr(bad); if (Object.keys(bad).length) return
     const id = old?.id || newId(); c.close(); setFold('salute', true)
@@ -70,8 +70,7 @@ export function EditSalute({ c, data: key }) {
       {people.length > 0 && <Chips label="In emergenza, un familiare" value={people.find(m => m.phone === v.contactPhone)?.id} onChange={id => { const m = people.find(x => x.id === id); up({ contact: m.name, contactPhone: m.phone }) }} options={people.map(m => [m.id, m.name])} />}
       <div class="two">{txt('contact', 'In emergenza chiamare', 'Nome', { max: 40 })}{txt('contactPhone', 'Telefono', 'Numero', { tel: true, max: 20 })}</div></fieldset>
     <fieldset class="duo"><legend>Allergie e intolleranze</legend>
-      {!v.noAllergies && <div class="field"><input placeholder="Penicillina, arachidi, lattosio" maxLength={200} value={v.allergies} onInput={e => up({ allergies: e.target.value })} /></div>}
-      <label class="chk"><input type="checkbox" checked={v.noAllergies} onChange={e => up({ noAllergies: e.target.checked })} />Nessuna allergia conosciuta</label></fieldset>
+      <div class="field"><input placeholder="Penicillina, arachidi, lattosio" maxLength={200} value={v.allergies} onInput={e => up({ allergies: e.target.value })} /></div></fieldset>
     <fieldset class="duo"><legend>Patologie in corso e pregresse</legend>
       <div class="field"><input placeholder="Diabete, ipertensione" maxLength={400} value={v.conditions} onInput={e => up({ conditions: e.target.value })} /></div>
       {txt('history', 'Pregresse e interventi', 'Appendicectomia 2019', { max: 400 })}</fieldset>
