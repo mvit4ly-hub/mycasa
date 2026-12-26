@@ -612,7 +612,7 @@ function Spesa({ c }) {
     {c.can.edit && again.length > 0 && <div class="again"><div class="chips scroll">{again.map(i => <button key={i.name} onClick={() => { c.write(L.shopOps(s.shopping, [i], uid, newId)); setText(''); setFold(L.shopFold(i.cat), true) }}><Icon n="plus" s={16} />{i.name}</button>)}</div></div>}
     {c.can.edit && <FilaBtn c={c} k="spesa" />}
     {SHOPS.map(([k, icon, title, vuoto]) => {
-      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.catIdx(a.cat) - L.catIdx(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = (k === 'altri' || k === 'farmacia') && c.can.edit
+      const inK = l => l.filter(i => L.shopFold(i.cat) === k), todo = inK(miss).sort((a, b) => (k !== 'altri' && L.catIdx(a.cat) - L.catIdx(b.cat)) || a.name.localeCompare(b.name)), got = inK(cart).sort((a, b) => b.at - a.at), add = c.can.edit
       return <Fold key={k} class={'incart todo' + (k === 'farmacia' ? ' pharm' : '')} id={k} head={<><Icon n={icon} />{title}{todo.length > 0 && <span>{todo.length}</span>}</>}>
         {todo.length > 0 ? <ul class="shopl">{todo.map(Row)}</ul> : <p class="calm">{got.length ? 'Preso tutto.' : vuoto}</p>}
         {add && <button class="btn wide" onClick={() => c.open('other', k)}><Icon n="plus" s={18} />Aggiungi qui</button>}
@@ -720,19 +720,19 @@ const NUOVO = '\u0000nuovo'
 // Cose da prendere fuori dal supermercato
 // "Aggiungi qui" di Acquisti vari e di Farmacia: stessa scheda, cambia solo dove finisce la cosa
 function OtherSheet({ c, data }) {
-  const fa = data === 'farmacia', k = fa ? 'farmacia' : 'altri'
+  const fa = data === 'farmacia', neg = data === 'negozio', k = fa ? 'farmacia' : neg ? 'negozio' : 'altri'
   const [v, set] = useKeep(c.slot + '.' + k, { name: '', qty: '', note: '', cat: '' }), [err, setErr] = useState(''), up = p => { set({ ...v, ...p }); setErr('') }
-  const cat = fa ? 'Farmacia' : 'Acquisti vari'
   const save = e => {
     e.preventDefault(); const name = v.name.trim().replace(/^./, x => x.toUpperCase()); if (!name) return setErr('Scrivi che cosa serve.')
     const old = c.s.shopping.find(i => L.sameItem(i.name, name)), id = old?.id || newId()
     if (old && old.status !== 'dispensa') return setErr('È già nella lista della spesa.')
+    const cat = fa ? 'Farmacia' : neg ? L.guessReparto(name) : 'Acquisti vari'
     setFold(k, true); c.close()
     const usate = L.usualMedsOf(c.s.family), nuova = fa && !usate.some(u => L.sameItem(u.name, name))
-    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: [...usate, { name, cat: L.SENZA }].map(x => ({ ...x, mine: true })) } }] : [])], fa ? `${name}: nella spesa, in Farmacia` : `${name}: in lista, acquisti vari`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: c.s.family.usualMeds || null } }] : [])])
+    c.write([{ op: 'set', col: 'shopping', id, data: { name, qty: v.qty.trim(), cat, note: v.note.trim(), status: 'manca', by: c.uid, at: Date.now(), ...(old?.buys ? { buys: old.buys } : {}) } }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: [...usate, { name, cat: L.SENZA }].map(x => ({ ...x, mine: true })) } }] : [])], fa ? `${name}: nella spesa, in Farmacia` : neg ? `${name}: nella spesa, al supermercato` : `${name}: in lista, acquisti vari`, [old ? { op: 'set', col: 'shopping', id, data: old } : { op: 'del', col: 'shopping', id }, ...(nuova ? [{ op: 'patch', col: 'family', data: { usualMeds: c.s.family.usualMeds || null } }] : [])])
   }
-  return <Sheet title={fa ? 'Da prendere in farmacia' : 'Acquisti vari'} onClose={c.close}><form onSubmit={save} noValidate>
-    <Field label="Cosa serve" error={err}>{f => <input id={f} placeholder={fa ? 'Tachipirina, cerotti' : 'Viti, tergicristalli'} value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
+  return <Sheet title={fa ? 'Da prendere in farmacia' : neg ? 'Da comprare al supermercato' : 'Acquisti vari'} onClose={c.close}><form onSubmit={save} noValidate>
+    <Field label="Cosa serve" error={err}>{f => <input id={f} placeholder={fa ? 'Tachipirina, cerotti' : neg ? 'Latte, pane, mele' : 'Viti, tergicristalli'} value={v.name} maxLength={80} onInput={e => up({ name: e.target.value })} />}</Field>
     <div class="two"><Field label="Quantità">{f => <input id={f} placeholder="Facoltativo" value={v.qty} maxLength={20} onInput={e => up({ qty: e.target.value })} />}</Field><Field label="Nota">{f => <input id={f} placeholder={fa ? 'Dosaggio' : 'Misura, modello'} value={v.note} maxLength={200} onInput={e => up({ note: e.target.value })} />}</Field></div>
     <button class="btn prim wide">Aggiungi alla lista</button></form></Sheet>
 }
