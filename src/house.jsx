@@ -21,7 +21,7 @@ export function Agenda({ c }) {
   const on = d => all.filter(x => x.day <= d && (x.day === d || (!x.e.repeat && x.e.to >= d)))
   const list = day ? on(day) : n === 0 ? L.agendaOf(c.s.events, today, L.addDays(today, 30)).filter((x, i, l) => l.findIndex(y => y.e.id === x.e.id) === i) : all, name = L.fmtDate(first, { month: 'long', year: 'numeric' })
   const move = k => { setN(n + k); setDay('') }
-  return <Fold class="tint" id="agenda" stay head={<><Icon n="cal" />Agenda Familiare<Soon c={c} /></>}>
+  return <Fold class="tint" id="agenda" head={<><Icon n="cal" />Agenda Familiare<Soon c={c} /></>}>
     <div class="sph cal-h"><button class="ico" aria-label="Mese precedente" disabled={n <= -12} onClick={() => move(-1)}><Icon n="prev" /></button><h3 aria-live="polite">{name[0].toUpperCase() + name.slice(1)}</h3><button class="ico" aria-label="Mese successivo" disabled={n >= 24} onClick={() => move(1)}><Icon n="next" /></button></div>
     <div class="cal">{['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((d, i) => <span key={i} aria-hidden="true">{d}</span>)}
       {[...Array(+last.slice(8))].map((_, i) => { const d = L.addDays(first, i), l = on(d)
