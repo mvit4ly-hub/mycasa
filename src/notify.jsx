@@ -22,7 +22,7 @@ let channels
 const setup = () => channels ??= (async () => {
   await LN.createChannel({ id: 'medicine', name: 'Medicine', importance: 5, visibility: 0, vibration: true })
   await LN.createChannel({ id: 'scadenze', name: 'Scadenze', importance: 4, visibility: 0 })
-  await LN.createChannel({ id: 'agenda', name: 'Agenda di famiglia', importance: 4, visibility: 0 })
+  await LN.createChannel({ id: 'agenda', name: 'Agenda Familiare', importance: 4, visibility: 0 })
   await LN.registerActionTypes({ types: [{ id: 'med', actions: [{ id: 'presa', title: 'Presa' }] }, { id: 'deadline', actions: [{ id: 'letto', title: 'Ho letto' }] }] })
 })()
 
