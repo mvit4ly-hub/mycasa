@@ -5,7 +5,7 @@ import { Icon } from './ui.jsx'
 import { CATS, MED_CATS, COST_CATS } from './logic.js'
 
 const load = k => { try { return JSON.parse(localStorage.getItem(k)) || [] } catch { return [] } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
-const OPEN = 'mycasa-aperte', DEFOPEN = new Set(['agenda']), folds = new Set(), redraw = () => folds.forEach(f => f())
+const OPEN = 'mycasa-aperte', DEFOPEN = new Set(['agenda', 'negozio']), folds = new Set(), redraw = () => folds.forEach(f => f())
 // Stato aperto/chiuso salvato: un oggetto {id: true/false} con la scelta di chi usa l'app. Chi non c'è usa il default (di norma chiuso, ma le tabelle in DEFOPEN partono aperte). Converte anche il vecchio formato (elenco di sole aperte).
 const raw = load(OPEN), state = Array.isArray(raw) ? Object.fromEntries(raw.map(id => [id, true])) : (raw && typeof raw === 'object' ? raw : {})
 const isOpen = id => id in state ? state[id] : DEFOPEN.has(id)
