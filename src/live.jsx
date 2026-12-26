@@ -80,7 +80,7 @@ function Live({ account, familyStore, forgetFamily }) {
   if (!fid) return <Onboard account={account} uid={user.uid} out={out} />
   return <>{!net && <div class="off-line" role="status">Senza rete: le modifiche partono appena torna.</div>}
     <App key={fid} store={store} uid={user.uid} back={back} notice={notify.Notice} extra={c => <>
-      <notify.Settings say={c.say} /><button class="btn" onClick={() => notify.clear().then(account.logout)}>Esci da questo telefono</button><p class="hint">{user.email}</p></>} /></>
+      <notify.Settings say={c.say} /><p class="hint">{user.email}</p></>} /></>
 }
 
 // Senza Firebase l'app funziona lo stesso, ma i dati restano su questo telefono.
